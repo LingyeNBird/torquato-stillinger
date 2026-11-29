@@ -1,0 +1,49 @@
+import TorquatoStillinger.Main
+
+/-!
+# Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
+
+Verifies that all 23 core and headline theorems depend ONLY on the three standard
+Lean 4 / Mathlib foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) —
+zero `sorryAx`, zero `Lean.ofReduceBool`, zero custom axioms.
+
+Run with:
+```bash
+lake --old env lean -M 8192 -j 2 Audit.lean
+```
+-/
+
+-- Packing & Uniform Saturation
+#print axioms TorquatoStillinger.sitePos_distSq_ge_one
+#print axioms TorquatoStillinger.sitePos_injective
+#print axioms TorquatoStillinger.sigma7_isSpherePacking
+#print axioms TorquatoStillinger.sigma7_infinite
+#print axioms TorquatoStillinger.sigma7_isUniformlySaturated
+#print axioms TorquatoStillinger.sigma7_isSaturated
+
+-- Positive Isotropic Self-Stress
+#print axioms TorquatoStillinger.equilibrium_at_site
+#print axioms TorquatoStillinger.block_stress_isotropic
+
+-- Local, Collective, and Global Strict Jamming
+#print axioms TorquatoStillinger.sigma7_locallyJammed
+#print axioms TorquatoStillinger.sigma7_barRigid
+#print axioms TorquatoStillinger.sigma7_collectivelyJammed
+#print axioms TorquatoStillinger.sigma7_globallyStrictlyJammed
+#print axioms TorquatoStillinger.sigma7_strictlyJammed
+#print axioms TorquatoStillinger.sigma7_strictlyJammed_of_curve
+
+-- Non-Hyperuniformity (Deterministic Ω(R⁴) & i.i.d. Bernoulli Ω(R³))
+#print axioms TorquatoStillinger.ballCount_pure_region
+#print axioms TorquatoStillinger.omega_run_variance_lower_bound
+#print axioms TorquatoStillinger.omega_run_has_uniform_density
+#print axioms TorquatoStillinger.omega_run_not_hyperuniform
+#print axioms TorquatoStillinger.boolCube_var_ge
+#print axioms TorquatoStillinger.bernoulli_ensemble_var_ge_cubic
+#print axioms TorquatoStillinger.bernoulli_ensemble_not_hyperuniform
+
+-- Headline Disproof Theorems (Vec2, EuclideanSpace ℝ (Fin 2), and Random Ensemble)
+#print axioms TorquatoStillinger.sigma7_family_strictlyJammed_and_saturated
+#print axioms TorquatoStillinger.disproof_original_torquato_stillinger_deterministic
+#print axioms TorquatoStillinger.disproof_original_torquato_stillinger_euclidean
+#print axioms TorquatoStillinger.disproof_original_torquato_stillinger_random

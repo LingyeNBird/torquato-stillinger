@@ -1,0 +1,93 @@
+# Formal Disproof of the Original Torquato–Stillinger (2003) Conjecture in Lean 4
+
+A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disproving the **original Torquato–Stillinger conjecture** on sphere packings and hyperuniformity (Torquato & Stillinger, *Phys. Rev. E* **68**, 041113, 2003):
+
+> *"Any strictly jammed, saturated infinite packing of identical spheres in $\mathbb{R}^d$ is hyperuniform."*
+
+We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus a $C^1$ hard-sphere deformation curve corollary), while both an explicit **deterministic** instance (`ω_run`, with a well-defined uniform global density) and an **i.i.d. Bernoulli random slab ensemble** exhibit giant super-area number variance ($\Omega(R^4)$ and $\Omega(R^3)$, respectively), refuting hyperuniformity.
+
+All **8 modules** (**9,922 lines** of Lean 4) compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **25 audited theorems** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
+
+---
+
+## Mathematical Overview
+
+### 1. The $\Sigma 7$ Twin-Slab Packing Family (`Sigma7Packing ω`)
+
+Working with unit-diameter disks (radius $1/2$, pairwise center distance $\ge 1$) in $\mathbb{R}^2$ — bridged via the exact isometry `vec2ToEuc : Vec2 → EuclideanSpace ℝ (Fin 2)` — we stack horizontal crystal slabs of common horizontal period $L = \sqrt{7}$ formed by alternating $U$-oriented and $D$-oriented triangular lattice strips separated by exact $\Sigma 7$ coincidence-site-lattice (CSL) twin boundaries:
+
+- **Block A (`ω n = false`, $H_A = 6$)**: $6$ layers of $U$-slab + $6$ layers of $D$-slab ($12$ spheres per period), with block height and number density
+  $$h_A = \frac{\sqrt{3}(4 + 2\sqrt{2})}{\sqrt{7}} \approx 4.470, \qquad \rho_A = \frac{12}{L\, h_A} = \frac{12}{\sqrt{3}(4 + 2\sqrt{2})} \approx 1.0146 < 1.02.$$
+- **Block B (`ω n = true`, $H_B = 9$)**: $9$ layers of $U$-slab + $9$ layers of $D$-slab ($18$ spheres per period), with block height and number density
+  $$h_B = \frac{\sqrt{3}(7 + 2\sqrt{2})}{\sqrt{7}} \approx 6.434, \qquad \rho_B = \frac{18}{L\, h_B} = \frac{18}{\sqrt{3}(7 + 2\sqrt{2})} \approx 1.0574 > 1.05.$$
+
+For **every** sequence `ω : ℤ → Bool`, the packing `Sigma7Packing ω` satisfies:
+
+1. **Infinite valid unit-diameter sphere packing** (`sigma7_isSpherePacking`, `sigma7_infinite`): distinct centers have Euclidean distance $\ge 1$.
+2. **Uniform saturation** (`sigma7_isUniformlySaturated`, `sigma7_isSaturated`): every point of $\mathbb{R}^2$ lies within squared distance $\le 3/4 < 1$ of some sphere center ($R_{\mathrm{cov}} \le \sqrt{3}/2 < 1$), so no additional unit-diameter sphere can be inserted anywhere.
+3. **Strict positive isotropic self-stress** (`equilibrium_at_site`, `block_stress_isotropic`): explicit contact weights $w_{ij} \in \mathbb{Q}(\sqrt{2}) \cap [1/2,\, 7\sqrt{2}/4]$ satisfy exact force balance at every sphere center and yield an exact isotropic block stress tensor $\sum w_{ij}\langle e_{ij}, A e_{ij}\rangle = \sqrt{3}\, L h_{\omega(n)}\operatorname{tr}(A)$.
+4. **Local, collective, and global strict jamming** (`sigma7_locallyJammed`, `sigma7_collectivelyJammed`, `sigma7_globallyStrictlyJammed`, `sigma7_strictlyJammed`, `sigma7_strictlyJammed_of_curve`): zero rattlers, finite-subset rigidity, and global macroscopic stability — any infinitesimal flex $v(p) = A p + u(p)$ with $\operatorname{tr}(A) \le 0$ and bounded microscopic rearrangement $u$ forces $A + A^\top = 0$ (infinitesimal rigid rotation only).
+
+### 2. Two Independent Non-Hyperuniform Counterexamples
+
+1. **Deterministic Counterexample (`ω_run`, giant $\Omega(R^4)$ number variance)**:
+   Define `ω_run n := decide (r * r + r ≤ n.natAbs)` with $r = \lfloor \sqrt{|n|} \rfloor$, producing alternating pure Block A runs $[r^2, r^2+r)$ and pure Block B runs $[r^2+r, (r+1)^2)$.
+   - **Uniform global density** (`omega_run_has_uniform_density`):
+     $$\lim_{M \to \infty} \frac{\lvert X \cap [-M, M]^2 \rvert}{(2M)^2} = \bar\rho = \frac{30}{L(h_A + h_B)} \approx 1.0403.$$
+   - **Giant $\Omega(R^4)$ spatial number variance** (`omega_run_variance_lower_bound`, `omega_run_not_hyperuniform`): for every $R \ge 4000$ and every candidate mean $\mu \in \mathbb{R}$, there exists $M_0$ such that for all $M \ge M_0$,
+     $$\frac{1}{(2M)^2}\int_{[-M, M]^2} \bigl(N(x, R) - \mu\bigr)^2\,dx \ge \frac{1}{100000}\,R^4.$$
+   - Directly transported to Mathlib's `EuclideanSpace ℝ (Fin 2)` in `disproof_original_torquato_stillinger_euclidean`.
+
+2. **i.i.d. Bernoulli Random Slab Ensemble (giant $\Omega(R^3)$ number variance)**:
+   Sampling `ξ : Fin (2 * numBlocksForR R) → Bool` uniformly at random together with an independent uniform horizontal phase $x_0 \in [0, L)$:
+   - **Every realization** `Sigma7Packing (extendSeq M ξ)` is infinite, non-overlapping, uniformly saturated, and strictly jammed (`disproof_original_torquato_stillinger_random`).
+   - By the Law of Total Variance (`bernoulliEnsembleVar_ge_marginal`), exact horizontal-phase chord-length averaging (`horizAvgBallCount_eq_sum_chords`), uniform single-block flip sensitivity $\ge R/4$ (`horizAvgBallCount_flip_ge`), and the Boolean hypercube martingale-difference variance bound (`boolCube_var_ge`), for all $R \ge 10^8$:
+     $$\operatorname{Var}\bigl(N(B_R)\bigr) \ge \frac{1}{1000}\,R^3 \implies \lim_{R \to \infty}\frac{\operatorname{Var}(N(B_R))}{R^2} = +\infty.$$
+
+---
+
+## Repository Layout
+
+```text
+.
+├── TorquatoStillinger/
+│   ├── Defs.lean             #   295 lines — Vec2, Mat2, vec2ToEuc isometry, packing/saturation/jamming definitions, C¹ curve lemma
+│   ├── Geometry.lean         #   579 lines — Σ7 constants, basis identities, Site ω, sitePos ω, blockBaseY
+│   ├── Packing.lean          #   440 lines — non-overlap (≥ 1), injectivity, infinitude
+│   ├── Saturation.lean       #   398 lines — uniform saturation (covering radius² ≤ 3/4 < 1)
+│   ├── Stress.lean           #   923 lines — positive Q(√2) self-stress, force balance, isotropic block stress
+│   ├── Jamming.lean          # 4,004 lines — local, collective, global strict jamming & C¹ curve corollary
+│   ├── NonHyperuniform.lean  # 3,111 lines — ball-counting bounds, deterministic Ω(R⁴) & Bernoulli Ω(R³) theorems
+│   └── Main.lean             #   171 lines — headline disproof theorems (Vec2, EuclideanSpace ℝ (Fin 2), random ensemble)
+├── TorquatoStillinger.lean   #     1 line  — root library export
+├── Audit.lean                #    45 lines — standalone #print axioms audit (25 declarations)
+├── scripts/
+│   └── verify.sh             #    46 lines — low-memory sequential single-module build, hygiene & axiom check
+├── lakefile.toml             # Lean 4 / Lake config (capped at -M 8192 -j 2)
+├── lake-manifest.json        # Pinned Mathlib v4.36.0 manifest
+├── lean-toolchain            # leanprover/lean4:v4.36.0
+└── LICENSE                   # MIT License
+```
+
+---
+
+## Reproducible Verification
+
+> **Memory note:** `lakefile.toml` sets `moreLeanArgs = ["-M", "8192", "-j", "2"]`. On memory-constrained machines (e.g. 15 GB RAM / WSL2), avoid unbounded parallel full builds and instead build **one module at a time** in dependency order using the provided script:
+
+```bash
+bash scripts/verify.sh
+```
+
+Or check individual modules and the axiom audit manually:
+
+```bash
+lake --old build TorquatoStillinger.Main
+lake --old env lean -M 8192 -j 2 Audit.lean
+```
+
+All 25 declarations in [`Audit.lean`](Audit.lean) print solely:
+
+```text
+depends on axioms: [propext, Classical.choice, Quot.sound]
+```

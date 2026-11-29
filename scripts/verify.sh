@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Sequential, low-memory single-module verification for TorquatoStillinger.
+# Safe on memory-constrained Linux / WSL2 machines (max 2 threads, 8 GB RAM cap via lakefile.toml).
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+export PATH="${HOME}/.elan/bin:${HOME}/.local/bin:${PATH}"
+
+MODULES=(
+  "TorquatoStillinger.Defs"
+  "TorquatoStillinger.Geometry"
+  "TorquatoStillinger.Packing"
+  "TorquatoStillinger.Saturation"
+  "TorquatoStillinger.Stress"
+  "TorquatoStillinger.Jamming"
+  "TorquatoStillinger.NonHyperuniform"
+  "TorquatoStillinger.Main"
+)
+
+echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
+if grep -rnE '^\s*(axiom\b|unsafe\b)|\bsorry\b|\badmit\b|\bnative_decide\b|\bimplemented_by\b' \
+    TorquatoStillinger/ TorquatoStillinger.lean \
+    | grep -vE '^[^:]+:[0-9]+:\s*(--|/-|##|#|.*Zero `sorry`)'; then
+  echo "ERROR: Forbidden token detected!"
+  exit 1
+fi
+echo "Hygiene check PASSED."
+
+echo "=== 2. Sequential single-module Lean 4 build ==="
+for mod in "${MODULES[@]}"; do
+  echo "Building ${mod} ..."
+  lake --old build "${mod}"
+done
+
+echo "=== 3. Pure-kernel axiom audit (Audit.lean) ==="
+AUDIT_OUT="$(lake --old env lean -M 8192 -j 2 Audit.lean)"
+echo "${AUDIT_OUT}"
+
+if echo "${AUDIT_OUT}" | grep -qE 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+  echo "ERROR: Non-standard axiom detected in Audit.lean!"
+  exit 1
+fi
+
+COUNT="$(echo "${AUDIT_OUT}" | grep -c 'depends on axioms:')"
+echo "Axiom audit PASSED (${COUNT} declarations verified, standard axioms only)."
