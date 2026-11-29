@@ -1,6 +1,7 @@
 # 非 Pisot 替换排列的 Σ7 堆积：饱和、严格阻塞、重复，但不超均匀
 
-> 状态：纸面证明 + 区间算术验证的有限证书（2026-11-29）。尚未形式化。
+> 状态（2026-11-29）：已在 Lean 4 中完整形式化（`TorquatoStillinger/NonPisot/`，零 sorry，仅标准公理），
+> 主定理 `disproof_nonPisot_substitution`。形式化与纸面证明的差异见文末。
 > 相关脚本：`experiments/certificate_pick.py`、`experiments/verify_certificate.py`。
 
 ## 定理
@@ -153,3 +154,14 @@ python3 -I experiments/verify_certificate.py '[{"word":"aabbbbabbbbabbbbabbbbabb
   4. 第 5–6 步：证书中的 √ 不等式用有理上下界 + `norm_num` 验证（28 + 21 项）；
   5. 第 7–8 步：仿照现有 `omega_run_variance_lower_bound` 的“两类区域 + 任意 μ”论证。
   主要工作量预计在第 3–5 步（超块层级的归纳与位置误差控制）。
+
+## 形式化说明（与上文的差异）
+
+- 分部积分全部改为离散形式：先在块层面把行求和化为 `C(R) + Σψ·F(Y_{n+1}) + O(R)`
+  （单调分解 `F = F₁ + F₂`，伸缩求和），再在超块层面做离散 Abel 求和；不需要 Stieltjes 积分。
+- 第 0 步误差按“与条带相交的块数 × 18”计，块数 ≤ 2R/h_A + 2。
+- 证书在 Lean 中改用逐项区间（δ ∈ [−1/20, 1/20]，ε = (λ₂/λ₁)^j ∈ [−10⁻⁴, 10⁻⁴]，j ≥ 20），
+  并用 `60(2K̃ + 3/10)` 作为目标（裕量来自生成器的精确有理数核对）。
+- 只取偶数 j（λ₂^j > 0），最终下界：`boxSpatialVar ≥ (18 λ₂^j λ₁^j / L)² / 50000`。
+- **未形式化**：ω 在 n < 0 一侧取 `vSeq`（σ² 从 b 生成的左极限）只作为定义，
+  “整个双边序列是重复的”这一点没有在 Lean 中证明；非超均匀性的证明只用到 n ≥ 0 一侧。

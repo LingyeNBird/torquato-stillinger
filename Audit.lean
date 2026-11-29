@@ -1,4 +1,5 @@
 import TorquatoStillinger.Main
+import TorquatoStillinger.NonPisot.Main
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -47,3 +48,16 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.disproof_original_torquato_stillinger_deterministic
 #print axioms TorquatoStillinger.disproof_original_torquato_stillinger_euclidean
 #print axioms TorquatoStillinger.disproof_original_torquato_stillinger_random
+
+-- Non-Pisot substitution counterexample (repetitive slab order, a ↦ abbbb, b ↦ a)
+#print axioms TorquatoStillinger.wsum_psi_substN
+#print axioms TorquatoStillinger.strict_prefix_bound
+#print axioms TorquatoStillinger.ballCount_rows
+#print axioms TorquatoStillinger.block_reduction
+#print axioms TorquatoStillinger.word_abel
+#print axioms TorquatoStillinger.certPlus
+#print axioms TorquatoStillinger.certMinus
+#print axioms TorquatoStillinger.count_on_window
+#print axioms TorquatoStillinger.omegaSub_variance_lower_bound
+#print axioms TorquatoStillinger.omegaSub_not_hyperuniform
+#print axioms TorquatoStillinger.disproof_nonPisot_substitution

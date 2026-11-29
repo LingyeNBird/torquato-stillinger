@@ -18,6 +18,16 @@ MODULES=(
   "TorquatoStillinger.Jamming"
   "TorquatoStillinger.NonHyperuniform"
   "TorquatoStillinger.Main"
+  "TorquatoStillinger.NonPisot.Constants"
+  "TorquatoStillinger.NonPisot.Substitution"
+  "TorquatoStillinger.NonPisot.RowCount"
+  "TorquatoStillinger.NonPisot.BlockReduce"
+  "TorquatoStillinger.NonPisot.Supertile"
+  "TorquatoStillinger.NonPisot.CertBase"
+  "TorquatoStillinger.NonPisot.Certificates"
+  "TorquatoStillinger.NonPisot.Occurrences"
+  "TorquatoStillinger.NonPisot.CountBounds"
+  "TorquatoStillinger.NonPisot.Main"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
