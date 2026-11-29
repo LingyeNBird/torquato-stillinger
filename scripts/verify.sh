@@ -36,7 +36,7 @@ for mod in "${MODULES[@]}"; do
 done
 
 echo "=== 3. Pure-kernel axiom audit (Audit.lean) ==="
-AUDIT_OUT="$(lake --old env lean -M 8192 -j 2 Audit.lean)"
+AUDIT_OUT="$(lake --old env lean -M 7168 -j 2 Audit.lean)"
 echo "${AUDIT_OUT}"
 
 if echo "${AUDIT_OUT}" | grep -qE 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
