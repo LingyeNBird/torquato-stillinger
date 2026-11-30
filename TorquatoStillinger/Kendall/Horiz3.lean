@@ -85,8 +85,8 @@ lemma trig_square_zero (τ : Trig) (hτ : τ = trigCos ∨ τ = trigSin) (n : Fi
 
 /-! ### B1: a fixed height -/
 
-lemma coefG_sum (τ : Trig) (I : Finset ℕ) (f : ℕ → ℝ → ℝ → ℝ) (hf : ∀ i, Measurable (uncurry (f i)))
-    (C : ℕ → ℝ) (hC : ∀ i x y, |f i x y| ≤ C i) (n : Fin 2 → ℤ) :
+lemma coefG_sum {ι : Type*} (τ : Trig) (I : Finset ι) (f : ι → ℝ → ℝ → ℝ) (hf : ∀ i, Measurable (uncurry (f i)))
+    (C : ι → ℝ) (hC : ∀ i x y, |f i x y| ≤ C i) (n : Fin 2 → ℤ) :
     coefG τ (fun x y => ∑ i ∈ I, f i x y) n = ∑ i ∈ I, coefG τ (f i) n := by
   unfold coefG
   have hm := fun i => tau_f_meas (hf i) (hC i) τ n
@@ -122,12 +122,12 @@ lemma coefG_sub_const (τ : Trig) (f : ℝ → ℝ → ℝ) (hf : Measurable (un
 
 variable (bs T₁ T₂ K) in
 /-- Sum of planar crystal errors with radii `ρs i`, `i ∈ I`. -/
-def Fsum (I : Finset ℕ) (ρs : ℕ → ℝ) (x y : ℝ) : ℝ :=
+def Fsum {ι : Type*} (I : Finset ι) (ρs : ι → ℝ) (x y : ℝ) : ℝ :=
   ∑ i ∈ I, (cKc bs T₁ T₂ (ρs i) K x y - bs.card * (π * ρs i ^ 2) / (T₁ * T₂))
 
 section B1
 
-variable {I : Finset ℕ} {ρs : ℕ → ℝ} {R : ℝ}
+variable {ι : Type*} {I : Finset ι} {ρs : ι → ℝ} {R : ℝ}
 
 lemma Fsum_meas : Measurable (uncurry (Fsum bs T₁ T₂ K I ρs)) := by
   show Measurable (fun p : ℝ × ℝ => ∑ i ∈ I, (cKc bs T₁ T₂ (ρs i) K p.1 p.2 -
@@ -136,7 +136,7 @@ lemma Fsum_meas : Measurable (uncurry (Fsum bs T₁ T₂ K I ρs)) := by
     (cK_meas (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρs i) (K := K)).sub_const _)
 
 /-- A crude uniform bound. -/
-def CF (bs : Finset (ℝ × ℝ)) (T₁ T₂ : ℝ) (K : ℕ) (I : Finset ℕ) (ρs : ℕ → ℝ) : ℝ :=
+def CF {ι : Type*} (bs : Finset (ℝ × ℝ)) (T₁ T₂ : ℝ) (K : ℕ) (I : Finset ι) (ρs : ι → ℝ) : ℝ :=
   ∑ i ∈ I, (Cb bs K + |bs.card * (π * ρs i ^ 2) / (T₁ * T₂)|)
 
 lemma Fsum_abs (x y : ℝ) : |Fsum bs T₁ T₂ K I ρs x y| ≤ CF bs T₁ T₂ K I ρs := by
@@ -157,7 +157,7 @@ lemma coef_Fsum_le (h1 : 0 < T₁) (h2 : 0 < T₂) (hρs : ∀ i, 0 ≤ ρs i �
     obtain ⟨⟨a1, a2⟩, ⟨a3, a4⟩⟩ := hK b hb
     have := hρs i
     exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
-  set f : ℕ → ℝ → ℝ → ℝ := fun i x y => cKc bs T₁ T₂ (ρs i) K x y - bs.card * (π * ρs i ^ 2) / (T₁ * T₂)
+  set f : ι → ℝ → ℝ → ℝ := fun i x y => cKc bs T₁ T₂ (ρs i) K x y - bs.card * (π * ρs i ^ 2) / (T₁ * T₂)
   have hfm : ∀ i, Measurable (uncurry (f i)) := fun i =>
     (cK_meas (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρs i) (K := K)).sub_const _
   have hfb : ∀ i x y, |f i x y| ≤ Cb bs K + |bs.card * (π * ρs i ^ 2) / (T₁ * T₂)| := by
@@ -368,6 +368,163 @@ lemma ball3F_slice (R a b c : ℝ) (hR : 0 ≤ R) :
     have : R ^ 2 < t ^ 2 := by rw [← sq_abs t]; nlinarith
     linarith
   rw [Real.sqrt_eq_zero'.mpr this, ICdisk_nonpos_radius, mul_zero]
+
+/-! ### B3c: one-dimensional Parseval for a periodised profile -/
+
+/-- Coefficients of a function of `y` alone vanish off the column `n₀ = 0`. -/
+lemma coef_yonly_zero (A : ℝ → ℝ) (hA : Measurable A) (C : ℝ) (hAb : ∀ y, |A y| ≤ C)
+    (τ : Trig) (hτ : τ = trigCos ∨ τ = trigSin) (n : Fin 2 → ℤ) (hn : n 0 ≠ 0) :
+    ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * A y = 0 := by
+  have hi : ∀ τ' : Trig, IntervalIntegrable (fun y => τ'.θ (2 * π * n 1 * y) * A y) volume 0 1 := by
+    intro τ'
+    refine bounded_interval_integrable ((τ'.cont.measurable.comp (by fun_prop)).mul hA) C
+      (fun y => ?_) 0 1
+    show |τ'.θ (2 * π * n 1 * y) * A y| ≤ _
+    rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (τ'.bnd _)).trans (hAb y)
+  have hiC : IntervalIntegrable (fun y => Real.cos (2 * π * n 1 * y) * A y) volume 0 1 := hi trigCos
+  have hiS : IntervalIntegrable (fun y => Real.sin (2 * π * n 1 * y) * A y) volume 0 1 := hi trigSin
+  set Cy := ∫ y in (0 : ℝ)..1, Real.cos (2 * π * n 1 * y) * A y
+  set Sy := ∫ y in (0 : ℝ)..1, Real.sin (2 * π * n 1 * y) * A y
+  have key : ∃ p q : ℝ, ∀ x, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * A y =
+      p * Real.cos (2 * π * n 0 * x) + q * Real.sin (2 * π * n 0 * x) := by
+    rcases hτ with h | h <;> subst h
+    · refine ⟨Cy, -Sy, fun x => ?_⟩
+      have e : ∀ y, trigCos.θ (2 * π * (n 0 * x + n 1 * y)) * A y =
+          Real.cos (2 * π * n 0 * x) * (Real.cos (2 * π * n 1 * y) * A y) -
+            Real.sin (2 * π * n 0 * x) * (Real.sin (2 * π * n 1 * y) * A y) := by
+        intro y; simp only [trigCos]
+        rw [show 2 * π * (n 0 * x + n 1 * y) = 2 * π * n 0 * x + 2 * π * n 1 * y by ring, Real.cos_add]; ring
+      simp_rw [e]
+      rw [intervalIntegral.integral_sub (hiC.const_mul _) (hiS.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      ring
+    · refine ⟨Sy, Cy, fun x => ?_⟩
+      have e : ∀ y, trigSin.θ (2 * π * (n 0 * x + n 1 * y)) * A y =
+          Real.sin (2 * π * n 0 * x) * (Real.cos (2 * π * n 1 * y) * A y) +
+            Real.cos (2 * π * n 0 * x) * (Real.sin (2 * π * n 1 * y) * A y) := by
+        intro y; simp only [trigSin]
+        rw [show 2 * π * (n 0 * x + n 1 * y) = 2 * π * n 0 * x + 2 * π * n 1 * y by ring, Real.sin_add]; ring
+      simp_rw [e]
+      rw [intervalIntegral.integral_add (hiC.const_mul _) (hiS.const_mul _),
+        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+      ring
+  obtain ⟨p, q, hpq⟩ := key
+  simp_rw [hpq]
+  have hc : IntervalIntegrable (fun x => p * Real.cos (2 * π * n 0 * x)) volume 0 1 :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  have hs : IntervalIntegrable (fun x => q * Real.sin (2 * π * n 0 * x)) volume 0 1 :=
+    Continuous.intervalIntegrable (by fun_prop) _ _
+  rw [intervalIntegral.integral_add hc hs, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, int_cos_int _ hn, int_sin_int _ hn]
+  ring
+
+section B3c
+
+variable {N : ℕ} {Y : ℕ → ℝ} {P R : ℝ} {g : ℝ → ℝ} {Kc : ℕ}
+
+variable (N Y P g Kc) in
+/-- The periodised profile in the normalised coordinate `y ∈ [0, 1]`. -/
+def Phi (y : ℝ) : ℝ := ∑ i ∈ range N, ∑ m ∈ Finset.Icc (-(Kc : ℤ)) Kc, g (P * y - Y i - m * P)
+
+lemma Phi_meas (hg : Measurable g) : Measurable (Phi N Y P g Kc) :=
+  Finset.measurable_sum _ (fun i _ => Finset.measurable_sum _ (fun m _ => hg.comp (by fun_prop)))
+
+lemma Phi_abs {Cg : ℝ} (hgb : ∀ t, |g t| ≤ Cg) (y : ℝ) :
+    |Phi N Y P g Kc y| ≤ N * ((2 * Kc + 1) * Cg) := by
+  unfold Phi
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hm : ∀ i ∈ range N, |∑ m ∈ Finset.Icc (-(Kc : ℤ)) Kc, g (P * y - Y i - m * P)| ≤ (2 * Kc + 1) * Cg := by
+    intro i _
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    calc ∑ m ∈ Finset.Icc (-(Kc : ℤ)) Kc, |g (P * y - Y i - m * P)| ≤ ∑ _m ∈ Finset.Icc (-(Kc : ℤ)) Kc, Cg :=
+          Finset.sum_le_sum (fun m _ => hgb _)
+      _ = (2 * Kc + 1) * Cg := by
+          rw [Finset.sum_const, Int.card_Icc, nsmul_eq_mul]
+          rw [show ((Kc : ℤ) + 1 - -(Kc : ℤ)).toNat = 2 * Kc + 1 by omega]; push_cast; ring
+  refine (Finset.sum_le_sum hm).trans ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+
+/-- Fourier coefficient of the profile along `y`. -/
+lemma Phi_coef (τ : Trig) (hτ : τ = trigCos ∨ τ = trigSin) (hP : 0 < P) (hR : 0 ≤ R)
+    (hg : Measurable g) {Cg : ℝ} (hgb : ∀ t, |g t| ≤ Cg) (hge : ∀ t, g (-t) = g t)
+    (hgs : ∀ t, R < |t| → g t = 0)
+    (hcov : ∀ i < N, -Y i - Kc * P ≤ -R ∧ R ≤ -Y i + (Kc + 1) * P) (n1 : ℤ) :
+    ∫ y in (0 : ℝ)..1, τ.θ (2 * π * n1 * y) * Phi N Y P g Kc y =
+      P⁻¹ * (∫ v in (-R)..R, Real.cos (2 * π * (n1 / P) * v) * g v) *
+        ∑ i ∈ range N, τ.θ (2 * π * (n1 * Y i / P)) := by
+  have hθm : Measurable τ.θ := τ.cont.measurable
+  have hii : ∀ (i : ℕ) (m : ℤ), IntervalIntegrable (fun y => τ.θ (2 * π * n1 * y) * g (P * y - Y i - m * P))
+      volume 0 1 := by
+    intro i m
+    refine bounded_interval_integrable ((hθm.comp (by fun_prop)).mul (hg.comp (by fun_prop))) Cg
+      (fun y => ?_) 0 1
+    show |τ.θ (2 * π * n1 * y) * g (P * y - Y i - m * P)| ≤ Cg
+    rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (τ.bnd _)).trans (hgb _)
+  unfold Phi
+  simp_rw [Finset.mul_sum]
+  rw [intervalIntegral.integral_finsetSum (fun i _ => ii_sum _ _ (fun m _ => hii i m))]
+  refine Finset.sum_congr rfl (fun i hi => ?_)
+  rw [intervalIntegral.integral_finsetSum (fun m _ => hii i m)]
+  -- unfolding
+  set Φ : ℝ → ℝ → ℝ := fun u w => τ.θ (2 * π * n1 * (u / P)) * g w with hΦ
+  have e : ∀ m : ℤ, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * n1 * y) * g (P * y - Y i - m * P) =
+      ∫ y in (0 : ℝ)..1, Φ (P * y) (P * y - Y i - m * P) := by
+    intro m; apply intervalIntegral.integral_congr; intro y _
+    simp only [hΦ]; congr 3; field_simp
+  simp_rw [e]
+  obtain ⟨c1, c2⟩ := hcov i (Finset.mem_range.mp hi)
+  rw [unfold1 Φ P (Y i) R hP Kc
+    (fun u w => by
+      simp only [hΦ]
+      rw [show 2 * π * n1 * ((u + P) / P) = 2 * π * n1 * (u / P) + 2 * π * n1 by field_simp, τ.per_int])
+    (fun u w hw => by simp only [hΦ]; rw [hgs w hw, mul_zero])
+    (fun d u v => bounded_interval_integrable ((hθm.comp (by fun_prop)).mul hg) Cg (fun w => by
+        show |τ.θ (2 * π * n1 * ((w + d) / P)) * g w| ≤ Cg
+        rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (τ.bnd _)).trans (hgb _)) u v)
+    c1 c2 hR]
+  -- expand the trigonometric factor
+  have hoddI : ∫ v in (-R)..R, Real.sin (2 * π * (n1 / P) * v) * g v = 0 := by
+    have h := intervalIntegral.integral_comp_neg (a := -R) (b := R)
+      (fun v => Real.sin (2 * π * (n1 / P) * v) * g v)
+    simp only [neg_neg, mul_neg, Real.sin_neg, hge, neg_mul] at h
+    rw [intervalIntegral.integral_neg] at h
+    linarith
+  have hiC : IntervalIntegrable (fun v => Real.cos (2 * π * (n1 / P) * v) * g v) volume (-R) R :=
+    bounded_interval_integrable ((Real.continuous_cos.measurable.comp (by fun_prop)).mul hg) Cg
+      (fun v => by
+        show |Real.cos (2 * π * (n1 / P) * v) * g v| ≤ Cg
+        rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_cos_le_one _)).trans (hgb _)) _ _
+  have hiS : IntervalIntegrable (fun v => Real.sin (2 * π * (n1 / P) * v) * g v) volume (-R) R :=
+    bounded_interval_integrable ((Real.continuous_sin.measurable.comp (by fun_prop)).mul hg) Cg
+      (fun v => by
+        show |Real.sin (2 * π * (n1 / P) * v) * g v| ≤ Cg
+        rw [abs_mul]; exact (mul_le_of_le_one_left (abs_nonneg _) (Real.abs_sin_le_one _)).trans (hgb _)) _ _
+  set β := 2 * π * (n1 * Y i / P)
+  rcases hτ with h | h <;> subst h
+  · have ee : ∀ v, trigCos.θ (2 * π * n1 * ((v + Y i) / P)) * g v =
+        Real.cos β * (Real.cos (2 * π * (n1 / P) * v) * g v) -
+          Real.sin β * (Real.sin (2 * π * (n1 / P) * v) * g v) := by
+      intro v; simp only [trigCos, β]
+      rw [show 2 * π * n1 * ((v + Y i) / P) = 2 * π * (n1 / P) * v + 2 * π * (n1 * Y i / P) by
+        field_simp, Real.cos_add]; ring
+    beta_reduce
+    rw [intervalIntegral.integral_congr (fun v _ => ee v)]
+    rw [intervalIntegral.integral_sub (hiC.const_mul _) (hiS.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hoddI]
+    rw [show trigCos.θ β = Real.cos β from rfl]; ring
+  · have ee : ∀ v, trigSin.θ (2 * π * n1 * ((v + Y i) / P)) * g v =
+        Real.sin β * (Real.cos (2 * π * (n1 / P) * v) * g v) +
+          Real.cos β * (Real.sin (2 * π * (n1 / P) * v) * g v) := by
+      intro v; simp only [trigSin, β]
+      rw [show 2 * π * n1 * ((v + Y i) / P) = 2 * π * (n1 / P) * v + 2 * π * (n1 * Y i / P) by
+        field_simp, Real.sin_add]; ring
+    beta_reduce
+    rw [intervalIntegral.integral_congr (fun v _ => ee v)]
+    rw [intervalIntegral.integral_add (hiC.const_mul _) (hiS.const_mul _),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hoddI]
+    rw [show trigSin.θ β = Real.sin β from rfl]; ring
+
+end B3c
 
 end
 
