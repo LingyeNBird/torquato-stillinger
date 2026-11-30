@@ -128,3 +128,7 @@ The blocks are (3,n): G1 has 3 layers (reconstructed) and G2 has n layers (rotat
    - Interval arithmetic is mpmath `iv` (outward rounding). The proofs are computer-assisted, not formal.
    - "Strictly jammed" is certified for every periodic approximant. The infinite a⁵b/ab packing is a limit of these, and it carries a positive bounded self-stress and only trivial bounded flexes; whether that meets the definition for infinite packings depends on which definition is used.
    - Blocks with n = 3 or 4 are jammed numerically but are not covered by the compatible-stress argument.
+
+**σ³(a) run** (blocks 3,5; 7504 spheres, 31416 contacts):
+- No rattlers; hole 0.728.
+- The sparse LP returned a non-optimal status (HiGHS numerical failure after about 2 h), so this run is inconclusive. It is superseded by the §6 certificate for n_k ≥ 5; blocks with n = 3 are not covered there.
