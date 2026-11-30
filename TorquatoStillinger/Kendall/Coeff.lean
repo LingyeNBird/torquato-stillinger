@@ -17,11 +17,11 @@ open MeasureTheory intervalIntegral Set Real Finset Function
 
 variable (bs : Finset (ℝ × ℝ)) (T₁ T₂ ρ : ℝ) (K : ℕ)
 
-def cK (x y : ℝ) : ℝ :=
+def cKc (x y : ℝ) : ℝ :=
   ∑ b ∈ bs, ∑ m₁ ∈ Finset.Icc (-(K : ℤ)) K, ∑ m₂ ∈ Finset.Icc (-(K : ℤ)) K,
     psiD ρ (T₁ * x - b.1 - m₁ * T₁) (T₂ * y - b.2 - m₂ * T₂)
 
-def fK (x y : ℝ) : ℝ := cK bs T₁ T₂ ρ K x y - bs.card * (π * ρ ^ 2) / (T₁ * T₂)
+def fK (x y : ℝ) : ℝ := cKc bs T₁ T₂ ρ K x y - bs.card * (π * ρ ^ 2) / (T₁ * T₂)
 
 variable {bs T₁ T₂ ρ K}
 
@@ -31,8 +31,8 @@ lemma psiD_comp_meas {α : Type*} [MeasurableSpace α] {f g : α → ℝ} (hf : 
   exact Measurable.ite (measurableSet_le ((hf.pow_const 2).add (hg.pow_const 2)) measurable_const)
     measurable_const measurable_const
 
-lemma cK_meas : Measurable (uncurry (cK bs T₁ T₂ ρ K)) := by
-  have e : uncurry (cK bs T₁ T₂ ρ K) = fun p : ℝ × ℝ => ∑ b ∈ bs, ∑ m₁ ∈ Finset.Icc (-(K : ℤ)) K,
+lemma cK_meas : Measurable (uncurry (cKc bs T₁ T₂ ρ K)) := by
+  have e : uncurry (cKc bs T₁ T₂ ρ K) = fun p : ℝ × ℝ => ∑ b ∈ bs, ∑ m₁ ∈ Finset.Icc (-(K : ℤ)) K,
       ∑ m₂ ∈ Finset.Icc (-(K : ℤ)) K, psiD ρ (T₁ * p.1 - b.1 - m₁ * T₁) (T₂ * p.2 - b.2 - m₂ * T₂) := by
     funext p; rfl
   rw [e]
@@ -41,9 +41,9 @@ lemma cK_meas : Measurable (uncurry (cK bs T₁ T₂ ρ K)) := by
   · exact ((measurable_fst.const_mul T₁).sub_const _).sub_const _
   · exact ((measurable_snd.const_mul T₂).sub_const _).sub_const _
 
-lemma cK_bound (x y : ℝ) : 0 ≤ cK bs T₁ T₂ ρ K x y ∧
-    cK bs T₁ T₂ ρ K x y ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
-  unfold cK
+lemma cK_bounds (x y : ℝ) : 0 ≤ cKc bs T₁ T₂ ρ K x y ∧
+    cKc bs T₁ T₂ ρ K x y ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
+  unfold cKc
   constructor
   · exact Finset.sum_nonneg (fun b _ => Finset.sum_nonneg (fun m₁ _ => Finset.sum_nonneg
       (fun m₂ _ => (psiD_bound _ _ _).1)))
@@ -103,7 +103,7 @@ set_option maxHeartbeats 4000000 in
 theorem coeff_cK (τ : Trig) (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 ≤ ρ) (n₁ n₂ : ℤ)
     (hK : ∀ b ∈ bs, (-b.1 - K * T₁ ≤ -ρ ∧ ρ ≤ -b.1 + (K + 1) * T₁) ∧
       (-b.2 - K * T₂ ≤ -ρ ∧ ρ ≤ -b.2 + (K + 1) * T₂)) :
-    ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n₁ * x + n₂ * y)) * cK bs T₁ T₂ ρ K x y =
+    ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n₁ * x + n₂ * y)) * cKc bs T₁ T₂ ρ K x y =
       ∑ b ∈ bs, T₁⁻¹ * ∫ v₁ in (-ρ)..ρ, T₂⁻¹ * ∫ v₂ in (-ρ)..ρ,
         τ.θ (2 * π * (n₁ / T₁ * (v₁ + b.1) + n₂ / T₂ * (v₂ + b.2))) * psiD ρ v₁ v₂ := by
   have hi1 : ∀ (b : ℝ × ℝ) (m₁ m₂ : ℤ) (x : ℝ), IntervalIntegrable (fun y => τ.θ (2 * π * (n₁ * x + n₂ * y)) *
@@ -112,12 +112,12 @@ theorem coeff_cK (τ : Trig) (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 ≤ ρ) (n
     exact bounded_interval_integrable ((tau_psi_meas τ n₁ n₂ b m₁ m₂).comp (measurable_const.prodMk measurable_id))
       1 (fun y => tau_psi_bound τ _ _ _) 0 1
   -- inner sums out
-  have hin : ∀ x, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n₁ * x + n₂ * y)) * cK bs T₁ T₂ ρ K x y =
+  have hin : ∀ x, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n₁ * x + n₂ * y)) * cKc bs T₁ T₂ ρ K x y =
       ∑ b ∈ bs, ∑ m₁ ∈ Finset.Icc (-(K : ℤ)) K, ∑ m₂ ∈ Finset.Icc (-(K : ℤ)) K,
         ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n₁ * x + n₂ * y)) *
           psiD ρ (T₁ * x - b.1 - m₁ * T₁) (T₂ * y - b.2 - m₂ * T₂) := by
     intro x
-    unfold cK
+    unfold cKc
     simp_rw [Finset.mul_sum]
     rw [intervalIntegral.integral_finsetSum (fun b _ => by
       exact ii_sum _ _ (fun m₁ _ => ii_sum _ _ (fun m₂ _ => hi1 b m₁ m₂ x)))]

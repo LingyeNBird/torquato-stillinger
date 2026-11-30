@@ -79,26 +79,26 @@ variable {bs : Finset (ℝ × ℝ)} {T₁ T₂ ρ : ℝ} {K : ℕ}
 
 variable (bs T₁ T₂ ρ K) in
 /-- The crystal count as a function on the torus. -/
-def FK (t : UnitAddTorus (Fin 2)) : ℂ := (cK bs T₁ T₂ ρ K (rep (t 0)) (rep (t 1)) : ℂ)
+def FK (t : UnitAddTorus (Fin 2)) : ℂ := (cKc bs T₁ T₂ ρ K (rep (t 0)) (rep (t 1)) : ℂ)
 
 lemma FK_memLp : MemLp (FK bs T₁ T₂ ρ K) 2 := by
   refine MemLp.of_bound (Complex.measurable_ofReal.comp (torus_meas cK_meas)).aestronglyMeasurable
     (bs.card * ((2 * K + 1) * (2 * K + 1))) (ae_of_all _ (fun t => ?_))
   simp only [FK, Complex.norm_real, Real.norm_eq_abs]
-  have := cK_bound (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) (rep (t 0)) (rep (t 1))
+  have := cK_bounds (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) (rep (t 0)) (rep (t 1))
   rw [abs_of_nonneg this.1]; exact this.2
 
-lemma cK_sq_integrableOn : IntegrableOn (uncurry (fun x y => cK bs T₁ T₂ ρ K x y ^ 2))
+lemma cK_sq_integrableOn : IntegrableOn (uncurry (fun x y => cKc bs T₁ T₂ ρ K x y ^ 2))
     (Ioc (0 : ℝ) 1 ×ˢ Ioc (0 : ℝ) 1) := by
   refine square_integrableOn _ ((cK_meas.pow_const 2).aestronglyMeasurable) ((bs.card * ((2 * K + 1) * (2 * K + 1))) ^ 2)
     (fun p => ?_)
-  have := cK_bound (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) p.1 p.2
+  have := cK_bounds (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) p.1 p.2
   simp only [uncurry, Real.norm_eq_abs, abs_pow, abs_of_nonneg this.1]
   exact pow_le_pow_left₀ this.1 this.2 2
 
 /-- **Parseval** for the crystal count. -/
 lemma parseval_cK : HasSum (fun n => ‖mFourierCoeff (FK bs T₁ T₂ ρ K) n‖ ^ 2)
-    (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, cK bs T₁ T₂ ρ K x y ^ 2) := by
+    (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, cKc bs T₁ T₂ ρ K x y ^ 2) := by
   have hm := FK_memLp (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K)
   have h := hasSum_sq_mFourierCoeff (MemLp.toLp _ hm)
   have e1 : ∀ n, mFourierCoeff (MemLp.toLp _ hm) n = mFourierCoeff (FK bs T₁ T₂ ρ K) n := fun n =>
@@ -107,10 +107,10 @@ lemma parseval_cK : HasSum (fun n => ‖mFourierCoeff (FK bs T₁ T₂ ρ K) n�
     integral_congr_ae ((MemLp.coeFn_toLp hm).mono (fun t ht => by simp only [ht]))
   simp only [e1, e2] at h
   convert h using 1
-  have e3 : ∀ t, ‖FK bs T₁ T₂ ρ K t‖ ^ 2 = cK bs T₁ T₂ ρ K (rep (t 0)) (rep (t 1)) ^ 2 := by
+  have e3 : ∀ t, ‖FK bs T₁ T₂ ρ K t‖ ^ 2 = cKc bs T₁ T₂ ρ K (rep (t 0)) (rep (t 1)) ^ 2 := by
     intro t; simp [FK, Complex.norm_real, sq_abs]
   simp_rw [e3]
-  exact (torus_integral (fun x y => cK bs T₁ T₂ ρ K x y ^ 2) cK_sq_integrableOn).symm
+  exact (torus_integral (fun x y => cKc bs T₁ T₂ ρ K x y ^ 2) cK_sq_integrableOn).symm
 
 /-! ### Iterated integrals over the unit square -/
 
@@ -147,29 +147,29 @@ lemma iter_complex (a b : ℝ → ℝ → ℝ) (ha : Measurable (uncurry a)) (hb
 
 /-! ### Fourier coefficients of the count -/
 
-/-- Cosine/sine coefficient `∫∫ τ(2π n·x) cK`. -/
+/-- Cosine/sine coefficient `∫∫ τ(2π n·x) cKc`. -/
 def coefK (τ : Trig) (bs : Finset (ℝ × ℝ)) (T₁ T₂ ρ : ℝ) (K : ℕ) (n : Fin 2 → ℤ) : ℝ :=
-  ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * cK bs T₁ T₂ ρ K x y
+  ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * cKc bs T₁ T₂ ρ K x y
 
 lemma tau_cK_meas (τ : Trig) (n : Fin 2 → ℤ) :
-    Measurable (uncurry fun x y => τ.θ (2 * π * (n 0 * x + n 1 * y)) * cK bs T₁ T₂ ρ K x y) := by
+    Measurable (uncurry fun x y => τ.θ (2 * π * (n 0 * x + n 1 * y)) * cKc bs T₁ T₂ ρ K x y) := by
   have : Measurable (fun p : ℝ × ℝ => τ.θ (2 * π * (n 0 * p.1 + n 1 * p.2))) :=
     τ.cont.measurable.comp (by fun_prop)
   exact this.mul cK_meas
 
 lemma tau_cK_bound (τ : Trig) (n : Fin 2 → ℤ) (x y : ℝ) :
-    |τ.θ (2 * π * (n 0 * x + n 1 * y)) * cK bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
+    |τ.θ (2 * π * (n 0 * x + n 1 * y)) * cKc bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
   rw [abs_mul]
   have h1 := τ.bnd (2 * π * (n 0 * x + n 1 * y))
-  have h2 := cK_bound (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
+  have h2 := cK_bounds (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
   rw [abs_of_nonneg h2.1]
   nlinarith [abs_nonneg (τ.θ (2 * π * (n 0 * x + n 1 * y)))]
 
 lemma FK_coeff (n : Fin 2 → ℤ) :
     mFourierCoeff (FK bs T₁ T₂ ρ K) n =
       (coefK trigCos bs T₁ T₂ ρ K n : ℂ) - Complex.I * (coefK trigSin bs T₁ T₂ ρ K n : ℂ) := by
-  set a : ℝ → ℝ → ℝ := fun x y => trigCos.θ (2 * π * (n 0 * x + n 1 * y)) * cK bs T₁ T₂ ρ K x y
-  set b : ℝ → ℝ → ℝ := fun x y => trigSin.θ (2 * π * (n 0 * x + n 1 * y)) * cK bs T₁ T₂ ρ K x y
+  set a : ℝ → ℝ → ℝ := fun x y => trigCos.θ (2 * π * (n 0 * x + n 1 * y)) * cKc bs T₁ T₂ ρ K x y
+  set b : ℝ → ℝ → ℝ := fun x y => trigSin.θ (2 * π * (n 0 * x + n 1 * y)) * cKc bs T₁ T₂ ρ K x y
   have hpt : ∀ t : UnitAddTorus (Fin 2), mFourier (-n) t • FK bs T₁ T₂ ρ K t =
       (fun x y => ((a x y : ℂ) - Complex.I * (b x y : ℂ))) (rep (t 0)) (rep (t 1)) := by
     intro t
@@ -336,7 +336,7 @@ theorem kendall_crystal (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ)
     field_simp
   have hsin0 : coefK trigSin bs T₁ T₂ ρ K 0 = 0 := by
     unfold coefK; simp [trigSin]
-  have hmeanK : ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, cK bs T₁ T₂ ρ K x y = mean := by
+  have hmeanK : ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, cKc bs T₁ T₂ ρ K x y = mean := by
     rw [← hcos0]; unfold coefK; simp [trigCos]
   -- coefficient bound
   have hle : ∀ n : Fin 2 → ℤ, ‖mFourierCoeff (FK bs T₁ T₂ ρ K) n‖ ^ 2 ≤
@@ -369,14 +369,14 @@ theorem kendall_crystal (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ)
   have hbd := hasSum_le hle parseval_cK hS
   -- expand the square
   have hsq : ∀ x y, fK bs T₁ T₂ ρ K x y ^ 2 =
-      cK bs T₁ T₂ ρ K x y ^ 2 + (-2 * mean) * cK bs T₁ T₂ ρ K x y + mean ^ 2 := by
+      cKc bs T₁ T₂ ρ K x y ^ 2 + (-2 * mean) * cKc bs T₁ T₂ ρ K x y + mean ^ 2 := by
     intro x y; unfold fK; rw [← hmean]; ring
   simp_rw [hsq]
-  have hcb : ∀ x y, |cK bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
+  have hcb : ∀ x y, |cKc bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
     intro x y
-    have := cK_bound (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
+    have := cK_bounds (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
     rw [abs_of_nonneg this.1]; exact this.2
-  rw [iter_affine (fun x y => cK bs T₁ T₂ ρ K x y ^ 2) (cK bs T₁ T₂ ρ K) (cK_meas.pow_const 2) cK_meas
+  rw [iter_affine (fun x y => cKc bs T₁ T₂ ρ K x y ^ 2) (cKc bs T₁ T₂ ρ K) (cK_meas.pow_const 2) cK_meas
     ((bs.card * ((2 * K + 1) * (2 * K + 1))) ^ 2) _ (fun x y => by
       rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hcb x y) 2) hcb, hmeanK]
   have : kendallC bs.card T₁ T₂ * ρ = D * S := by

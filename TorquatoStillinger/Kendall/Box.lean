@@ -7,7 +7,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 # From the cell average to the box variance
 
 For a rectangular crystal `X = bs + T₁ℤ × T₂ℤ` (injectively parametrised), the disk count is
-`cK` evaluated at the fractional parts; averaging over a large box is bounded by four times the
+`cKc` evaluated at the fractional parts; averaging over a large box is bounded by four times the
 cell average, so Kendall's bound gives `boxSpatialVar X M ρ (|bs| π ρ² / (T₁T₂)) ≤ 4 C ρ`.
 -/
 
@@ -168,11 +168,11 @@ lemma int_range {T x b ρ : ℝ} {K : ℕ} {m : ℤ} (hT : 0 < T) (hx0 : 0 ≤ x
   · have : m < (K : ℤ) + 1 := by exact_mod_cast hhi
     omega
 
-/-- The disk count of a crystal is `cK` at the fractional coordinates. -/
+/-- The disk count of a crystal is `cKc` at the fractional coordinates. -/
 theorem ballCount_crystal (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 ≤ ρ) (hinj : LatInj bs T₁ T₂)
     (hKc : ∀ b ∈ bs, ρ + |b.1| ≤ K * T₁ ∧ ρ + |b.2| ≤ K * T₂) (u : Vec2) :
     (ballCount (latticeSet bs T₁ T₂) u ρ : ℝ) =
-      cK bs T₁ T₂ ρ K (Int.fract (u.1 / T₁)) (Int.fract (u.2 / T₂)) := by
+      cKc bs T₁ T₂ ρ K (Int.fract (u.1 / T₁)) (Int.fract (u.2 / T₂)) := by
   set x := Int.fract (u.1 / T₁)
   set y := Int.fract (u.2 / T₂)
   set n₁ := ⌊u.1 / T₁⌋
@@ -191,9 +191,9 @@ theorem ballCount_crystal (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 ≤ ρ) (hinj
   set S := (bs ×ˢ (I ×ˢ I)).filter P
   set f : (ℝ × ℝ) × ℤ × ℤ → Vec2 := fun q =>
     (q.1.1 + ((q.2.1 + n₁ : ℤ) : ℝ) * T₁, q.1.2 + ((q.2.2 + n₂ : ℤ) : ℝ) * T₂) with hf
-  have hcK : cK bs T₁ T₂ ρ K x y = (S.card : ℝ) := by
+  have hcK : cKc bs T₁ T₂ ρ K x y = (S.card : ℝ) := by
     rw [Finset.natCast_card_filter, Finset.sum_product]
-    unfold cK
+    unfold cKc
     refine Finset.sum_congr rfl (fun b _ => ?_)
     rw [Finset.sum_product]
     rfl
@@ -275,9 +275,9 @@ theorem crystal_boxVar (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ) (hinj : La
     rfl
   unfold boxSpatialVar
   simp only [e]
-  have hcb : ∀ x y, |cK bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
+  have hcb : ∀ x y, |cKc bs T₁ T₂ ρ K x y| ≤ bs.card * ((2 * K + 1) * (2 * K + 1)) := by
     intro x y
-    have := cK_bound (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
+    have := cK_bounds (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K) x y
     rw [abs_of_nonneg this.1]; exact this.2
   have hμ : 0 ≤ μ := by positivity
   have hfb : ∀ x y, |fK bs T₁ T₂ ρ K x y ^ 2| ≤ (bs.card * ((2 * K + 1) * (2 * K + 1)) + μ) ^ 2 := by
@@ -285,10 +285,10 @@ theorem crystal_boxVar (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ) (hinj : La
     rw [abs_pow]
     refine pow_le_pow_left₀ (abs_nonneg _) ?_ 2
     unfold fK
-    calc |cK bs T₁ T₂ ρ K x y - μ| ≤ |cK bs T₁ T₂ ρ K x y| + |μ| := abs_sub _ _
+    calc |cKc bs T₁ T₂ ρ K x y - μ| ≤ |cKc bs T₁ T₂ ρ K x y| + |μ| := abs_sub _ _
       _ ≤ _ := by rw [abs_of_nonneg hμ]; linarith [hcb x y]
   have hm : Measurable (uncurry fun x y => fK bs T₁ T₂ ρ K x y ^ 2) := by
-    show Measurable (fun p : ℝ × ℝ => (cK bs T₁ T₂ ρ K p.1 p.2 - μ) ^ 2)
+    show Measurable (fun p : ℝ × ℝ => (cKc bs T₁ T₂ ρ K p.1 p.2 - μ) ^ 2)
     exact ((cK_meas (bs := bs) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K)).sub_const μ).pow_const 2
   refine (box_le_cells (fun x y => fK bs T₁ T₂ ρ K x y ^ 2) hm _ hfb (fun x y => sq_nonneg _)
     h1 h2 hM1 hM2).trans ?_
