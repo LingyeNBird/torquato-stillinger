@@ -369,6 +369,172 @@ lemma sum_pairs (f : ℤ → ℝ) (a : ℤ) (n : ℕ) :
     rw [e1, e2, Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_insert (by simp), ih]
     rw [show 2 * (a + (n : ℤ)) = 2 * a + 2 * n by ring]; ring
 
+/-! ### The antisymmetric Thue–Morse part -/
+
+lemma lamTM_pos : 0 < lamTM := by unfold lamTM; linarith [hA_pos, hB_pos]
+
+lemma abs_dTM_lt : 2 * |dTM| < lamTM := by
+  unfold dTM lamTM
+  have := hA_pos; have := hB_pos
+  rw [abs_div, abs_two]
+  have : |hA - hB| < hA + hB := abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩
+  linarith
+
+/-- `D(q) = G(q + d) - G(q - d)`. -/
+def Dd (R d q : ℝ) : ℝ := Gz R (q + d) - Gz R (q - d)
+
+lemma Dd_abs {R : ℝ} (hR : 0 ≤ R) (d q : ℝ) : |Dd R d q| ≤ 4 * R * |d| := by
+  unfold Dd
+  have := Gz_lip hR (q + d) (q - d)
+  rw [show q + d - (q - d) = 2 * d by ring, abs_mul, abs_two] at this; linarith
+
+lemma pair_diff {R d q lam : ℝ} (hR : 0 < R) (hl : 0 < lam) (hd : 2 * |d| < lam) :
+    |Dd R d q - Dd R d (q + lam)| ≤
+      (if -R ≤ q - |d| ∧ q + lam + |d| ≤ R then 4 * |d| * lam else 0) +
+      (if q - |d| < -R ∧ -R < q + lam + |d| then 8 * R * |d| else 0) +
+      (if q - |d| < R ∧ R < q + lam + |d| then 8 * R * |d| else 0) := by
+  have h0 : ∀ (P : Prop) [Decidable P] (a : ℝ), 0 ≤ a → 0 ≤ (if P then a else 0) := by
+    intro P _ a ha; split_ifs <;> linarith
+  have hda := abs_nonneg d
+  have hle_d := le_abs_self d; have hge_d := neg_abs_le d
+  by_cases hI : -R ≤ q - |d| ∧ q + lam + |d| ≤ R
+  · rw [if_pos hI]
+    have hq : ∀ t, -R ≤ t → t ≤ R → Gz R t = R ^ 2 - t ^ 2 := fun t h1 h2 => by
+      unfold Gz; rw [max_eq_left (by nlinarith)]
+    have e : Dd R d q - Dd R d (q + lam) = 4 * d * lam := by
+      unfold Dd
+      rw [hq (q + d) (by linarith) (by linarith), hq (q - d) (by linarith) (by linarith),
+        hq (q + lam + d) (by linarith) (by linarith), hq (q + lam - d) (by linarith) (by linarith)]
+      ring
+    rw [e, abs_mul, abs_mul, abs_of_pos hl, show |(4 : ℝ)| = 4 by norm_num]
+    have := h0 (q - |d| < -R ∧ -R < q + lam + |d|) (8 * R * |d|) (by positivity)
+    have := h0 (q - |d| < R ∧ R < q + lam + |d|) (8 * R * |d|) (by positivity)
+    linarith
+  · rw [if_neg hI]
+    have htri : |Dd R d q - Dd R d (q + lam)| ≤ 8 * R * |d| := by
+      have := Dd_abs hR.le d q; have := Dd_abs hR.le d (q + lam)
+      calc _ ≤ |Dd R d q| + |Dd R d (q + lam)| := abs_sub _ _
+        _ ≤ 8 * R * |d| := by linarith
+    by_cases hb1 : q - |d| < -R ∧ -R < q + lam + |d|
+    · rw [if_pos hb1]
+      have := h0 (q - |d| < R ∧ R < q + lam + |d|) (8 * R * |d|) (by positivity)
+      linarith
+    · by_cases hb2 : q - |d| < R ∧ R < q + lam + |d|
+      · rw [if_pos hb2, if_neg hb1]; linarith
+      · rw [if_neg hb1, if_neg hb2]
+        have hout : q + lam + |d| ≤ -R ∨ R ≤ q - |d| := by
+          by_contra hc; push Not at hc hI hb1 hb2
+          have b1 : -R ≤ q - |d| := by
+            by_contra h'; push Not at h'; exact absurd (hb1 h') (not_le.mpr hc.1)
+          have b2 : R < q + lam + |d| := by
+            by_contra h'; push Not at h'; exact absurd (hI b1) (not_lt.mpr h')
+          exact absurd (hb2 (by linarith)) (not_le.mpr b2)
+        have hz : ∀ t, (t ≤ -R ∨ R ≤ t) → Gz R t = 0 := fun t ht => by
+          unfold Gz; rw [max_eq_right]; rcases ht with ht | ht <;> nlinarith
+        have : Dd R d q - Dd R d (q + lam) = 0 := by
+          unfold Dd
+          rcases hout with ho | ho
+          · rw [hz (q + d) (Or.inl (by linarith)), hz (q - d) (Or.inl (by linarith)),
+              hz (q + lam + d) (Or.inl (by linarith)), hz (q + lam - d) (Or.inl (by linarith))]; ring
+          · rw [hz (q + d) (Or.inr (by linarith)), hz (q - d) (Or.inr (by linarith)),
+              hz (q + lam + d) (Or.inr (by linarith)), hz (q + lam - d) (Or.inr (by linarith))]; ring
+        rw [this, abs_zero]; norm_num
+
+lemma antisym_sum (R y : ℝ) (hR : 0 < R) (J : ℕ) :
+    |∑ k ∈ Finset.Ico (-(2 * J : ℤ)) (2 * J), sTM k * Dd R dTM (k * lamTM + lamTM / 2 - y)| ≤
+      20 * R * |dTM| + 2 * |dTM| * lamTM := by
+  set lam := lamTM
+  set d := dTM
+  have hl : 0 < lam := lamTM_pos
+  have hd : 2 * |d| < lam := abs_dTM_lt
+  have hda := abs_nonneg d
+  have e0 : Finset.Ico (-(2 * J : ℤ)) (2 * J) = Finset.Ico (2 * (-(J : ℤ))) (2 * (-(J : ℤ)) + 2 * ((2 * J : ℕ) : ℤ)) := by
+    congr 1 <;> push_cast <;> ring
+  rw [e0, sum_pairs]
+  set q : ℤ → ℝ := fun j => j * (2 * lam) + (lam / 2 - y)
+  have hpair : ∀ j : ℤ, sTM (2 * j) * Dd R d (((2 * j : ℤ) : ℝ) * lam + lam / 2 - y) +
+      sTM (2 * j + 1) * Dd R d (((2 * j + 1 : ℤ) : ℝ) * lam + lam / 2 - y) =
+      sTM (2 * j) * (Dd R d (q j) - Dd R d (q j + lam)) := by
+    intro j; rw [sTM_pair]; simp only [q]; push_cast; ring_nf
+  simp_rw [hpair]
+  set S := Finset.Ico (-(J : ℤ)) (-(J : ℤ) + ((2 * J : ℕ) : ℤ))
+  have hb : ∀ j ∈ S, |sTM (2 * j) * (Dd R d (q j) - Dd R d (q j + lam))| ≤
+      (if -R ≤ q j - |d| ∧ q j + lam + |d| ≤ R then 4 * |d| * lam else 0) +
+      (if q j - |d| < -R ∧ -R < q j + lam + |d| then 8 * R * |d| else 0) +
+      (if q j - |d| < R ∧ R < q j + lam + |d| then 8 * R * |d| else 0) := by
+    intro j _
+    rw [abs_mul]
+    have hs : |sTM (2 * j)| = 1 := by rcases sTM_sq (2 * j) with h | h <;> rw [h] <;> norm_num
+    rw [hs, one_mul]
+    exact pair_diff hR hl hd
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hb).trans ?_)
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_filter, ← Finset.sum_filter,
+    ← Finset.sum_filter]
+  simp only [Finset.sum_const, nsmul_eq_mul]
+  have h2l : 0 < 2 * lam := by positivity
+  have cI := card_window (lam := 2 * lam) (c := lam / 2 - y) (u := -R + |d|) (v := R - lam - |d|) h2l
+    (S.filter (fun j => -R ≤ q j - |d| ∧ q j + lam + |d| ≤ R)) (fun j hj => by
+      have := (Finset.mem_filter.mp hj).2; simp only [q] at this; constructor <;> linarith)
+    (by rw [div_add_one h2l.ne', le_div_iff₀ h2l]; linarith)
+  have cB1 := card_le_one_window (lam := 2 * lam) (c := lam / 2 - y) (a := -R - lam - |d|) h2l
+    (S.filter (fun j => q j - |d| < -R ∧ -R < q j + lam + |d|)) (fun j hj => by
+      have := (Finset.mem_filter.mp hj).2; simp only [q] at this; constructor <;> linarith)
+  have cB2 := card_le_one_window (lam := 2 * lam) (c := lam / 2 - y) (a := R - lam - |d|) h2l
+    (S.filter (fun j => q j - |d| < R ∧ R < q j + lam + |d|)) (fun j hj => by
+      have := (Finset.mem_filter.mp hj).2; simp only [q] at this; constructor <;> linarith)
+  have c1 : ((S.filter (fun j => q j - |d| < -R ∧ -R < q j + lam + |d|)).card : ℝ) ≤ 1 := by exact_mod_cast cB1
+  have c2 : ((S.filter (fun j => q j - |d| < R ∧ R < q j + lam + |d|)).card : ℝ) ≤ 1 := by exact_mod_cast cB2
+  set nI := ((S.filter (fun j => -R ≤ q j - |d| ∧ q j + lam + |d| ≤ R)).card : ℝ)
+  have hnI : nI * (4 * |d| * lam) ≤ ((R - lam - |d| - (-R + |d|)) / (2 * lam) + 1) * (4 * |d| * lam) :=
+    mul_le_mul_of_nonneg_right cI (by positivity)
+  have e1 : ((R - lam - |d| - (-R + |d|)) / (2 * lam) + 1) * (4 * |d| * lam) =
+      2 * |d| * (2 * R - lam - 2 * |d|) + 4 * |d| * lam := by field_simp; ring
+  rw [e1] at hnI
+  have h8 : 0 ≤ 8 * R * |d| := by positivity
+  nlinarith [mul_le_mul_of_nonneg_right c1 h8, mul_le_mul_of_nonneg_right c2 h8]
+
+/-- **Vertical bound for the Thue–Morse stacking.** -/
+theorem vert_TM (R y : ℝ) (hR : 0 < R) (J : ℕ) (hJ : R + |y| + 2 * lamTM ≤ 2 * J * lamTM) :
+    |∑ n ∈ Finset.Ico (-(4 * J : ℤ)) (4 * J), Gz R (Y n - y) - 8 * R ^ 3 / (3 * lamTM)| ≤
+      18 * R * lamTM + 10 * R * |dTM| + |dTM| * lamTM := by
+  have hl : 0 < lamTM := lamTM_pos
+  have hd : 2 * |dTM| < lamTM := abs_dTM_lt
+  have e0 : Finset.Ico (-(4 * J : ℤ)) (4 * J) = Finset.Ico (2 * (-(2 * J : ℤ))) (2 * (-(2 * J : ℤ)) + 2 * ((4 * J : ℕ) : ℤ)) := by
+    congr 1 <;> push_cast <;> ring
+  rw [e0, sum_pairs]
+  have e1 : -(2 * J : ℤ) + ((4 * J : ℕ) : ℤ) = 2 * J := by push_cast; ring
+  rw [e1]
+  have hsplit : ∀ k : ℤ, Gz R (Y (2 * k) - y) + Gz R (Y (2 * k + 1) - y) =
+      Gz R (k * lamTM + -y) + ((Gz R (k * lamTM + (lamTM / 2 - y + dTM)) + Gz R (k * lamTM + (lamTM / 2 - y - dTM))) / 2 +
+        sTM k * Dd R dTM (k * lamTM + lamTM / 2 - y) / 2) := by
+    intro k
+    rw [Y_even, Y_odd, height_sign]
+    unfold Dd
+    rcases sTM_sq k with hs | hs <;> rw [hs] <;> ring_nf
+  simp_rw [hsplit]
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div,
+    Finset.sum_add_distrib]
+  have hB : ∀ c : ℝ, |c| ≤ |y| + lamTM → R + |c| + lamTM ≤ ((2 * J : ℕ) : ℝ) * lamTM := by
+    intro c hc; push_cast; linarith
+  have hd' : |dTM| ≤ lamTM / 2 := by linarith
+  have L0 := lattice_G_Ico lamTM R (-y) hl hR (2 * J) (hB _ (by rw [abs_neg]; linarith))
+  have L1 := lattice_G_Ico lamTM R (lamTM / 2 - y + dTM) hl hR (2 * J) (hB _ (by
+    calc |lamTM / 2 - y + dTM| ≤ |lamTM / 2| + |y| + |dTM| := by
+          calc |lamTM / 2 - y + dTM| ≤ |lamTM / 2 - y| + |dTM| := abs_add_le _ _
+            _ ≤ |lamTM / 2| + |y| + |dTM| := by linarith [abs_sub (lamTM / 2) y]
+      _ ≤ |y| + lamTM := by rw [abs_of_pos (by positivity)]; linarith))
+  have L2 := lattice_G_Ico lamTM R (lamTM / 2 - y - dTM) hl hR (2 * J) (hB _ (by
+    calc |lamTM / 2 - y - dTM| ≤ |lamTM / 2| + |y| + |dTM| := by
+          calc |lamTM / 2 - y - dTM| ≤ |lamTM / 2 - y| + |dTM| := abs_sub _ _
+            _ ≤ |lamTM / 2| + |y| + |dTM| := by linarith [abs_sub (lamTM / 2) y]
+      _ ≤ |y| + lamTM := by rw [abs_of_pos (by positivity)]; linarith))
+  have A := antisym_sum R y hR J
+  have hX : 8 * R ^ 3 / (3 * lamTM) = 2 * (4 * R ^ 3 / (3 * lamTM)) := by ring
+  push_cast at L0 L1 L2 A ⊢
+  rw [hX]
+  rw [abs_le] at L0 L1 L2 A ⊢
+  constructor <;> linarith [L0.1, L0.2, L1.1, L1.2, L2.1, L2.2, A.1, A.2]
+
 end
 
 end TorquatoStillinger.TM3
