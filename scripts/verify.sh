@@ -72,6 +72,13 @@ MODULES=(
   "TorquatoStillinger.Laminate3D.Planes"
   "TorquatoStillinger.Laminate3D.Model"
   "TorquatoStillinger.Laminate3D.Main"
+  "TorquatoStillinger.Kendall.VdCGen"
+  "TorquatoStillinger.Kendall.DiskFT"
+  "TorquatoStillinger.Kendall.Slices"
+  "TorquatoStillinger.Kendall.Unfold"
+  "TorquatoStillinger.Kendall.Crystal"
+  "TorquatoStillinger.Kendall.Coeff"
+  "TorquatoStillinger.Kendall.Parseval"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

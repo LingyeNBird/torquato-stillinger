@@ -136,6 +136,12 @@ N − μ = A(x₂) + E(x)：
 - **|det| > 1 的 Pisot 替换**（例如 aaab/ab）：二阶窗口和按 ℓ^α 增长，
   预测竖直部分方差 ≈ R^{2α}，即使水平部分做到 R，也可能不是 class I。
   这是一个有趣的数值/理论问题。
+- **Kendall 晶体界（已形式化，`TorquatoStillinger/Kendall/`）**：矩形晶体（基点集 `bs`，周期 T₁,T₂）
+  的圆盘计数在一个周期胞上的均方偏差满足
+  `∫₀¹∫₀¹ (cK − |bs|πρ²/(T₁T₂))² ≤ kendallC·ρ`（`kendall_crystal`，仅标准公理）。
+  路线：二阶 van der Corput（`VdCGen`）→ 圆盘傅里叶变换 |χ̂(ξ)| ≤ (4/π)√(ρ/|ξ|)/|ξ|（`DiskFT`、`Slices`）
+  → 周期展开（`Unfold`、`Crystal`）→ 系数公式（`Coeff`）→ Mathlib 环面 Parseval（`Parseval`）。
+  下一步：把 Σ7 平面识别为晶体，将 `plane_bound` 提升到 O(1+ρ)，再处理 aaab/ab 三维情形与二维周期 class I。
 - **三维层状结构**：不超均匀一侧已对 a⁵b/ab 形式化；aaab/ab 需 Kendall 型界；超均匀一侧需层间抵消；三维阻塞构造未做。见 `notes/laminate3d.md`。
 
 ---
