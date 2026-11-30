@@ -147,7 +147,14 @@ Fibonacci / Thue–Morse / periodic (`|λ₂| < 1`). See `notes/critical_case.md
 |---|---|---|---|
 | > 1 | `abbbb/a` | `nonPisot_variance_order` | `σ²(R_j) ≍ (λ₁^j |λ₂|^j)² = R^{2+2β}` |
 | = 1 | period doubling | `periodDoubling_variance_order` | `σ²(R) ≍ R²` (upper bound for all large `R`, lower bound along `R → ∞`) |
-| < 1 | Fibonacci, Thue–Morse, periodic | `*_hyperuniform` | `σ²(R) = o(R²)` |
+| < 1 | periodic `ABAB…`, Thue–Morse | `periodic_variance_rate`, `thueMorse_variance_rate` | `σ²(R) = O(R^{3/2})` |
+| < 1 | Fibonacci | `fibonacci_variance_rate` | `σ²(R) = O(R^{3/2} log² R)` |
+
+On the hyperuniform side (`Pisot/PisotRate`, `FibRate`, `PisotRateLog`), bounded (resp. logarithmic)
+second-order windows `Σ (S - S̄)` give a vertical part `O(R^{3/4})` (resp. `O(R^{3/4} log R)`); the
+horizontal part is `O(R^{3/2})`. For Fibonacci, prefix sums inside a level-`k` supertile grow linearly
+in `k`, since tile starts carry `|S| ≲ r^k` and tiles have length `≲ φ^k` with `r φ = 1`. Numerically
+all three are `σ² ≈ R`, so the exponent `3/2` comes from the method, not from the packing.
 
 The critical upper bound (`Pisot/BVRiemann`, `PDSharp`, `PDSharpMain`) removes the `log² R` of a
 direct Abel estimate (`PDOrder`). It uses an exact supertile recursion `J_k = J_{k+1} - E_k`, the

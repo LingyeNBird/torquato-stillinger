@@ -9,6 +9,7 @@ import TorquatoStillinger.Pisot.NonPisotOrder
 import TorquatoStillinger.Pisot.PDOrder
 import TorquatoStillinger.Pisot.PDSharpMain
 import TorquatoStillinger.Pisot.PisotRate
+import TorquatoStillinger.Pisot.PisotRateLog
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -123,3 +124,8 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.var_rate_of_vertHypQ
 #print axioms TorquatoStillinger.periodic_variance_rate
 #print axioms TorquatoStillinger.thueMorse_variance_rate
+#print axioms TorquatoStillinger.pre_bound
+#print axioms TorquatoStillinger.SF_window_log
+#print axioms TorquatoStillinger.vertical_rate_log
+#print axioms TorquatoStillinger.var_rate_log
+#print axioms TorquatoStillinger.fibonacci_variance_rate

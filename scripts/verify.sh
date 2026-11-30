@@ -61,6 +61,8 @@ MODULES=(
   "TorquatoStillinger.Pisot.PDSharp"
   "TorquatoStillinger.Pisot.PDSharpMain"
   "TorquatoStillinger.Pisot.PisotRate"
+  "TorquatoStillinger.Pisot.FibRate"
+  "TorquatoStillinger.Pisot.PisotRateLog"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
