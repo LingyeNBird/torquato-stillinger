@@ -14,6 +14,7 @@ import TorquatoStillinger.Laminate3D.Main
 import TorquatoStillinger.Kendall.Parseval
 import TorquatoStillinger.Laminate3D.PlaneKendall
 import TorquatoStillinger.Laminate3DQ2.Main
+import TorquatoStillinger.Kendall.HorizLS
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -167,3 +168,5 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.Q2.vert_box_lower
 #print axioms TorquatoStillinger.Q2.boxVar3_lower
 #print axioms TorquatoStillinger.Q2.lam3D_not_hyperuniform
+#print axioms TorquatoStillinger.large_sieve
+#print axioms TorquatoStillinger.horiz_crystal

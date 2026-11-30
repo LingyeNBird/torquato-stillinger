@@ -80,6 +80,8 @@ MODULES=(
   "TorquatoStillinger.Kendall.Coeff"
   "TorquatoStillinger.Kendall.Parseval"
   "TorquatoStillinger.Kendall.Box"
+  "TorquatoStillinger.Kendall.LargeSieve"
+  "TorquatoStillinger.Kendall.HorizLS"
   "TorquatoStillinger.Laminate3D.PlaneKendall"
   "TorquatoStillinger.Laminate3DQ2.Subst"
   "TorquatoStillinger.Laminate3DQ2.Closed"

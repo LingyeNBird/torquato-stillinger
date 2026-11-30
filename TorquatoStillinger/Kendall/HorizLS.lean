@@ -340,6 +340,250 @@ lemma coef_fH_col (n : Fin 2 → ℤ) (hn : n 0 = 0) :
 
 end indexed
 
+/-! ### Summation by blocks -/
+
+lemma IC_sq_le (hρ : 0 < ρ) (ξ₁ ξ₂ : ℝ) (hξ : ξ₁ ≠ 0) {m : ℝ} (hm : 0 < m) (hm' : m ≤ max |ξ₁| |ξ₂|) :
+    ICdisk ρ ξ₁ ξ₂ ^ 2 ≤ 16 / π ^ 2 * ρ / m ^ 3 := by
+  have hb := double_C_bound hρ le_rfl ξ₁ ξ₂ (Or.inl hξ)
+  set M := max |ξ₁| |ξ₂|
+  have hM : 0 < M := lt_of_lt_of_le hm hm'
+  have hpi := Real.pi_pos
+  have h0 : 0 ≤ 4 / π * Real.sqrt (ρ / M) / M := by positivity
+  calc ICdisk ρ ξ₁ ξ₂ ^ 2 = |ICdisk ρ ξ₁ ξ₂| ^ 2 := (sq_abs _).symm
+    _ ≤ (4 / π * Real.sqrt (ρ / M) / M) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) hb 2
+    _ = 16 / π ^ 2 * ρ / M ^ 3 := by
+        rw [div_pow, mul_pow, Real.sq_sqrt (by positivity)]; field_simp; ring
+    _ ≤ 16 / π ^ 2 * ρ / m ^ 3 := by
+        apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+        exact pow_le_pow_left₀ hm.le hm' 3
+
+lemma block_freq_bound {T₂ : ℝ} (h2 : 0 < T₂) (j : ℤ) (t : ℕ) (ht : t < ⌈T₂⌉₊ + 1) :
+    (|j| : ℝ) - 1 ≤ |((j * (⌈T₂⌉₊ + 1 : ℕ) + t : ℤ) : ℝ)| / T₂ := by
+  set q : ℕ := ⌈T₂⌉₊ + 1
+  have hq : T₂ ≤ q := by simp only [q]; push_cast; linarith [Nat.le_ceil T₂]
+  rw [le_div_iff₀ h2]
+  rcases le_or_gt 0 j with hj | hj
+  · have hn : (0 : ℝ) ≤ ((j * q + t : ℤ) : ℝ) := by push_cast; positivity
+    rw [abs_of_nonneg hn, abs_of_nonneg (by exact_mod_cast hj)]
+    push_cast
+    have hj' : (0 : ℝ) ≤ j := by exact_mod_cast hj
+    nlinarith [mul_le_mul_of_nonneg_left hq hj']
+  · have htq : (t : ℤ) + 1 ≤ q := by omega
+    have hneg : j * (q : ℤ) + t < 0 := by nlinarith
+    have hn : ((j * q + t : ℤ) : ℝ) < 0 := by exact_mod_cast hneg
+    rw [abs_of_neg hn, abs_of_neg (by exact_mod_cast hj)]
+    have h3 : (((j + 1) * q : ℤ) : ℝ) ≥ ((j * q + t : ℤ) : ℝ) + 1 := by exact_mod_cast (by linarith : (j + 1) * (q : ℤ) ≥ j * q + t + 1)
+    push_cast at h3 ⊢
+    have hj1 : (j : ℝ) + 1 ≤ 0 := by exact_mod_cast (show j + 1 ≤ 0 by omega)
+    nlinarith [mul_le_mul_of_nonpos_left hq hj1]
+
+section final
+
+variable {N : ℕ} {xr yr : ℕ → ℝ} {δ : ℝ}
+
+/-- Block weight `m_j = max(|n₀|/T₁, |j| - 1)`. -/
+def mj (T₁ : ℝ) (n0 j : ℤ) : ℝ := max (|(n0 : ℝ)| / T₁) (|(j : ℝ)| - 1)
+
+lemma block_sum (hδ : 0 < δ) (hgap : ∀ i, yr i + δ ≤ yr (i + 1))
+    (hspan : ∀ i < N, ∀ i' < N, |yr i - yr i'| ≤ T₂ / 2)
+    (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ)
+    (hK : ∀ b ∈ bsOf N xr yr, (-b.1 - K * T₁ ≤ -ρ ∧ ρ ≤ -b.1 + (K + 1) * T₁) ∧
+      (-b.2 - K * T₂ ≤ -ρ ∧ ρ ≤ -b.2 + (K + 1) * T₂)) (n0 j : ℤ) (hn0 : n0 ≠ 0) :
+    ∑ t ∈ range (⌈T₂⌉₊ + 1), ‖mFourierCoeff (Ftor (fHc (bsOf N xr yr) T₁ T₂ ρ K))
+        ![n0, j * (⌈T₂⌉₊ + 1 : ℕ) + t]‖ ^ 2 ≤
+      ((T₁ * T₂)⁻¹) ^ 2 * (16 / π ^ 2 * ρ / mj T₁ n0 j ^ 3) * (8 * N * (⌈T₂⌉₊ + 1 + T₂ / δ)) := by
+  set Q := ⌈T₂⌉₊
+  have hn0' : (0 : ℝ) < |(n0 : ℝ)| / T₁ := div_pos (abs_pos.mpr (by exact_mod_cast hn0)) h1
+  have hm : 0 < mj T₁ n0 j := lt_of_lt_of_le hn0' (le_max_left _ _)
+  have hterm : ∀ t ∈ range (Q + 1), ‖mFourierCoeff (Ftor (fHc (bsOf N xr yr) T₁ T₂ ρ K))
+      ![n0, j * (Q + 1 : ℕ) + t]‖ ^ 2 ≤ ((T₁ * T₂)⁻¹) ^ 2 * (16 / π ^ 2 * ρ / mj T₁ n0 j ^ 3) *
+        ‖Ssum N (aX xr T₁ n0) yr T₂ (j * (Q + 1 : ℕ) + t)‖ ^ 2 := by
+    intro t ht
+    have ht' := Finset.mem_range.mp ht
+    rw [coef_fH_sq hδ hgap h1 h2 hρ hK _ (by simpa using hn0)]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    rw [mul_pow]
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    apply IC_sq_le hρ _ _ (div_ne_zero (by exact_mod_cast hn0) h1.ne') hm
+    unfold mj
+    apply max_le_max
+    · rw [abs_div, abs_of_pos h1]
+    · rw [abs_div, abs_of_pos h2]; exact block_freq_bound h2 j t ht'
+  refine (Finset.sum_le_sum hterm).trans ?_
+  rw [← Finset.mul_sum]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  have := large_sieve N (aX xr T₁ n0) (aX_norm xr T₁ n0) yr h2 hδ hgap hspan (j * (Q + 1 : ℕ)) Q
+  push_cast at this ⊢
+  exact this
+
+/-- The constant `c = min(1/T₁, 1/2)` in `m_j ≥ c ‖(n₀, j)‖`. -/
+lemma mj_ge (h1 : 0 < T₁) (n0 j : ℤ) (hn0 : n0 ≠ 0) :
+    min (1 / T₁) (1 / 2) * ‖(![n0, j] : Fin 2 → ℤ)‖ ≤ mj T₁ n0 j := by
+  set c := min (1 / T₁) (1 / 2)
+  have hc : 0 < c := lt_min (by positivity) (by norm_num)
+  have hcT : c ≤ 1 / T₁ := min_le_left _ _
+  have hc2 : c ≤ 1 / 2 := min_le_right _ _
+  have hn : (1 : ℝ) ≤ |(n0 : ℝ)| := by
+    have : (1 : ℤ) ≤ |n0| := Int.one_le_abs hn0
+    exact_mod_cast this
+  have hA : c * |(n0 : ℝ)| ≤ mj T₁ n0 j := by
+    refine le_trans ?_ (le_max_left _ _)
+    rw [div_eq_mul_one_div, mul_comm]
+    exact mul_le_mul_of_nonneg_left hcT (abs_nonneg _)
+  have hB : c * |(j : ℝ)| ≤ mj T₁ n0 j := by
+    rcases le_or_gt 2 |(j : ℝ)| with hj | hj
+    · refine le_trans ?_ (le_max_right _ _)
+      have := mul_le_mul_of_nonneg_right hc2 (abs_nonneg (j : ℝ))
+      linarith
+    · have hj1 : |(j : ℝ)| ≤ 1 := by
+        have : |j| < 2 := by exact_mod_cast hj
+        have : |j| ≤ 1 := by omega
+        exact_mod_cast this
+      exact le_trans (mul_le_mul_of_nonneg_left (hj1.trans hn) hc.le) hA
+  have hm0 : 0 ≤ mj T₁ n0 j := le_trans (by positivity) hA
+  rw [← le_div_iff₀' hc]
+  refine (pi_norm_le_iff_of_nonneg (by positivity)).mpr (fun i => ?_)
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Int.norm_eq_abs]
+    rw [le_div_iff₀' hc]; push_cast; exact hA
+  · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.head_cons, Int.norm_eq_abs]
+    rw [le_div_iff₀' hc]; push_cast; exact hB
+
+
+lemma inv_mj_cube (h1 : 0 < T₁) (n0 j : ℤ) (hn0 : n0 ≠ 0) :
+    1 / mj T₁ n0 j ^ 3 ≤ (min (1 / T₁) (1 / 2))⁻¹ ^ 3 * ‖(![n0, j] : Fin 2 → ℤ)‖ ^ (-3 : ℝ) := by
+  set c := min (1 / T₁) (1 / 2)
+  have hc : 0 < c := lt_min (by positivity) (by norm_num)
+  set v : Fin 2 → ℤ := ![n0, j]
+  have hv : 0 < ‖v‖ := norm_pos_iff.mpr (by
+    intro h; apply hn0; have := congrFun h 0; simpa [v] using this)
+  have hle := mj_ge h1 n0 j hn0
+  have e : c⁻¹ ^ 3 * ‖v‖ ^ (-3 : ℝ) = 1 / (c * ‖v‖) ^ 3 := by
+    rw [Real.rpow_neg (norm_nonneg _), show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    field_simp
+  rw [e]
+  exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ (by positivity) hle 3)
+
+/-- **Horizontal Kendall bound via the large sieve.** For separated rows (gaps `≥ δ`, spread
+`≤ T₂/2`), the count minus its `x`-average has mean square `O(ρ · N (T₂ + T₂/δ) / (T₁T₂)²)`,
+whatever the row offsets. -/
+theorem horiz_crystal (hδ : 0 < δ) (hgap : ∀ i, yr i + δ ≤ yr (i + 1))
+    (hspan : ∀ i < N, ∀ i' < N, |yr i - yr i'| ≤ T₂ / 2)
+    (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ)
+    (hK : ∀ b ∈ bsOf N xr yr, (-b.1 - K * T₁ ≤ -ρ ∧ ρ ≤ -b.1 + (K + 1) * T₁) ∧
+      (-b.2 - K * T₂ ≤ -ρ ∧ ρ ≤ -b.2 + (K + 1) * T₂)) :
+    ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, fHc (bsOf N xr yr) T₁ T₂ ρ K x y ^ 2 ≤
+      ((T₁ * T₂)⁻¹) ^ 2 * (16 / π ^ 2 * ρ) * (8 * N * (⌈T₂⌉₊ + 1 + T₂ / δ)) *
+        (min (1 / T₁) (1 / 2))⁻¹ ^ 3 * ∑' v : Fin 2 → ℤ, ‖v‖ ^ (-3 : ℝ) := by
+  have hP := parseval_gen (fHc_meas (bs := bsOf N xr yr) (T₁ := T₁) (T₂ := T₂) (ρ := ρ) (K := K)) fHc_abs
+  rw [← hP.tsum_eq]
+  refine Real.tsum_le_of_sum_le (fun n => by positivity) (fun s => ?_)
+  set g : (Fin 2 → ℤ) → ℝ := fun n => ‖mFourierCoeff (Ftor (fHc (bsOf N xr yr) T₁ T₂ ρ K)) n‖ ^ 2 with hg
+  set Q := ⌈T₂⌉₊
+  set c := min (1 / T₁) (1 / 2)
+  set Cst := ((T₁ * T₂)⁻¹) ^ 2 * (16 / π ^ 2 * ρ) * (8 * N * (Q + 1 + T₂ / δ)) with hCst
+  have hCst0 : 0 ≤ Cst := by positivity
+  set K0 : ℕ := s.sup (fun n => (n 0).natAbs + (n 1).natAbs)
+  set D0 : Finset ℤ := (Finset.Icc (-(K0 : ℤ)) K0).filter (· ≠ 0)
+  set DJ : Finset ℤ := Finset.Icc (-(K0 : ℤ)) K0
+  set Φ : ℤ × ℤ × ℕ → Fin 2 → ℤ := fun q => ![q.1, q.2.1 * (Q + 1 : ℕ) + q.2.2] with hΦ
+  set D := D0 ×ˢ DJ ×ˢ range (Q + 1)
+  have hg0 : ∀ n, 0 ≤ g n := fun n => by positivity
+  -- step 1: only `n₀ ≠ 0` contributes, and those lie in `Φ(D)`
+  have hstep1 : ∑ n ∈ s, g n ≤ ∑ q ∈ D, g (Φ q) := by
+    rw [← Finset.sum_filter_of_ne (p := fun n : Fin 2 → ℤ => n 0 ≠ 0) (fun n _ hne h0 => hne (by
+      simp only [hg]; exact coef_fH_col n h0))]
+    have hinj : Set.InjOn Φ ↑D := by
+      intro q hq q' hq' h
+      simp only [D, Finset.coe_product, Set.mem_prod, Finset.mem_coe, Finset.mem_range] at hq hq'
+      have e0 := congrFun h 0
+      have e1 := congrFun h 1
+      simp only [hΦ, Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1
+      have ht := hq.2.2; have ht' := hq'.2.2
+      have hj : q.2.1 = q'.2.1 := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hl | hl
+        · have : (q.2.1 + 1) * ((Q + 1 : ℕ) : ℤ) ≤ q'.2.1 * ((Q + 1 : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_right (by omega) (by positivity)
+          push_cast at this e1; nlinarith
+        · have : (q'.2.1 + 1) * ((Q + 1 : ℕ) : ℤ) ≤ q.2.1 * ((Q + 1 : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_right (by omega) (by positivity)
+          push_cast at this e1; nlinarith
+      have htt : q.2.2 = q'.2.2 := by rw [hj] at e1; omega
+      exact Prod.ext e0 (Prod.ext hj htt)
+    have hsub : s.filter (fun n : Fin 2 → ℤ => n 0 ≠ 0) ⊆ D.image Φ := by
+      intro n hn
+      simp only [Finset.mem_filter] at hn
+      have hbound : (n 0).natAbs + (n 1).natAbs ≤ K0 := Finset.le_sup (f := fun n : Fin 2 → ℤ =>
+        (n 0).natAbs + (n 1).natAbs) hn.1
+      have hq0 : (0 : ℤ) < ((Q + 1 : ℕ) : ℤ) := by positivity
+      set j := n 1 / ((Q + 1 : ℕ) : ℤ)
+      set t := n 1 % ((Q + 1 : ℕ) : ℤ)
+      have ht0 : 0 ≤ t := Int.emod_nonneg _ hq0.ne'
+      have ht1 : t < ((Q + 1 : ℕ) : ℤ) := Int.emod_lt_of_pos _ hq0
+      have hdecomp : j * ((Q + 1 : ℕ) : ℤ) + t = n 1 := by
+        rw [mul_comm]; exact Int.mul_ediv_add_emod _ _
+      have hq1 : (1 : ℤ) ≤ ((Q + 1 : ℕ) : ℤ) := by omega
+      have hjb : |j| ≤ |n 1| := by
+        rcases le_or_gt 0 j with hj | hj
+        · have : j ≤ j * ((Q + 1 : ℕ) : ℤ) := by nlinarith
+          rw [abs_of_nonneg hj, abs_of_nonneg (by linarith)]; linarith
+        · have : (j + 1) * ((Q + 1 : ℕ) : ℤ) ≤ j + 1 := by nlinarith
+          rw [abs_of_neg hj, abs_of_neg (by nlinarith)]; nlinarith
+      simp only [Finset.mem_image]
+      refine ⟨(n 0, j, t.toNat), ?_, ?_⟩
+      · simp only [D, D0, DJ, Finset.mem_product, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range]
+        have a0 : |n 0| ≤ K0 := by rw [Int.abs_eq_natAbs]; exact_mod_cast (by omega : (n 0).natAbs ≤ K0)
+        have a1 : |n 1| ≤ K0 := by rw [Int.abs_eq_natAbs]; exact_mod_cast (by omega : (n 1).natAbs ≤ K0)
+        refine ⟨⟨⟨by linarith [neg_abs_le (n 0)], by linarith [le_abs_self (n 0)]⟩, hn.2⟩,
+          ⟨by linarith [neg_abs_le j], by linarith [le_abs_self j]⟩, by omega⟩
+      · funext i
+        fin_cases i
+        · simp [hΦ]
+        · simp only [hΦ, Fin.mk_one, Matrix.cons_val_one, Matrix.head_cons]
+          rw [Int.toNat_of_nonneg ht0]; exact hdecomp
+    calc ∑ n ∈ s.filter (fun n : Fin 2 → ℤ => n 0 ≠ 0), g n ≤ ∑ n ∈ D.image Φ, g n :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => hg0 n)
+      _ = ∑ q ∈ D, g (Φ q) := Finset.sum_image hinj
+  -- step 2: blocks
+  have hstep2 : ∑ q ∈ D, g (Φ q) ≤
+      ∑ p ∈ D0 ×ˢ DJ, Cst * (c⁻¹ ^ 3 * ‖(![p.1, p.2] : Fin 2 → ℤ)‖ ^ (-3 : ℝ)) := by
+    rw [Finset.sum_product, Finset.sum_product]
+    refine Finset.sum_le_sum (fun n0 hn0 => ?_)
+    rw [Finset.sum_product]
+    refine Finset.sum_le_sum (fun j _ => ?_)
+    have hn0' : n0 ≠ 0 := (Finset.mem_filter.mp hn0).2
+    have hb := block_sum (K := K) (xr := xr) hδ hgap hspan h1 h2 hρ hK n0 j hn0'
+    have hm := inv_mj_cube h1 n0 j hn0'
+    calc ∑ t ∈ range (Q + 1), g (Φ (n0, j, t))
+        ≤ ((T₁ * T₂)⁻¹) ^ 2 * (16 / π ^ 2 * ρ / mj T₁ n0 j ^ 3) * (8 * N * (⌈T₂⌉₊ + 1 + T₂ / δ)) := hb
+      _ = Cst * (1 / mj T₁ n0 j ^ 3) := by rw [hCst]; ring
+      _ ≤ Cst * (c⁻¹ ^ 3 * ‖(![n0, j] : Fin 2 → ℤ)‖ ^ (-3 : ℝ)) :=
+          mul_le_mul_of_nonneg_left hm hCst0
+  -- step 3: compare with the full lattice sum
+  have hsum := EisensteinSeries.summable_one_div_norm_rpow (by norm_num : (2 : ℝ) < 3)
+  have hψ : Set.InjOn (fun p : ℤ × ℤ => (![p.1, p.2] : Fin 2 → ℤ)) ↑(D0 ×ˢ DJ) := by
+    intro p _ p' _ h
+    have e0 := congrFun h 0; have e1 := congrFun h 1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at e0 e1
+    exact Prod.ext e0 e1
+  have hstep3 : ∑ p ∈ D0 ×ˢ DJ, Cst * (c⁻¹ ^ 3 * ‖(![p.1, p.2] : Fin 2 → ℤ)‖ ^ (-3 : ℝ)) ≤
+      Cst * c⁻¹ ^ 3 * ∑' v : Fin 2 → ℤ, ‖v‖ ^ (-3 : ℝ) := by
+    rw [show (∑ p ∈ D0 ×ˢ DJ, Cst * (c⁻¹ ^ 3 * ‖(![p.1, p.2] : Fin 2 → ℤ)‖ ^ (-3 : ℝ))) =
+      Cst * c⁻¹ ^ 3 * ∑ p ∈ D0 ×ˢ DJ, ‖(![p.1, p.2] : Fin 2 → ℤ)‖ ^ (-3 : ℝ) by
+        rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun _ _ => ?_); ring]
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    rw [← Finset.sum_image (f := fun v : Fin 2 → ℤ => ‖v‖ ^ (-3 : ℝ)) hψ]
+    exact hsum.sum_le_tsum _ (fun v _ => by positivity)
+  calc ∑ n ∈ s, g n ≤ _ := hstep1
+    _ ≤ _ := hstep2
+    _ ≤ _ := hstep3
+    _ = _ := by rw [hCst]
+
+
+end final
+
 end
 
 end TorquatoStillinger
