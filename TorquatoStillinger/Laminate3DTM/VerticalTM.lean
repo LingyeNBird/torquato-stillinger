@@ -1,0 +1,303 @@
+import TorquatoStillinger.Laminate3D.Kernel
+import TorquatoStillinger.Pisot.Instances
+
+/-!
+# Vertical part of the 3D Thue–Morse laminate
+
+Planes at `Y n = blockBaseY omegaTM n` (tile lengths `h_A`, `h_B`). Since `omegaTM` is pair-balanced,
+`Y (2k) = k λ` (`λ = h_A + h_B`) and `Y (2k+1) = k λ + h(ω(2k))`. With the parabolic kernel
+`G(t) = (R² - t²)₊`:
+
+* a lattice sum satisfies `|Σ_k G(kλ + c) - 4R³/(3λ)| ≤ 9 R λ` (midpoint rule, `lattice_G`);
+* the Thue–Morse modulation contributes `O(R)` by pair cancellation.
+
+Hence `|Σ_n G(Y n - y) - (2/λ)(4/3)R³| ≤ C R` (`vert_TM`).
+-/
+
+namespace TorquatoStillinger.TM3
+
+noncomputable section
+
+open Finset
+
+/-! ### The kernel -/
+
+lemma Gz_nonneg (R t : ℝ) : 0 ≤ Gz R t := le_max_right _ _
+
+lemma Gz_lip {R : ℝ} (hR : 0 ≤ R) (a b : ℝ) : |Gz R a - Gz R b| ≤ 2 * R * |a - b| := by
+  unfold Gz
+  have key : ∀ a b : ℝ, max (R ^ 2 - a ^ 2) 0 - max (R ^ 2 - b ^ 2) 0 ≤ 2 * R * |a - b| := by
+    intro a b
+    rcases le_total (R ^ 2 - a ^ 2) 0 with ha | ha
+    · rw [max_eq_right ha]; have := le_max_right (R ^ 2 - b ^ 2) 0; have := abs_nonneg (a - b); nlinarith
+    · rw [max_eq_left ha]
+      rcases le_total (R ^ 2 - b ^ 2) 0 with hb | hb
+      · rw [max_eq_right hb]
+        -- `|a| ≤ R ≤ |b|`
+        have ha' : |a| ≤ R := by
+          have : a ^ 2 ≤ R ^ 2 := by linarith
+          exact abs_le_of_sq_le_sq' this hR |> fun h => abs_le.mpr h
+        have hb' : R ≤ |b| := by
+          have : R ^ 2 ≤ b ^ 2 := by linarith
+          rw [← abs_of_nonneg hR]; exact sq_le_sq.mp this
+        have h1 : R ^ 2 - a ^ 2 = (R - |a|) * (R + |a|) := by rw [← sq_abs a]; ring
+        have h2 : R - |a| ≤ |a - b| := by
+          have := abs_sub_abs_le_abs_sub b a; rw [abs_sub_comm] at this; linarith
+        rw [h1, sub_zero]
+        have : R + |a| ≤ 2 * R := by linarith
+        have h3 : 0 ≤ R - |a| := by linarith
+        nlinarith [abs_nonneg a]
+      · rw [max_eq_left hb]
+        have ha' : |a| ≤ R := abs_le_of_sq_le_sq' (by linarith) hR |> fun h => abs_le.mpr h
+        have hb' : |b| ≤ R := abs_le_of_sq_le_sq' (by linarith) hR |> fun h => abs_le.mpr h
+        have : R ^ 2 - a ^ 2 - (R ^ 2 - b ^ 2) = (b - a) * (b + a) := by ring
+        rw [this]
+        have hab : |b + a| ≤ 2 * R := by
+          calc |b + a| ≤ |b| + |a| := abs_add_le _ _
+            _ ≤ 2 * R := by linarith
+        calc (b - a) * (b + a) ≤ |(b - a) * (b + a)| := le_abs_self _
+          _ = |a - b| * |b + a| := by rw [abs_mul, abs_sub_comm]
+          _ ≤ |a - b| * (2 * R) := mul_le_mul_of_nonneg_left hab (abs_nonneg _)
+          _ = 2 * R * |a - b| := by ring
+  rw [abs_le]
+  constructor
+  · have := key b a; rw [abs_sub_comm] at this; linarith
+  · exact key a b
+
+/-- Near the edge of the window the kernel is small. -/
+lemma Gz_near_edge {R t w : ℝ} (hR : 0 ≤ R) (hw : 0 ≤ w) (ht : R - w ≤ |t|) : Gz R t ≤ 2 * R * w := by
+  unfold Gz
+  rcases le_total (R ^ 2 - t ^ 2) 0 with h | h
+  · rw [max_eq_right h]; positivity
+  · rw [max_eq_left h]
+    have hr : |t| ≤ R := abs_le_of_sq_le_sq' (by linarith) hR |> fun h => abs_le.mpr h
+    have : R ^ 2 - t ^ 2 = (R - |t|) * (R + |t|) := by rw [← sq_abs t]; ring
+    rw [this]
+    have h1 : R - |t| ≤ w := by linarith
+    have h2 : R + |t| ≤ 2 * R := by linarith
+    have h3 : 0 ≤ R - |t| := by linarith
+    calc (R - |t|) * (R + |t|) ≤ w * (2 * R) := mul_le_mul h1 h2 (by positivity) hw
+      _ = 2 * R * w := by ring
+
+/-- Midpoint rule for the parabola on an interior cell. -/
+lemma midpoint_cell (R p h : ℝ) (hh : 0 < h) (h1 : -R ≤ p - h) (h2 : p + h ≤ R) :
+    Gz R p - (Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h) = h ^ 2 / 3 := by
+  have c1 : clampR R (p + h) = p + h := by unfold clampR; rw [min_eq_left h2, max_eq_right (by linarith)]
+  have c2 : clampR R (p - h) = p - h := by unfold clampR; rw [min_eq_left (by linarith), max_eq_right h1]
+  have g : Gz R p = R ^ 2 - p ^ 2 := by unfold Gz; rw [max_eq_left (by nlinarith)]
+  rw [c1, c2, g]; unfold Fz; field_simp; ring
+
+/-- Outside cells contribute nothing. -/
+lemma midpoint_out (R p h : ℝ) (hR : 0 ≤ R) (hh : 0 < h) (hout : p + h ≤ -R ∨ R ≤ p - h) :
+    Gz R p - (Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h) = 0 := by
+  rcases hout with h1 | h1
+  · have c1 : clampR R (p + h) = -R := by unfold clampR; rw [min_eq_left (by linarith), max_eq_left h1]
+    have c2 : clampR R (p - h) = -R := by unfold clampR; rw [min_eq_left (by linarith), max_eq_left (by linarith)]
+    have g : Gz R p = 0 := by unfold Gz; rw [max_eq_right (by nlinarith)]
+    rw [c1, c2, g]; ring
+  · have c1 : clampR R (p + h) = R := by unfold clampR; rw [min_eq_right (by linarith), max_eq_right (by linarith)]
+    have c2 : clampR R (p - h) = R := by unfold clampR; rw [min_eq_right h1, max_eq_right (by linarith)]
+    have g : Gz R p = 0 := by unfold Gz; rw [max_eq_right (by nlinarith)]
+    rw [c1, c2, g]; ring
+
+/-- Boundary cells. -/
+lemma midpoint_bdry {R p h : ℝ} (hR : 0 < R) (hh : 0 < h)
+    (hb : (p - h < -R ∧ -R < p + h) ∨ (p - h < R ∧ R < p + h)) :
+    |Gz R p - (Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h)| ≤ 8 * R * h := by
+  have hedge : ∀ t, p - h ≤ t → t ≤ p + h → Gz R t ≤ 2 * R * (2 * h) := by
+    intro t ht1 ht2
+    apply Gz_near_edge hR.le (by positivity)
+    rcases hb with ⟨b1, b2⟩ | ⟨b1, b2⟩
+    · have : t ≤ -R + 2 * h := by linarith
+      have : -(R - 2 * h) ≥ t ∨ R - 2 * h ≤ t := by
+        by_cases hc : t ≤ -(R - 2 * h)
+        · left; linarith
+        · right; push Not at hc; linarith
+      rcases this with h' | h'
+      · linarith [neg_le_abs t]
+      · exact h'.trans (le_abs_self t)
+    · have : R - 2 * h ≤ t := by linarith
+      exact this.trans (le_abs_self t)
+  have hint := integral_Gz hR (show p - h ≤ p + h by linarith)
+  have hI : |∫ z in (p - h)..(p + h), Gz R z| ≤ 2 * R * (2 * h) * ((p + h) - (p - h)) := by
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := p - h) (b := p + h)
+      (C := 2 * R * (2 * h)) (f := Gz R) (fun t ht => by
+        rw [Set.uIoc_of_le (by linarith)] at ht
+        rw [Real.norm_eq_abs, abs_of_nonneg (Gz_nonneg R t)]
+        exact hedge t ht.1.le ht.2)
+    simp only [Real.norm_eq_abs] at this
+    rw [abs_of_nonneg (by linarith : 0 ≤ p + h - (p - h))] at this
+    exact this
+  rw [hint] at hI
+  have hp : Gz R p ≤ 2 * R * (2 * h) := hedge p (by linarith) (by linarith)
+  have h2h : (0 : ℝ) < 2 * h := by positivity
+  have hq : |(Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h)| ≤ 2 * R * (2 * h) := by
+    rw [abs_div, abs_of_pos h2h, div_le_iff₀ h2h]
+    calc _ ≤ 2 * R * (2 * h) * ((p + h) - (p - h)) := hI
+      _ = 2 * R * (2 * h) * (2 * h) := by ring
+  calc |Gz R p - (Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h)|
+      ≤ |Gz R p| + |(Fz R (clampR R (p + h)) - Fz R (clampR R (p - h))) / (2 * h)| := abs_sub _ _
+    _ ≤ 2 * R * (2 * h) + 2 * R * (2 * h) := by
+        rw [abs_of_nonneg (Gz_nonneg R p)]; linarith
+    _ = 8 * R * h := by ring
+
+/-! ### Counting lattice points -/
+
+lemma card_window {lam c u v : ℝ} (hl : 0 < lam) (S : Finset ℤ)
+    (hS : ∀ k ∈ S, u ≤ k * lam + c ∧ k * lam + c ≤ v) (h0 : 0 ≤ (v - u) / lam + 1) :
+    (S.card : ℝ) ≤ (v - u) / lam + 1 := by
+  rcases S.eq_empty_or_nonempty with he | hne
+  · rw [he]; simpa using h0
+  · set m := S.min' hne
+    set M := S.max' hne
+    have hsub : S ⊆ Finset.Icc m M := fun k hk =>
+      Finset.mem_Icc.mpr ⟨S.min'_le k hk, S.le_max' k hk⟩
+    have hc := Finset.card_le_card hsub
+    rw [Int.card_Icc] at hc
+    have hm := hS m (S.min'_mem hne)
+    have hM := hS M (S.max'_mem hne)
+    have hmM : m ≤ M := S.min'_le M (S.max'_mem hne)
+    have hreal : ((M - m : ℤ) : ℝ) * lam ≤ v - u := by push_cast; nlinarith [hm.1, hM.2]
+    have hcard : (S.card : ℝ) ≤ ((M - m : ℤ) : ℝ) + 1 := by
+      have : (S.card : ℤ) ≤ M + 1 - m := by
+        have h' : ((S.card : ℕ) : ℤ) ≤ ((M + 1 - m).toNat : ℤ) := by exact_mod_cast hc
+        rwa [Int.toNat_of_nonneg (by omega)] at h'
+      have : (S.card : ℝ) ≤ ((M + 1 - m : ℤ) : ℝ) := by exact_mod_cast this
+      push_cast at this ⊢; linarith
+    have : ((M - m : ℤ) : ℝ) ≤ (v - u) / lam := by rw [le_div_iff₀ hl]; exact hreal
+    linarith
+
+lemma card_le_one_window {lam c a : ℝ} (hl : 0 < lam) (S : Finset ℤ)
+    (hS : ∀ k ∈ S, a < k * lam + c ∧ k * lam + c < a + lam) : S.card ≤ 1 := by
+  rw [Finset.card_le_one]
+  intro k hk k' hk'
+  have h1 := hS k hk; have h2 := hS k' hk'
+  have hd : |(k * lam + c) - (k' * lam + c)| < lam := abs_sub_lt_iff.mpr ⟨by linarith, by linarith⟩
+  have hd' : |((k : ℝ) - k')| < 1 := by
+    rw [show (k * lam + c) - (k' * lam + c) = ((k : ℝ) - k') * lam by ring, abs_mul,
+      abs_of_pos hl] at hd
+    by_contra hc; push Not at hc; nlinarith
+  have hlt := abs_lt.mp hd'
+  have a1 : (-1 : ℝ) < ((k - k' : ℤ) : ℝ) := by push_cast; linarith [hlt.1]
+  have a2 : ((k - k' : ℤ) : ℝ) < 1 := by push_cast; linarith [hlt.2]
+  have b1 : (-1 : ℤ) < k - k' := by exact_mod_cast a1
+  have b2 : k - k' < 1 := by exact_mod_cast a2
+  omega
+
+/-! ### The lattice sum -/
+
+lemma tele_Ico (g : ℤ → ℝ) (a : ℤ) (n : ℕ) :
+    ∑ k ∈ Finset.Ico a (a + n), (g (k + 1) - g k) = g (a + n) - g a := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have e : Finset.Ico a (a + ((n + 1 : ℕ) : ℤ)) = insert (a + n) (Finset.Ico a (a + n)) := by
+      ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; push_cast; omega
+    have hn : a + (n : ℤ) ∉ Finset.Ico a (a + n) := by simp
+    rw [e, Finset.sum_insert hn, ih]; push_cast; ring_nf
+
+lemma Icc_eq_Ico (B : ℕ) : Finset.Icc (-(B : ℤ)) B = Finset.Ico (-(B : ℤ)) (-(B : ℤ) + ((2 * B + 1 : ℕ) : ℤ)) := by
+  ext k; simp only [Finset.mem_Icc, Finset.mem_Ico]; push_cast; omega
+
+lemma Fz_R_sub (R : ℝ) : Fz R R - Fz R (-R) = 4 * R ^ 3 / 3 := by unfold Fz; ring
+
+/-- **Midpoint rule for the lattice sum of the parabola.** -/
+theorem lattice_G (lam R c : ℝ) (hl : 0 < lam) (hR : 0 < R) (B : ℕ)
+    (hB : R + |c| + lam ≤ B * lam) :
+    |∑ k ∈ Finset.Icc (-(B : ℤ)) B, Gz R (k * lam + c) - 4 * R ^ 3 / (3 * lam)| ≤ 9 * R * lam := by
+  set h := lam / 2 with hh
+  have hh0 : 0 < h := by positivity
+  set Φ : ℝ → ℝ := fun t => Fz R (clampR R t)
+  set δ : ℤ → ℝ := fun k => Gz R (k * lam + c) - (Φ (k * lam + c + h) - Φ (k * lam + c - h)) / (2 * h)
+  have h2h : 2 * h = lam := by rw [hh]; ring
+  -- telescoping
+  set g : ℤ → ℝ := fun k => Φ (k * lam + c - h)
+  have hg : ∀ k : ℤ, Φ (k * lam + c + h) = g (k + 1) := by
+    intro k; simp only [g]; congr 1; push_cast; rw [← h2h]; ring
+  have htel : ∑ k ∈ Finset.Icc (-(B : ℤ)) B, (Φ (k * lam + c + h) - Φ (k * lam + c - h)) = 4 * R ^ 3 / 3 := by
+    simp_rw [hg]
+    rw [Icc_eq_Ico, tele_Ico]
+    have hc := le_abs_self c; have hc' := neg_abs_le c
+    have e1 : -(B : ℤ) + ((2 * B + 1 : ℕ) : ℤ) = (B : ℤ) + 1 := by push_cast; ring
+    rw [e1]
+    simp only [g, Φ]
+    have t1 : clampR R ((((B : ℤ) + 1 : ℤ) : ℝ) * lam + c - h) = R := by
+      unfold clampR; push_cast
+      rw [min_eq_right (by rw [hh]; nlinarith), max_eq_right (by linarith)]
+    have t2 : clampR R (((-(B : ℤ) : ℤ) : ℝ) * lam + c - h) = -R := by
+      unfold clampR; push_cast
+      rw [min_eq_left (by rw [hh]; nlinarith), max_eq_left (by rw [hh]; nlinarith)]
+    rw [t1, t2, Fz_R_sub]
+  have hsplit : ∑ k ∈ Finset.Icc (-(B : ℤ)) B, Gz R (k * lam + c) =
+      ∑ k ∈ Finset.Icc (-(B : ℤ)) B, δ k + 4 * R ^ 3 / (3 * lam) := by
+    have : ∀ k : ℤ, Gz R (k * lam + c) = δ k + (Φ (k * lam + c + h) - Φ (k * lam + c - h)) / lam := by
+      intro k; simp only [δ]; rw [h2h]; ring
+    simp_rw [this]
+    rw [Finset.sum_add_distrib, ← Finset.sum_div, htel]; ring
+  rw [hsplit, add_sub_cancel_right]
+  -- classification of cells
+  set S := Finset.Icc (-(B : ℤ)) B
+  set I := S.filter (fun k : ℤ => -R ≤ k * lam + c - h ∧ k * lam + c + h ≤ R)
+  set B1 := S.filter (fun k : ℤ => k * lam + c - h < -R ∧ -R < k * lam + c + h)
+  set B2 := S.filter (fun k : ℤ => k * lam + c - h < R ∧ R < k * lam + c + h)
+  have hpt : ∀ k ∈ S, |δ k| ≤ (if k ∈ I then lam ^ 2 / 12 else 0) + (if k ∈ B1 then 4 * R * lam else 0) +
+      (if k ∈ B2 then 4 * R * lam else 0) := by
+    intro k hk
+    have hp1 : 0 ≤ (if k ∈ B1 then 4 * R * lam else 0) := by split_ifs <;> positivity
+    have hp2 : 0 ≤ (if k ∈ B2 then 4 * R * lam else 0) := by split_ifs <;> positivity
+    have hp0 : 0 ≤ (if k ∈ I then lam ^ 2 / 12 else 0) := by split_ifs <;> positivity
+    by_cases hI : -R ≤ k * lam + c - h ∧ k * lam + c + h ≤ R
+    · have hkI : k ∈ I := Finset.mem_filter.mpr ⟨hk, hI⟩
+      rw [if_pos hkI]
+      have := midpoint_cell R (k * lam + c) h hh0 hI.1 hI.2
+      simp only [δ, Φ]; rw [this, abs_of_nonneg (by positivity)]
+      rw [hh]; nlinarith
+    · by_cases hb1 : k * lam + c - h < -R ∧ -R < k * lam + c + h
+      · have hkB : k ∈ B1 := Finset.mem_filter.mpr ⟨hk, hb1⟩
+        rw [if_pos hkB]
+        have := midpoint_bdry (p := k * lam + c) hR hh0 (Or.inl hb1)
+        simp only [δ, Φ]; rw [hh] at this ⊢; nlinarith
+      · by_cases hb2 : k * lam + c - h < R ∧ R < k * lam + c + h
+        · have hkB : k ∈ B2 := Finset.mem_filter.mpr ⟨hk, hb2⟩
+          rw [if_pos hkB]
+          have := midpoint_bdry (p := k * lam + c) hR hh0 (Or.inr hb2)
+          simp only [δ, Φ]; rw [hh] at this ⊢; nlinarith
+        · have hout : k * lam + c + h ≤ -R ∨ R ≤ k * lam + c - h := by
+            by_contra hc; push Not at hc hI hb1 hb2
+            have a1 := hc.1; have a2 := hc.2
+            have b1 : -R ≤ k * lam + c - h := by
+              by_contra hh'; push Not at hh'; exact absurd (hb1 hh') (not_le.mpr a1)
+            have b2 : R < k * lam + c + h := by
+              by_contra hh'; push Not at hh'; exact absurd (hI b1) (not_lt.mpr hh')
+            exact absurd (hb2 (by linarith)) (not_le.mpr b2)
+          have := midpoint_out R (k * lam + c) h hR.le hh0 hout
+          simp only [δ, Φ]; rw [this, abs_zero]; linarith
+  have hsum := Finset.sum_le_sum hpt
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hsum
+  simp only [Finset.sum_ite_mem, Finset.sum_const, nsmul_eq_mul] at hsum
+  have hcI : (I.card : ℝ) ≤ 2 * R / lam := by
+    have := card_window (u := -R + h) (v := R - h) (c := c) hl I (fun k hk => by
+      have := (Finset.mem_filter.mp hk).2; constructor <;> linarith) (by
+        rw [show (R - h - (-R + h)) / lam + 1 = 2 * R / lam by rw [hh]; field_simp; ring]; positivity)
+    rw [show (R - h - (-R + h)) / lam + 1 = 2 * R / lam by rw [hh]; field_simp; ring] at this
+    exact this
+  have hcB1 : B1.card ≤ 1 := card_le_one_window (a := -R - h) hl B1 (fun k hk => by
+    have := (Finset.mem_filter.mp hk).2; constructor <;> linarith [h2h])
+  have hcB2 : B2.card ≤ 1 := card_le_one_window (a := R - h) hl B2 (fun k hk => by
+    have := (Finset.mem_filter.mp hk).2; constructor <;> linarith [h2h])
+  have hI' : S ∩ I = I := Finset.inter_eq_right.mpr (Finset.filter_subset _ _)
+  have hB1' : S ∩ B1 = B1 := Finset.inter_eq_right.mpr (Finset.filter_subset _ _)
+  have hB2' : S ∩ B2 = B2 := Finset.inter_eq_right.mpr (Finset.filter_subset _ _)
+  rw [hI', hB1', hB2'] at hsum
+  have c1 : (B1.card : ℝ) ≤ 1 := by exact_mod_cast hcB1
+  have c2 : (B2.card : ℝ) ≤ 1 := by exact_mod_cast hcB2
+  calc |∑ k ∈ S, δ k| ≤ ∑ k ∈ S, |δ k| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ I.card * (lam ^ 2 / 12) + B1.card * (4 * R * lam) + B2.card * (4 * R * lam) := hsum
+    _ ≤ 2 * R / lam * (lam ^ 2 / 12) + 1 * (4 * R * lam) + 1 * (4 * R * lam) := by
+        gcongr
+    _ ≤ 9 * R * lam := by
+        rw [show 2 * R / lam * (lam ^ 2 / 12) = R * lam / 6 by field_simp; ring]; nlinarith
+
+end
+
+end TorquatoStillinger.TM3
