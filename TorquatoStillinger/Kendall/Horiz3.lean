@@ -979,6 +979,145 @@ lemma summable_slice (k : Fin 2 → ℤ) :
   have := congrFun h 2
   simpa using this
 
+lemma abs_le_sqrt3 (a b c : ℝ) :
+    |a| ≤ Real.sqrt (a ^ 2 + b ^ 2 + c ^ 2) ∧ |b| ≤ Real.sqrt (a ^ 2 + b ^ 2 + c ^ 2) ∧
+      |c| ≤ Real.sqrt (a ^ 2 + b ^ 2 + c ^ 2) := by
+  refine ⟨?_, ?_, ?_⟩ <;> rw [← Real.sqrt_sq_eq_abs] <;> apply Real.sqrt_le_sqrt <;>
+    nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]
+
+section MainThm
+
+variable {N : ℕ} {Y : ℕ → ℝ} {P R δ : ℝ} {Kc : ℕ}
+
+/-- **Horizontal part in 3D (torus form).** Planes = one planar crystal, stacked at separated
+heights `Yᵢ` (periodised with period `P`). The in-plane error, integrated over the torus, is
+`O(R²)` uniformly in the stacking. -/
+theorem horiz3_torus (hδ : 0 < δ) (hgap : ∀ i, Y i + δ ≤ Y (i + 1))
+    (hspan : ∀ i < N, ∀ i' < N, |Y i - Y i'| ≤ P / 2)
+    (h1 : 0 < T₁) (h2 : 0 < T₂) (hP : 0 < P) (hR : 0 < R)
+    (hK : ∀ b ∈ bs, (-b.1 - K * T₁ ≤ -R ∧ R ≤ -b.1 + (K + 1) * T₁) ∧
+      (-b.2 - K * T₂ ≤ -R ∧ R ≤ -b.2 + (K + 1) * T₂))
+    (hcov : ∀ i < N, -Y i - Kc * P ≤ -R ∧ R ≤ -Y i + (Kc + 1) * P) :
+    ∫ y' in (0 : ℝ)..1, ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1,
+        Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R y') x₁ x₂ ^ 2 ≤
+      2 * (bs.card * (T₁ * T₂)⁻¹) ^ 2 * (P⁻¹ ^ 2 * (8 * N * (⌈P⌉₊ + 1 + P / δ))) *
+        Cw3 R T₁ T₂ * ∑' v : Fin 3 → ℤ, ‖v‖ ^ (-4 : ℝ) := by
+  set LS := 8 * (N : ℝ) * (⌈P⌉₊ + 1 + P / δ)
+  set W0 := 2 * (bs.card * (T₁ * T₂)⁻¹) ^ 2
+  set S3 := ∑' v : Fin 3 → ℤ, ‖v‖ ^ (-4 : ℝ)
+  set FY : ℝ → ℝ → ℝ → ℝ := fun y' => Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R y') with hFY
+  set A : (Fin 2 → ℤ) → ℝ → ℝ := fun k y' => ‖mFourierCoeff (Ftor (FY y')) k‖ ^ 2 with hA
+  set φ : (Fin 2 → ℤ) → ℝ → ℝ := fun k => Phi N Y P (gprof R (k 0 / T₁) (k 1 / T₂)) Kc with hφ
+  set Wb : (Fin 2 → ℤ) → ℤ → ℝ := fun k j =>
+    (R / (π * mk3 T₁ T₂ k j ^ 2) + 1 / (2 * π ^ 2 * mk3 T₁ T₂ k j ^ 3)) ^ 2 with hWb
+  have hρs : ∀ y', ∀ q, 0 ≤ rho3 Y P R y' q ∧ rho3 Y P R y' q ≤ R := fun y' q => rho3_bounds hR.le y' q
+  -- uniform bound on `FY`
+  set CFu := ∑ q ∈ I3 N Kc, (Cb bs K + bs.card * (π * R ^ 2) / (T₁ * T₂))
+  have hFYb : ∀ y' x₁ x₂, |FY y' x₁ x₂| ≤ CFu := by
+    intro y' x₁ x₂
+    refine (Fsum_abs x₁ x₂).trans (Finset.sum_le_sum (fun q _ => ?_))
+    have hq := hρs y' q
+    rw [abs_of_nonneg (by have := Real.pi_pos; positivity)]
+    have : bs.card * (π * rho3 Y P R y' q ^ 2) / (T₁ * T₂) ≤ bs.card * (π * R ^ 2) / (T₁ * T₂) := by
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq.1 hq.2 2) Real.pi_pos.le
+    linarith
+  have hFYm : ∀ y', Measurable (uncurry (FY y')) := fun y' => Fsum_meas
+  -- (1) Parseval for each height
+  have hPar : ∀ y', HasSum (fun k => A k y') (∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, FY y' x₁ x₂ ^ 2) :=
+    fun y' => parseval_gen (hFYm y') (hFYb y')
+  -- (2) comparison of the coefficients
+  have hAle : ∀ k y', A k y' ≤ (if k = 0 then 0 else W0) * φ k y' ^ 2 := by
+    intro k y'
+    have h := coef_Fsum_le (I := I3 N Kc) (ρs := rho3 Y P R y') (R := R) h1 h2 (hρs y') hK k
+    have hsum : ∑ i ∈ I3 N Kc, ICdisk (rho3 Y P R y' i) (k 0 / T₁) (k 1 / T₂) = φ k y' := by
+      simp only [hφ, Phi, I3]
+      rw [Finset.sum_product]; rfl
+    rw [hsum] at h
+    by_cases hk : k = 0
+    · rw [if_pos hk] at h; rw [if_pos hk, zero_mul]; exact h
+    · rw [if_neg hk] at h; rw [if_neg hk]; exact h
+  -- (3) measurability, (4) boundedness
+  have hAm : ∀ k, Measurable (A k) := by
+    intro k
+    have e : A k = fun y' => coefG trigCos (FY y') k ^ 2 + coefG trigSin (FY y') k ^ 2 := by
+      funext y'; simp only [hA]; rw [Ftor_coeff (hFYm y') (hFYb y'), norm_sq_coeff]
+    rw [e]
+    exact ((coefG_FH3_meas trigCos k).pow_const 2).add ((coefG_FH3_meas trigSin k).pow_const 2)
+  have hAb : ∀ k y', A k y' ≤ 2 * CFu ^ 2 := by
+    intro k y'
+    simp only [hA]
+    rw [Ftor_coeff (hFYm y') (hFYb y'), norm_sq_coeff]
+    have a1 := coefG_abs_le (hFYm y') (hFYb y') trigCos k
+    have a2 := coefG_abs_le (hFYm y') (hFYb y') trigSin k
+    have b1 : coefG trigCos (FY y') k ^ 2 ≤ CFu ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) a1 2
+    have b2 : coefG trigSin (FY y') k ^ 2 ≤ CFu ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) a2 2
+    linarith
+  have hA0 : ∀ k y', 0 ≤ A k y' := fun k y' => by positivity
+  have hAint : ∀ k, IntervalIntegrable (A k) volume 0 1 := fun k =>
+    bounded_interval_integrable (hAm k) (2 * CFu ^ 2) (fun y' => by rw [abs_of_nonneg (hA0 k y')]; exact hAb k y') 0 1
+  -- (5) per-frequency bound
+  set β : (Fin 2 → ℤ) → ℝ := fun k => (if k = 0 then 0 else W0) * (P⁻¹ ^ 2 * LS * ∑' j, Wb k j) with hβ
+  have hint_le : ∀ k, ∫ y' in (0 : ℝ)..1, A k y' ≤ β k := by
+    intro k
+    by_cases hk : k = 0
+    · have hz : ∀ y', A k y' = 0 := by
+        intro y'
+        have := hAle k y'
+        rw [if_pos hk, zero_mul] at this
+        exact le_antisymm this (hA0 k y')
+      have : ∫ y' in (0 : ℝ)..1, A k y' = 0 := by simp only [hz, intervalIntegral.integral_zero]
+      rw [this]; simp only [hβ, if_pos hk, zero_mul, le_refl]
+    · set g := gprof R (k 0 / T₁) (k 1 / T₂)
+      have hgm := gprof_meas hR.le (k 0 / T₁) (k 1 / T₂)
+      have hgb := gprof_abs hR.le (k 0 / T₁) (k 1 / T₂)
+      have hW0 : ∀ j, 0 ≤ Wb k j := fun j => by positivity
+      have hWs : Summable (Wb k) := by
+        refine Summable.of_nonneg_of_le hW0 (fun j => Wb_le h1 h2 hR.le k hk j)
+          ((summable_slice k).mul_left (Cw3 R T₁ T₂))
+      have hW : ∀ (j : ℤ) (t : ℕ), t < ⌈P⌉₊ + 1 →
+          Ghat P R g (j * (⌈P⌉₊ + 1 : ℕ) + t) ^ 2 ≤ Wb k j := by
+        intro j t ht
+        have hm0 : 0 < mk3 T₁ T₂ k j := by
+          obtain ⟨i, hi⟩ : ∃ i, k i ≠ 0 := by
+            by_contra hc'; push Not at hc'; exact hk (funext hc')
+          unfold mk3
+          fin_cases i
+          · exact lt_of_lt_of_le (div_pos (abs_pos.mpr (by exact_mod_cast hi)) h1)
+              (le_trans (le_max_left _ _) (le_max_left _ _))
+          · exact lt_of_lt_of_le (div_pos (abs_pos.mpr (by exact_mod_cast hi)) h2)
+              (le_trans (le_max_right _ _) (le_max_left _ _))
+        apply Ghat_sq_le hR.le P _ _ _ hm0
+        have hb := block_freq_bound hP j t ht
+        obtain ⟨s1, s2, s3⟩ := abs_le_sqrt3 (((j * (⌈P⌉₊ + 1 : ℕ) + t : ℤ) : ℝ) / P)
+          ((k 0 : ℝ) / T₁) ((k 1 : ℝ) / T₂)
+        rw [abs_div, abs_of_pos h1] at s2
+        rw [abs_div, abs_of_pos h2] at s3
+        rw [abs_div, abs_of_pos hP] at s1
+        unfold mk3
+        exact max_le (max_le s2 s3) (hb.trans s1)
+      have hPhi := Phi_sq_bound (N := N) (Y := Y) (Kc := Kc) hP hR.le hδ hgm hgb
+        (gprof_even R _ _) (fun t ht => gprof_supp R _ _ t hR.le ht) hcov hgap hspan (Wb k) hW0 hWs hW
+      have e2 : ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, Phi N Y P g Kc y ^ 2 =
+          ∫ y in (0 : ℝ)..1, φ k y ^ 2 := by
+        rw [intervalIntegral.integral_const]; simp [hφ]; rfl
+      rw [e2] at hPhi
+      have hφint : IntervalIntegrable (fun y => φ k y ^ 2) volume 0 1 :=
+        bounded_interval_integrable ((Phi_meas hgm).pow_const 2) ((N * ((2 * Kc + 1) * (4 * R ^ 2))) ^ 2)
+          (fun y => by
+            rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (Phi_abs hgb y) 2) 0 1
+      calc ∫ y' in (0 : ℝ)..1, A k y' ≤ ∫ y' in (0 : ℝ)..1, W0 * φ k y' ^ 2 := by
+            apply intervalIntegral.integral_mono_on zero_le_one (hAint k) (hφint.const_mul W0)
+            intro y' _; have := hAle k y'; simp only [if_neg hk] at this; exact this
+        _ = W0 * ∫ y' in (0 : ℝ)..1, φ k y' ^ 2 := intervalIntegral.integral_const_mul _ _
+        _ ≤ W0 * (P⁻¹ ^ 2 * LS * ∑' j, Wb k j) :=
+            mul_le_mul_of_nonneg_left hPhi (by positivity)
+        _ = β k := by simp [hβ, hk]
+  sorry
+
+end MainThm
+
 end
 
 end TorquatoStillinger
