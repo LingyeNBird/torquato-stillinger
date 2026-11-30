@@ -1,6 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Algebra.Order.Chebyshev
+
+@[expose] public section
+
 
 /-!
 # A discrete large sieve for separated sequences

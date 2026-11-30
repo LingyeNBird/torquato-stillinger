@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Sawtooth
-import Mathlib.Analysis.Calculus.Deriv.Inv
+module
+
+public import TorquatoStillinger.Pisot.Sawtooth
+public import Mathlib.Analysis.Calculus.Deriv.Inv
+
+@[expose] public section
+
 
 /-!
 # Van der Corput-type derivative tests for the sawtooth correlation `κ`

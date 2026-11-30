@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.FixedPoint
+module
+
+public import TorquatoStillinger.Laminate3D.FixedPoint
+
+@[expose] public section
+
 
 /-!
 # Vertical part of the 3D laminate: lower bound

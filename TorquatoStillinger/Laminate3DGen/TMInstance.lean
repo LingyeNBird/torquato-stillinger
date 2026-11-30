@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3DGen.Main
-import TorquatoStillinger.Laminate3DTM.Main
+module
+
+public import TorquatoStillinger.Laminate3DGen.Main
+public import TorquatoStillinger.Laminate3DTM.Main
+
+@[expose] public section
+
 
 /-!
 # The Thue–Morse stacking as an instance of the general criterion

@@ -1,4 +1,9 @@
-import TorquatoStillinger.Kendall.Unfold
+module
+
+public import TorquatoStillinger.Kendall.Unfold
+
+@[expose] public section
+
 
 /-!
 # Fourier coefficients of the disk count of a rectangular crystal

@@ -1,7 +1,12 @@
-import TorquatoStillinger.Kendall.VdCGen
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.Real.Pi.Bounds
+module
+
+public import TorquatoStillinger.Kendall.VdCGen
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.Real.Pi.Bounds
+
+@[expose] public section
+
 
 /-!
 # Decay of the Fourier transform of a disk

@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.FibSubst
+module
+
+public import TorquatoStillinger.Pisot.FibSubst
+
+@[expose] public section
+
 
 /-!
 # The two-sided Fibonacci order and its hyperuniformity

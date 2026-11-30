@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Horizontal
-import TorquatoStillinger.Pisot.VerticalMain
+module
+
+public import TorquatoStillinger.Pisot.Horizontal
+public import TorquatoStillinger.Pisot.VerticalMain
+
+@[expose] public section
+
 
 /-!
 # Hyperuniformity criterion

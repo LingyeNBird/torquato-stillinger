@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.Periodic
+module
+
+public import TorquatoStillinger.Pisot.Periodic
+
+@[expose] public section
+
 
 /-!
 # The period-doubling order (`a ↦ ab, b ↦ aa`, `λ₂ = -1`): combinatorics

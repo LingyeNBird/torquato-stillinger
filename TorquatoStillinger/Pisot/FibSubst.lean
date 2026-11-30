@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Reduction
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import TorquatoStillinger.Pisot.Reduction
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
+
 
 /-!
 # The Fibonacci substitution `a ↦ ab, b ↦ a` (Pisot, `λ₂ = (1 - √5)/2`)

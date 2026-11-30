@@ -1,7 +1,12 @@
-import TorquatoStillinger.Kendall.Parseval
-import TorquatoStillinger.NonHyperuniform
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+module
+
+public import TorquatoStillinger.Kendall.Parseval
+public import TorquatoStillinger.NonHyperuniform
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+
+@[expose] public section
+
 
 /-!
 # From the cell average to the box variance

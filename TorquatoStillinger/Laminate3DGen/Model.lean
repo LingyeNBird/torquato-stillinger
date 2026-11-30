@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3D.Model
-import TorquatoStillinger.Laminate3DTM.VerticalTM
+module
+
+public import TorquatoStillinger.Laminate3D.Model
+public import TorquatoStillinger.Laminate3DTM.VerticalTM
+
+@[expose] public section
+
 
 /-!
 # 3D laminates with an arbitrary separated stacking

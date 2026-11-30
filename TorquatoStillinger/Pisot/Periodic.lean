@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Reduction
-import TorquatoStillinger.Pisot.FibTwoSided
+module
+
+public import TorquatoStillinger.Pisot.Reduction
+public import TorquatoStillinger.Pisot.FibTwoSided
+
+@[expose] public section
+
 
 /-!
 # Every periodic Σ7 laminate is hyperuniform

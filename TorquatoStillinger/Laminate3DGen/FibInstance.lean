@@ -1,6 +1,11 @@
-import TorquatoStillinger.Laminate3DGen.VertGen
-import TorquatoStillinger.Pisot.FibRate
-import TorquatoStillinger.NonPisot.BlockReduce
+module
+
+public import TorquatoStillinger.Laminate3DGen.VertGen
+public import TorquatoStillinger.Pisot.FibRate
+public import TorquatoStillinger.NonPisot.BlockReduce
+
+@[expose] public section
+
 
 /-!
 # The 3D Fibonacci laminate is hyperuniform

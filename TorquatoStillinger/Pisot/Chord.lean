@@ -1,7 +1,12 @@
-import TorquatoStillinger.Pisot.VdC
-import TorquatoStillinger.Geometry
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+module
+
+public import TorquatoStillinger.Pisot.VdC
+public import TorquatoStillinger.Geometry
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+
+@[expose] public section
+
 
 /-!
 # Chord calculus for pairs of rows

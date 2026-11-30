@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonPisot.BlockReduce
+module
+
+public import TorquatoStillinger.NonPisot.BlockReduce
+
+@[expose] public section
+
 
 /-!
 # Supertile Abel summation on an occurrence of `σ^j(w)`

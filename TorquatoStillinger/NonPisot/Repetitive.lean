@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonPisot.Supertile
+module
+
+public import TorquatoStillinger.NonPisot.Supertile
+
+@[expose] public section
+
 
 /-!
 # The two-sided sequence `omegaSub` is legal and linearly repetitive

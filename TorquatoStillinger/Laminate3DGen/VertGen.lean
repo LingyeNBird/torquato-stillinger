@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3DGen.Main
+module
+
+public import TorquatoStillinger.Laminate3DGen.Main
+
+@[expose] public section
+
 
 /-!
 # Vertical part for stackings with controlled second-order discrepancy

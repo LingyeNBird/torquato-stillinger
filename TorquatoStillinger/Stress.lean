@@ -1,4 +1,9 @@
-import TorquatoStillinger.Packing
+module
+
+public import TorquatoStillinger.Packing
+
+@[expose] public section
+
 
 /-!
 # Exact Strictly Positive Isotropic Equilibrium Self-Stress on `Sigma7Packing ω`
@@ -73,12 +78,12 @@ lemma wInt_bounds (b : Bool) (k d : ℕ) (hd : d = 1 ∨ d = 2 ∨ d = 3) (hk : 
     rcases hd with rfl | rfl | rfl <;>
     · have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 := by omega
       rcases this with rfl | rfl | rfl | rfl | rfl <;>
-        (try omega) <;> norm_num [wInt] <;> constructor <;> linarith
+        (try omega) <;> norm_num [wInt] <;> (try constructor) <;> linarith
   · simp only [blockH, ↓reduceIte] at hk
     rcases hd with rfl | rfl | rfl <;>
     · have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
       rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        (try omega) <;> norm_num [wInt] <;> constructor <;> linarith
+        (try omega) <;> norm_num [wInt] <;> (try constructor) <;> linarith
 
 /-! ### Explicit Upward and Downward Contact Lists at Every Site -/
 

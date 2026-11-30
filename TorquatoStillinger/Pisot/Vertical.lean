@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.ChordCalc
+module
+
+public import TorquatoStillinger.Pisot.ChordCalc
+
+@[expose] public section
+
 
 /-!
 # Vertical part, step 1: per-block estimates

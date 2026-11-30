@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.HorizInt
+module
+
+public import TorquatoStillinger.Pisot.HorizInt
+
+@[expose] public section
+
 
 /-!
 # Horizontal part: the sawtooth error has mean square `O(R^{3/2})` for every slab sequence

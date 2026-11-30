@@ -1,6 +1,11 @@
-import TorquatoStillinger.Laminate3D.Planes
-import TorquatoStillinger.NonPisot.RowCount
-import TorquatoStillinger.Kendall.Box
+module
+
+public import TorquatoStillinger.Laminate3D.Planes
+public import TorquatoStillinger.NonPisot.RowCount
+public import TorquatoStillinger.Kendall.Box
+
+@[expose] public section
+
 
 /-!
 # The periodic Σ7 plane is a crystal: Kendall's bound

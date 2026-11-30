@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.Closed
+module
+
+public import TorquatoStillinger.Laminate3D.Closed
+
+@[expose] public section
+
 
 /-!
 # Two aligned windows and their exact difference

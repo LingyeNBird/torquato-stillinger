@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.VdC
+module
+
+public import TorquatoStillinger.Pisot.VdC
+
+@[expose] public section
+
 
 /-!
 # Van der Corput derivative tests for a general periodic integrand

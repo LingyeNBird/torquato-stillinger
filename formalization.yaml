@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Disproof of the original Torquato–Stillinger conjecture in dimension 2"
+  description: >-
+    A Lean 4 / Mathlib formalization of an explicit counterexample to the original
+    Torquato–Stillinger (2003) conjecture that every strictly jammed, saturated infinite packing
+    of identical spheres is hyperuniform. The counterexample is a packing of unit-diameter disks
+    in the plane. It is built from triangular-lattice slabs of two thicknesses separated by Σ7
+    coincidence-site-lattice twin boundaries. The packing is infinite and non-overlapping, and it is
+    uniformly saturated (covering radius < 1). It is strictly jammed: locally (no rattlers),
+    collectively (no finite subset can move) and globally in the Donev–Torquato–Stillinger–Connelly
+    sense, so any first-order motion v(p) = A p + u(p) with tr A ≤ 0 and u bounded forces
+    A + Aᵀ = 0. It has a positive uniform number density, yet its box-averaged number variance in
+    disks of radius R grows like R⁴, so it is not hyperuniform. The repository contains further
+    formalized results that are not part of the compared statements.
+  authors:
+    - "TODO: human author name"
+  license: "MIT"
+  responsible_maintainers:
+    - "TODO: human maintainer name"
+
+classification:
+  arxiv: ["math.MG", "cond-mat.soft"]
+  msc2020: ["52C15", "52C25", "52C17", "82B05"]
+
+sources:
+  - title: "Explicit counterexample to the original Torquato–Stillinger conjecture (Σ7 twin-slab disk packings), presented by this formalization. A literature search (November 2026) found no earlier rigorous counterexample: Torquato's 2018 reviews state that no rigorously known counterexample exists, and the 2021 refinement anticipates that defects such as dislocations may violate the original statement but gives no counterexample"
+    type: original-proof
+    relationship: other
+  - title: "Local density fluctuations, hyperuniformity, and order metrics"
+    authors:
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+    id: "doi:10.1103/PhysRevE.68.041113"
+    type: article
+    location: "Physical Review E 68, 041113 (2003)"
+    relationship: background
+    note: "Section V.1 states the postulate verbatim: 'all strictly jammed saturated infinite packings of identical spheres are hyperuniform'. No dimension restriction is given, and 2D (triangular lattice) and 3D examples are named. Hyperuniformity is defined there by number variance growing like the window surface area R^(d-1), with ensemble-average and single-realization volume-average formulations."
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "A linear programming algorithm to test for jamming in hard-sphere packings"
+    authors:
+      - "Aleksandar Donev"
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+      - "Robert Connelly"
+    id: "doi:10.1016/j.jcp.2003.11.022"
+    type: article
+    location: "Journal of Computational Physics 197 (2004) 139–166"
+    relationship: background
+    note: "Source of the local / collective / strict jamming hierarchy used in the definitions."
+    license: "unknown"
+    author_endorsement: not-contacted
+
+  - title: "Jammed hard-particle packings: From Kepler to Bernal and beyond"
+    authors:
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+    id: "doi:10.1103/RevModPhys.82.2633"
+    type: article
+    location: "Reviews of Modern Physics 82, 2633 (2010); arXiv:1008.2982"
+    relationship: background
+    note: "Jamming hierarchy (local, collective, strict) for finite systems and periodic boundary conditions; restates the conjecture."
+    license: "unknown"
+    author_endorsement: not-contacted
+  - title: "Structural characterization of many-particle systems on approach to hyperuniform states"
+    authors:
+      - "Salvatore Torquato"
+    id: "doi:10.1103/PhysRevE.103.052126"
+    type: article
+    location: "Physical Review E 103, 052126 (2021); arXiv:2103.14989"
+    relationship: background
+    note: "Restates the original conjecture and proposes a refined 'defect-free' variant, noting that saturation may not exclude dislocations. 'Defect-free' is not defined mathematically. The refined variant is not addressed by the compared statements."
+    license: "unknown"
+    author_endorsement: not-contacted
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Compared statements (Challenge.lean): (1) there exists an infinite, uniformly saturated,
+    strictly jammed packing of unit-diameter disks in ℝ² with a positive uniform number density
+    that is not hyperuniform; (2) consequently the original Torquato–Stillinger conjecture fails
+    in ℝ². The definitions are stated on ℝ × ℝ with the explicit Euclidean squared distance.
+    Global strict jamming requires the macroscopic strain A to be skew-symmetric for every
+    contact-preserving first-order motion A p + u(p) with tr A ≤ 0 and u uniformly bounded; it
+    does not require u itself to vanish. Hyperuniformity is the box-averaged variance version:
+    some mean function μ(R) gives variance ≤ ε R² for all large R along arbitrarily large boxes.
+    Only dimension 2 is covered; the original conjecture is stated for ℝᵈ, and one counterexample
+    in some dimension refutes it as stated. Other formalized results in the repository are not
+    part of the compared statements. Numerical experiments and computer-assisted
+    arguments under experiments/ and notes/ are not formalized and not part of this entry.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Fully AI-generated: an AI coding agent in the terminal wrote all Lean definitions,
+        statements and proofs, ran Lake builds and axiom audits, and carried out the supporting
+        numerical experiments. The human set research directions and approved or redirected the
+        work, but wrote no Lean code.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine (WSL2, Lean memory capped at 7 GB)"
+      prompting_notes: "High-level natural-language research directions (mostly in Chinese); the agent chose constructions, lemmas and proof strategies."
+    - method: agent
+      models: ["Gemini 4 Neon"]
+      framework: "Google Antigravity"
+      tool_setup: >-
+        Fully AI-generated: an AI agent in the Google Antigravity IDE wrote and repaired
+        Lean definitions and proofs under the same human research direction.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: "High-level natural-language research directions."
+  spend_usd: "not tracked"
+  notes: >-
+    The entire formalization (definitions, statements, proofs) was produced by AI agents. The human
+    contributor chose the research problem and directions and reviewed progress reports.
+    Correctness rests on Lean's kernel (zero sorry, no native_decide, standard axioms only), as
+    checked by Comparator and kernel replay.
+
+fidelity:
+  divergences: >-
+    Hyperuniformity: the 2003 paper defines it by number variance ~ R^(d-1). The Lean predicate is
+    the weaker modern condition (variance = o(R^d), volume-averaged over window positions in a
+    single configuration). The counterexample has variance ≥ c R⁴ in d = 2, so it violates both.
+    Strict jamming: the literature defines it for finite systems with hard-wall or periodic
+    boundaries. Donev–Torquato–Stillinger–Connelly note that infinite packings are mathematically
+    delicate, and no formal definition for infinite packings was found. The Lean predicate is one
+    explicit formalization, explained below. Requiring the bounded microscopic field u to be
+    trivial as well would fail for every infinite packing, including the triangular lattice: lifting a
+    half-plane rigidly is a bounded first-order motion that opens contacts. That is why only the
+    strain A is constrained.
+    The conjecture is refuted in dimension 2 only. Spheres are unit-diameter disks with centres in
+    ℝ × ℝ. Strict jamming follows the Donev–Torquato–Stillinger–Connelly hierarchy, with the global
+    condition using bounded (not necessarily periodic) microscopic displacements. It concludes only
+    that the macroscopic strain is a rigid rotation. Hyperuniformity uses the deterministic
+    box-averaged number variance in disks rather than an ensemble average.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "none"
+  notes: >-
+    The statement surface was audited against the cited definitions by the AI agent. The Lean
+    kernel, Comparator and the axiom audit (Audit.lean) check the proofs. No independent human
+    peer review has been performed.
+
+alignment:
+  namespace: "TorquatoStillinger"
+  statements:
+    - source: "Torquato–Stillinger (2003), conjecture on strictly jammed saturated packings"
+      lean: "TorquatoStillinger.original_torquato_stillinger_conjecture_false"
+      module: "Solution"
+      status: "proved"
+      note: "Negation of the conjecture, restricted to ℝ² (which suffices to refute the general-d statement)."
+    - source: "Explicit counterexample (this work)"
+      lean: "TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform"
+      module: "Solution"
+      status: "proved"
+      note: "Witness: Sigma7Packing ω_run (TorquatoStillinger/Main.lean)."
+
+acknowledgements: "Built on Lean 4 and Mathlib."

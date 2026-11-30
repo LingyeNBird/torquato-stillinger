@@ -1,5 +1,10 @@
-import TorquatoStillinger.NonPisot.CountBounds
-import TorquatoStillinger.Main
+module
+
+public import TorquatoStillinger.NonPisot.CountBounds
+public import TorquatoStillinger.Main
+
+@[expose] public section
+
 
 /-!
 # Main theorem: a non-Pisot substitution Σ7 packing that is not hyperuniform

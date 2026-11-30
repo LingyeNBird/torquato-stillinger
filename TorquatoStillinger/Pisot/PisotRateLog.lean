@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.PisotRate
-import TorquatoStillinger.Pisot.FibRate
+module
+
+public import TorquatoStillinger.Pisot.PisotRate
+public import TorquatoStillinger.Pisot.FibRate
+
+@[expose] public section
+
 
 /-!
 # Rates with logarithmic second-order discrepancy (Fibonacci)

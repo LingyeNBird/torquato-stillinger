@@ -1,5 +1,10 @@
-import TorquatoStillinger.NonPisot.Repetitive
-import TorquatoStillinger.NonPisot.Main
+module
+
+public import TorquatoStillinger.NonPisot.Repetitive
+public import TorquatoStillinger.NonPisot.Main
+
+@[expose] public section
+
 
 /-!
 # Repetitivity of the point set `Sigma7Packing omegaSub`

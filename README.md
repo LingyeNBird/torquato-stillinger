@@ -329,3 +329,22 @@ All 91 declarations in [`Audit.lean`](Audit.lean) print solely:
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+---
+
+## Palomar submission layout
+
+This repository is laid out as a [Palomar](https://palomar-registry.org) submission:
+
+- `Challenge.lean`: the audited statement surface. It imports Mathlib only, copies the definitions verbatim, and states two theorems with `sorry`:
+  - `exists_strictlyJammed_saturated_not_hyperuniform`
+  - `original_torquato_stillinger_conjecture_false`
+- `Solution.lean`: proves both theorems from the development in `TorquatoStillinger/`.
+- `comparator.json`: Comparator configuration. Permitted axioms: `propext`, `Quot.sound`, `Classical.choice`.
+- `formalization.yaml`: metadata (v0.4), including the AI-automation disclosure.
+
+All Lean sources use the module system (`module` / `public import` / `@[expose] public section`).
+
+Not part of the compared statements:
+- the 3D laminate results (formalized);
+- the computer-assisted 3D jamming certificates under `experiments/` (Python interval arithmetic, not formalized).

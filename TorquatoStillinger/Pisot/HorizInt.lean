@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.Rows
+module
+
+public import TorquatoStillinger.Pisot.Rows
+
+@[expose] public section
+
 
 /-!
 # The horizontal average of a product of two row errors

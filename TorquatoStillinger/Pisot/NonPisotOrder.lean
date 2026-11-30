@@ -1,6 +1,11 @@
-import TorquatoStillinger.Pisot.VarUpper
-import TorquatoStillinger.NonPisot.Repetitive
-import TorquatoStillinger.NonPisot.Main
+module
+
+public import TorquatoStillinger.Pisot.VarUpper
+public import TorquatoStillinger.NonPisot.Repetitive
+public import TorquatoStillinger.NonPisot.Main
+
+@[expose] public section
+
 
 /-!
 # The exact variance order of the non-Pisot laminate

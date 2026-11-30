@@ -1,7 +1,12 @@
-import TorquatoStillinger.Packing
-import TorquatoStillinger.Saturation
-import TorquatoStillinger.Jamming
-import TorquatoStillinger.NonHyperuniform
+module
+
+public import TorquatoStillinger.Packing
+public import TorquatoStillinger.Saturation
+public import TorquatoStillinger.Jamming
+public import TorquatoStillinger.NonHyperuniform
+
+@[expose] public section
+
 
 /-!
 # Formal Disproof of the Original Torquato–Stillinger (2003) Conjecture

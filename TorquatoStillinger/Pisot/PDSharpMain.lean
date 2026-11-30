@@ -1,7 +1,12 @@
-import TorquatoStillinger.Pisot.PDSharp
-import TorquatoStillinger.Pisot.VarUpper
-import TorquatoStillinger.Pisot.Criterion
-import TorquatoStillinger.Pisot.PDMain
+module
+
+public import TorquatoStillinger.Pisot.PDSharp
+public import TorquatoStillinger.Pisot.VarUpper
+public import TorquatoStillinger.Pisot.Criterion
+public import TorquatoStillinger.Pisot.PDMain
+
+@[expose] public section
+
 
 /-!
 # Period doubling: the sharp upper bound `σ²(R) = O(R²)`

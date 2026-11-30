@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.PDVariance
+module
+
+public import TorquatoStillinger.Pisot.PDVariance
+
+@[expose] public section
+
 
 /-!
 # The period-doubling laminate is not hyperuniform (the critical case `|λ₂| = 1`)

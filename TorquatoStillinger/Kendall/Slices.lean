@@ -1,6 +1,11 @@
-import TorquatoStillinger.Kendall.DiskFT
-import TorquatoStillinger.Pisot.Sawtooth
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import TorquatoStillinger.Kendall.DiskFT
+public import TorquatoStillinger.Pisot.Sawtooth
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
+
 
 /-!
 # The disk transform as an iterated integral over a square, in both orders

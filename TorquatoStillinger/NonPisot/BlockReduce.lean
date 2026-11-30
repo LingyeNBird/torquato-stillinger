@@ -1,5 +1,10 @@
-import TorquatoStillinger.NonPisot.RowCount
-import TorquatoStillinger.NonPisot.Substitution
+module
+
+public import TorquatoStillinger.NonPisot.RowCount
+public import TorquatoStillinger.NonPisot.Substitution
+
+@[expose] public section
+
 
 /-!
 # Block-level reduction

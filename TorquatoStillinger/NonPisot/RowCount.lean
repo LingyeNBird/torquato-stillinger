@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonHyperuniform
+module
+
+public import TorquatoStillinger.NonHyperuniform
+
+@[expose] public section
+
 
 /-!
 # Step 0: pointwise row reduction of ball counts

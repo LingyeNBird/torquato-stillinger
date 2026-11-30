@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.ProfileTools
+module
+
+public import TorquatoStillinger.Pisot.ProfileTools
+
+@[expose] public section
+
 
 /-!
 # Period doubling: the exact paired-window identity

@@ -1,6 +1,11 @@
-import TorquatoStillinger.Packing
-import Mathlib.Algebra.Order.Floor.Defs
-import Mathlib.Algebra.Order.Floor.Ring
+module
+
+public import TorquatoStillinger.Packing
+public import Mathlib.Algebra.Order.Floor.Defs
+public import Mathlib.Algebra.Order.Floor.Ring
+
+@[expose] public section
+
 
 /-!
 # Uniform Saturation of `Sigma7Packing ω`

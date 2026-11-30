@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.PDGap
+module
+
+public import TorquatoStillinger.Pisot.PDGap
+
+@[expose] public section
+
 
 /-!
 # Period doubling: quantitative gap

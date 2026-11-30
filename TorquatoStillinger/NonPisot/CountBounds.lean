@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonPisot.Occurrences
+module
+
+public import TorquatoStillinger.NonPisot.Occurrences
+
+@[expose] public section
+
 
 /-!
 # Pointwise ball-count estimate on an occurrence window

@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonPisot.Supertile
+module
+
+public import TorquatoStillinger.NonPisot.Supertile
+
+@[expose] public section
+
 
 /-!
 # Generic lemmas for the finite certificates (rational enclosures and per-letter steps)

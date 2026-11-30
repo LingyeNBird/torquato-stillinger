@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.Kernel
+module
+
+public import TorquatoStillinger.Laminate3D.Kernel
+
+@[expose] public section
+
 
 /-!
 # The fixed point `u = σ^∞(a)`, plane heights, and occurrences of `σ^K(σ²(a))`

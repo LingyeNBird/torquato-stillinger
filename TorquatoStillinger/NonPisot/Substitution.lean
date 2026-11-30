@@ -1,5 +1,10 @@
-import TorquatoStillinger.NonPisot.Constants
-import Mathlib.Data.List.GetD
+module
+
+public import TorquatoStillinger.NonPisot.Constants
+public import Mathlib.Data.List.GetD
+
+@[expose] public section
+
 
 /-!
 # The substitution `σ : a ↦ abbbb, b ↦ a` (`a = false` = Block A, `b = true` = Block B)

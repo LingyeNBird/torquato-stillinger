@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.PDMain
+module
+
+public import TorquatoStillinger.Pisot.PDMain
+
+@[expose] public section
+
 
 /-!
 # Upper bounds on the number variance from window discrepancies

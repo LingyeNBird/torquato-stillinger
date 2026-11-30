@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.FibTwoSided
+module
+
+public import TorquatoStillinger.Pisot.FibTwoSided
+
+@[expose] public section
+
 
 /-!
 # Fibonacci: logarithmic second-order discrepancy

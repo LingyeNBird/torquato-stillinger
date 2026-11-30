@@ -1,5 +1,10 @@
-import TorquatoStillinger.Kendall.Parseval
-import TorquatoStillinger.Kendall.LargeSieve
+module
+
+public import TorquatoStillinger.Kendall.Parseval
+public import TorquatoStillinger.Kendall.LargeSieve
+
+@[expose] public section
+
 
 /-!
 # Horizontal part of a crystal count via the large sieve

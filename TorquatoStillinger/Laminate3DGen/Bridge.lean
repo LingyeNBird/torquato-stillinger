@@ -1,6 +1,11 @@
-import TorquatoStillinger.Laminate3DGen.Model
-import TorquatoStillinger.Laminate3D.PlaneKendall
-import TorquatoStillinger.Kendall.Horiz3
+module
+
+public import TorquatoStillinger.Laminate3DGen.Model
+public import TorquatoStillinger.Laminate3D.PlaneKendall
+public import TorquatoStillinger.Kendall.Horiz3
+
+@[expose] public section
+
 
 /-!
 # From the 3D box variance to the torus bound (arbitrary stacking)

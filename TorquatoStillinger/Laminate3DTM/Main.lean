@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3DTM.Bridge
+module
+
+public import TorquatoStillinger.Laminate3DTM.Bridge
+
+@[expose] public section
+
 
 /-!
 # The 3D Thue–Morse laminate is hyperuniform

@@ -1,5 +1,10 @@
-import TorquatoStillinger.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import TorquatoStillinger.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
+
 
 /-!
 # Geometry of the Σ7 Twin-Slab Sphere Packing Family `Sigma7Packing ω`

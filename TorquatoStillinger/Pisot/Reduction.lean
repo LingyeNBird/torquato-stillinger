@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.Instances
+module
+
+public import TorquatoStillinger.Pisot.Instances
+
+@[expose] public section
+
 
 /-!
 # Reduction: bounded discrepancy + uniform mean of `S` ⇒ `VertHyp`

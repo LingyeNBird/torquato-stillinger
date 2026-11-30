@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.Criterion
+module
+
+public import TorquatoStillinger.Pisot.Criterion
+
+@[expose] public section
+
 
 /-!
 # Hyperuniform instances: pair-balanced slab orders (periodic, Thue–Morse)

@@ -1,6 +1,11 @@
-import TorquatoStillinger.Laminate3D.Model
-import TorquatoStillinger.Laminate3DTM.VerticalTM
-import TorquatoStillinger.NonPisot.BlockReduce
+module
+
+public import TorquatoStillinger.Laminate3D.Model
+public import TorquatoStillinger.Laminate3DTM.VerticalTM
+public import TorquatoStillinger.NonPisot.BlockReduce
+
+@[expose] public section
+
 
 /-!
 # The 3D Thue–Morse laminate and its ball counts

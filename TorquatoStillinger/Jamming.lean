@@ -1,5 +1,10 @@
-import TorquatoStillinger.Stress
-import Mathlib.Data.Finset.Interval
+module
+
+public import TorquatoStillinger.Stress
+public import Mathlib.Data.Finset.Interval
+
+@[expose] public section
+
 
 /-!
 # Strict Jamming of `Sigma7Packing ω` for Every Slab Sequence `ω : ℤ → Bool`

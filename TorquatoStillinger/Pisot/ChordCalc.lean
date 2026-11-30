@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.Rows
+module
+
+public import TorquatoStillinger.Pisot.Rows
+
+@[expose] public section
+
 
 /-!
 # Calculus of the chord profile `G = chordLen R`

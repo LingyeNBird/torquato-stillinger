@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3D.Vertical
-import TorquatoStillinger.Pisot.PisotRate
+module
+
+public import TorquatoStillinger.Laminate3D.Vertical
+public import TorquatoStillinger.Pisot.PisotRate
+
+@[expose] public section
+
 
 /-!
 # In-plane structure: the periodic Σ7 laminate `P₂ = Sigma7Packing omegaPer`

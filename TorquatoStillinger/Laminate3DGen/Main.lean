@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3DGen.Bridge
+module
+
+public import TorquatoStillinger.Laminate3DGen.Bridge
+
+@[expose] public section
+
 
 /-!
 # Hyperuniformity of 3D laminates is decided by the vertical part

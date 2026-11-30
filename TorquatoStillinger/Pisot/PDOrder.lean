@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.VarUpper
+module
+
+public import TorquatoStillinger.Pisot.VarUpper
+
+@[expose] public section
+
 
 /-!
 # Period doubling: logarithmic upper bound on the variance

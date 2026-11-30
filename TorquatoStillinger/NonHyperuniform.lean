@@ -1,12 +1,17 @@
-import TorquatoStillinger.Stress
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Nat.Sqrt
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
-import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import TorquatoStillinger.Stress
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Nat.Sqrt
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+
+@[expose] public section
+
 
 /-!
 # Non-Hyperuniformity Counterexamples in the `Sigma7Packing` Family

@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.PeriodDoubling
+module
+
+public import TorquatoStillinger.Pisot.PeriodDoubling
+
+@[expose] public section
+
 
 /-!
 # Tools for general row profiles

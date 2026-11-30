@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.ChordCalc
+module
+
+public import TorquatoStillinger.Pisot.ChordCalc
+
+@[expose] public section
+
 
 /-!
 # Discrete Abel summation tools

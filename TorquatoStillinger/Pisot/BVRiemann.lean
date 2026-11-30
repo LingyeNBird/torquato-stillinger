@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.ProfileTools
-import TorquatoStillinger.Pisot.Abel
+module
+
+public import TorquatoStillinger.Pisot.ProfileTools
+public import TorquatoStillinger.Pisot.Abel
+
+@[expose] public section
+
 
 /-!
 # Riemann sums and Abel sums against the shifted chord difference `Hsh`

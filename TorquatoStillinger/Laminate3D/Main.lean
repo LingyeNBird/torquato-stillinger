@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.Model
+module
+
+public import TorquatoStillinger.Laminate3D.Model
+
+@[expose] public section
+
 
 /-!
 # A Pisot laminate that is not hyperuniform in three dimensions

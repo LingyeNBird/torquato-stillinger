@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.BVRiemann
-import TorquatoStillinger.Pisot.PDVariance
+module
+
+public import TorquatoStillinger.Pisot.BVRiemann
+public import TorquatoStillinger.Pisot.PDVariance
+
+@[expose] public section
+
 
 /-!
 # Period doubling: supertile recursion for the main vertical sum

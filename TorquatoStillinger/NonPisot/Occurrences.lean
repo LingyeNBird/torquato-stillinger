@@ -1,4 +1,9 @@
-import TorquatoStillinger.NonPisot.Certificates
+module
+
+public import TorquatoStillinger.NonPisot.Certificates
+
+@[expose] public section
+
 
 /-!
 # Occurrences of the certificate words with bounded gaps

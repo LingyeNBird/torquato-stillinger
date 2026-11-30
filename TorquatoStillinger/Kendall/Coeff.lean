@@ -1,5 +1,10 @@
-import TorquatoStillinger.Kendall.Crystal
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import TorquatoStillinger.Kendall.Crystal
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+@[expose] public section
+
 
 /-!
 # Fourier coefficients of the centred crystal count

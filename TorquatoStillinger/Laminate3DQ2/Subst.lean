@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.PlaneKendall
+module
+
+public import TorquatoStillinger.Laminate3D.PlaneKendall
+
+@[expose] public section
+
 
 /-!
 # The substitution `a ↦ aaab, b ↦ ab` and moments of its supertiles

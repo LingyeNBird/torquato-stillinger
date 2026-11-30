@@ -1,7 +1,12 @@
-import TorquatoStillinger.Kendall.HorizLS
-import TorquatoStillinger.Kendall.Ball3
-import TorquatoStillinger.Kendall.Box
-import Mathlib.Algebra.Module.ZLattice.Summable
+module
+
+public import TorquatoStillinger.Kendall.HorizLS
+public import TorquatoStillinger.Kendall.Ball3
+public import TorquatoStillinger.Kendall.Box
+public import Mathlib.Algebra.Module.ZLattice.Summable
+
+@[expose] public section
+
 
 /-!
 # Horizontal part in three dimensions

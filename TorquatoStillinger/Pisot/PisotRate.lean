@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.VarUpper
-import TorquatoStillinger.Pisot.Instances
+module
+
+public import TorquatoStillinger.Pisot.VarUpper
+public import TorquatoStillinger.Pisot.Instances
+
+@[expose] public section
+
 
 /-!
 # Pisot side with an explicit rate: `σ²(R) = O(R^{3/2})`

@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Periodic
-import TorquatoStillinger.NonPisot.PackingRepetitive
+module
+
+public import TorquatoStillinger.Pisot.Periodic
+public import TorquatoStillinger.NonPisot.PackingRepetitive
+
+@[expose] public section
+
 
 /-!
 # Hyperuniformity is not a local property of strictly jammed packings

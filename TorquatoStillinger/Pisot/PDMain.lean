@@ -1,4 +1,9 @@
-import TorquatoStillinger.Pisot.PDFinal
+module
+
+public import TorquatoStillinger.Pisot.PDFinal
+
+@[expose] public section
+
 
 /-!
 # Main theorem of the critical case

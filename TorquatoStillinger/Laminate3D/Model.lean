@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3D.Planes
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import TorquatoStillinger.Laminate3D.Planes
+public import Mathlib.Algebra.Order.Chebyshev
+
+@[expose] public section
+
 
 /-!
 # The 3D layered point set and its ball counts

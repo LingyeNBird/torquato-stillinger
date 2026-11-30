@@ -1,6 +1,11 @@
-import TorquatoStillinger.Kendall.Coeff
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+module
+
+public import TorquatoStillinger.Kendall.Coeff
+public import Mathlib.Analysis.Fourier.AddCircleMulti
+public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.Summable
+
+@[expose] public section
+
 
 /-!
 # Kendall's mean-square bound for a rectangular crystal

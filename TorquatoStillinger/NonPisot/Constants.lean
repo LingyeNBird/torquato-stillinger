@@ -1,4 +1,9 @@
-import TorquatoStillinger.Geometry
+module
+
+public import TorquatoStillinger.Geometry
+
+@[expose] public section
+
 
 /-!
 # Algebraic constants for the non-Pisot substitution `a ↦ abbbb, b ↦ a`

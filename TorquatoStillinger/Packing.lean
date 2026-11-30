@@ -1,4 +1,9 @@
-import TorquatoStillinger.Geometry
+module
+
+public import TorquatoStillinger.Geometry
+
+@[expose] public section
+
 
 /-!
 # Sphere Packing Property (`IsSpherePacking`) and Injectivity of `Sigma7Packing ω`

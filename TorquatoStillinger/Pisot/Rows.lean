@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Chord
-import TorquatoStillinger.NonPisot.BlockReduce
+module
+
+public import TorquatoStillinger.Pisot.Chord
+public import TorquatoStillinger.NonPisot.BlockReduce
+
+@[expose] public section
+
 
 /-!
 # Exact row decomposition of the disk count

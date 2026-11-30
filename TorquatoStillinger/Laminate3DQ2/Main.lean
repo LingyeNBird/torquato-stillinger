@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3DQ2.Model
+module
+
+public import TorquatoStillinger.Laminate3DQ2.Model
+
+@[expose] public section
+
 
 /-!
 # The Pisot laminate `a ↦ aaab, b ↦ ab` is not hyperuniform in three dimensions

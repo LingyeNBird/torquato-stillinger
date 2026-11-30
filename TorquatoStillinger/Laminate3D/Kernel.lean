@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3D.Window
+module
+
+public import TorquatoStillinger.Laminate3D.Window
+
+@[expose] public section
+
 
 /-!
 # The kernel is the window integral of the cross-section profile

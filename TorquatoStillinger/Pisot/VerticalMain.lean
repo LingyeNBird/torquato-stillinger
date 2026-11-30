@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.Vertical
-import TorquatoStillinger.Pisot.Abel
+module
+
+public import TorquatoStillinger.Pisot.Vertical
+public import TorquatoStillinger.Pisot.Abel
+
+@[expose] public section
+
 
 /-!
 # Vertical part, step 2: `(B)(H)(U) ⇒ |A(y)| = o(R)` uniformly in `y`

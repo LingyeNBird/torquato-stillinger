@@ -1,4 +1,9 @@
-import TorquatoStillinger.Laminate3DQ2.Closed
+module
+
+public import TorquatoStillinger.Laminate3DQ2.Closed
+
+@[expose] public section
+
 
 /-!
 # Two aligned windows for `a ↦ aaab, b ↦ ab` and their exact difference

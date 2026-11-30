@@ -1,4 +1,9 @@
-import TorquatoStillinger.Kendall.Slices
+module
+
+public import TorquatoStillinger.Kendall.Slices
+
+@[expose] public section
+
 
 /-!
 # Unfolding a periodic sum over a fundamental interval

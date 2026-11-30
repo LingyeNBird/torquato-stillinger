@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3D.Kernel
-import TorquatoStillinger.Pisot.Instances
+module
+
+public import TorquatoStillinger.Laminate3D.Kernel
+public import TorquatoStillinger.Pisot.Instances
+
+@[expose] public section
+
 
 /-!
 # Vertical part of the 3D Thue–Morse laminate

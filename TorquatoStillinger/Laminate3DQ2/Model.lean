@@ -1,5 +1,10 @@
-import TorquatoStillinger.Laminate3D.Model
-import TorquatoStillinger.Laminate3DQ2.Vertical
+module
+
+public import TorquatoStillinger.Laminate3D.Model
+public import TorquatoStillinger.Laminate3DQ2.Vertical
+
+@[expose] public section
+
 
 /-!
 # The 3D layered point set for `a ↦ aaab, b ↦ ab` and its ball counts

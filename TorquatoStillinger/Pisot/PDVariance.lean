@@ -1,5 +1,10 @@
-import TorquatoStillinger.Pisot.PDBound
-import TorquatoStillinger.Pisot.Criterion
+module
+
+public import TorquatoStillinger.Pisot.PDBound
+public import TorquatoStillinger.Pisot.Criterion
+
+@[expose] public section
+
 
 /-!
 # Variance lower bounds from vertical chord sums
