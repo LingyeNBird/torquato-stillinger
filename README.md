@@ -125,6 +125,23 @@ argument.
 
 ---
 
+## Extension: Hyperuniformity Is Not a Local Property
+
+`local_indistinguishability` (`Pisot/Local.lean`, with `Pisot/Periodic.lean`). For every radius `ρ`
+there is a **periodic** slab order `ω₁` such that `Sigma7Packing ω₁` and the non-Pisot packing
+`Sigma7Packing omegaSub`:
+
+* are both non-overlapping, uniformly saturated and strictly jammed;
+* have the same `ρ`-patches, since every `ρ`-box patch of either one occurs as an exact translate in
+  the other;
+* differ in hyperuniformity: `ω₁` is hyperuniform (`periodic_laminate_hyperuniform`, any period) and
+  `omegaSub` is not.
+
+Hence no notion of "defect-free" that depends only on bounded-radius local configurations can make
+the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hierarchy.md`.
+
+---
+
 ## Repository Layout
 
 ```text
@@ -165,7 +182,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 53 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 55 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]
