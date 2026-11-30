@@ -186,22 +186,30 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 ```text
 .
 ├── TorquatoStillinger/
-│   ├── Defs.lean             #   295 lines — Vec2, Mat2, vec2ToEuc isometry, packing/saturation/jamming definitions, C¹ curve lemma
-│   ├── Geometry.lean         #   579 lines — Σ7 constants, basis identities, Site ω, sitePos ω, blockBaseY
-│   ├── Packing.lean          #   440 lines — non-overlap (≥ 1), injectivity, infinitude
-│   ├── Saturation.lean       #   398 lines — uniform saturation (covering radius² ≤ 3/4 < 1)
-│   ├── Stress.lean           #   923 lines — positive Q(√2) self-stress, force balance, isotropic block stress
-│   ├── Jamming.lean          # 4,004 lines — local, collective, global strict jamming & C¹ curve corollary
-│   ├── NonHyperuniform.lean  # 3,111 lines — ball-counting bounds, deterministic Ω(R⁴) & Bernoulli Ω(R³) theorems
-│   └── Main.lean             #   171 lines — headline disproof theorems (Vec2, EuclideanSpace ℝ (Fin 2), random ensemble)
-├── TorquatoStillinger.lean   #     1 line  — root library export
-├── Audit.lean                #    45 lines — standalone #print axioms audit (25 declarations)
-├── scripts/
-│   └── verify.sh             #    46 lines — low-memory sequential single-module build, hygiene & axiom check
-├── lakefile.toml             # Lean 4 / Lake config (capped at -M 7168 -j 2)
-├── lake-manifest.json        # Pinned Mathlib v4.36.0 manifest
-├── lean-toolchain            # leanprover/lean4:v4.36.0
-└── LICENSE                   # MIT License
+│   ├── Defs.lean … Main.lean   # core disproof (Σ7 packing, saturation, stress, jamming, Ω(R⁴)/Ω(R³))
+│   ├── NonPisot/               # 3,444 lines — non-Pisot substitution counterexample, repetitivity
+│   │   ├── Substitution, Supertile, Occurrences, CountBounds, RowCount, BlockReduce
+│   │   ├── Constants, CertBase, Certificates          # rational certificates at R = 60
+│   │   ├── Main                                       # disproof_nonPisot_substitution
+│   │   └── Repetitive, PackingRepetitive              # linear repetitivity, disproof_nonPisot_repetitive
+│   └── Pisot/                  # 8,622 lines — hyperuniformity criterion and exact orders
+│       ├── Sawtooth, VdC, HorizInt, Rows, Horizontal  # horizontal part: mean E² ≤ 8000 R^{3/2}
+│       ├── Chord, ChordCalc, Vertical, Abel, VerticalMain, Criterion, Reduction
+│       │                                              # vertical part, (B)+(U) ⇒ hyperuniform
+│       ├── Instances, Periodic, FibSubst, FibTwoSided # periodic, Thue–Morse, Fibonacci (|λ₂| < 1)
+│       ├── Local                                      # hyperuniformity is not a local property
+│       ├── PeriodDoubling, ProfileTools, PDGap, PDBound, PDVariance, PDFinal, PDMain
+│       │                                              # |λ₂| = 1: period doubling not hyperuniform
+│       ├── VarUpper, NonPisotOrder, PDOrder           # variance upper bounds; non-Pisot exact order
+│       ├── BVRiemann, PDSharp, PDSharpMain            # period doubling σ² ≍ R² (no logarithm)
+│       └── PisotRate, FibRate, PisotRateLog           # |λ₂| < 1 rates: O(R^{3/2}), Fibonacci O(R^{3/2} log² R)
+├── TorquatoStillinger.lean     # root library export
+├── Audit.lean                  # #print axioms audit (82 declarations)
+├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
+├── notes/                      # paper-style proofs and the work log (notes/WORKLOG.md)
+├── experiments/                # numerical checks (Python/NumPy)
+├── lakefile.toml, lake-manifest.json, lean-toolchain   # Lean 4 v4.36.0, Mathlib, -M 7168
+└── LICENSE
 ```
 
 ---
@@ -221,7 +229,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 60 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 82 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]
