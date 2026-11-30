@@ -164,6 +164,28 @@ The split relies on a monotone decomposition of the shifted chord difference, gi
 
 ---
 
+## Extension: Three Dimensions — a Pisot Laminate That Is Not Hyperuniform
+
+`lam3D_not_hyperuniform` (`TorquatoStillinger/Laminate3D/`). Copies of the periodic Σ7 laminate,
+used as planes, are stacked at the heights of the fixed point of the **Pisot** substitution
+`a ↦ aaaaab, b ↦ ab` (`λ₂ = 3 - √5`, pure point spectrum). The resulting 3D point set, a packing of
+unit-diameter spheres, is **not** hyperuniform: along `R = λ₁^K R₀`,
+`σ²(R) ≳ λ₁^{4K} λ₂^{2K} = R^{4+2β}` with `4 + 2β ≈ 3.67 > 3`. In 2D every Pisot laminate is
+hyperuniform, so the criterion depends on the dimension. The conjectured threshold is
+`|λ₂| < λ₁^{1 - d/2}`, which reproduces the known 1D (`√λ₁`) and the proven 2D (`1`) thresholds.
+
+The proof has three ingredients:
+
+* exact closed forms of the supertile moments (generated `linear_combination` certificates);
+* an exact identity for the difference of two aligned centre windows,
+  `λ₂^K λ₁^{2K} ((57+25√5) λ₁^K + 1 + √5)`, with all bias modes cancelling;
+* the explicit 2D periodic rate `O(ρ^{3/2})` for the in-plane errors, combined with Fubini on the
+  3D box.
+
+Saturation and jamming are not claimed in 3D. See `notes/laminate3d.md`.
+
+---
+
 ## Extension: Hyperuniformity Is Not a Local Property
 
 `local_indistinguishability` (`Pisot/Local.lean`, with `Pisot/Periodic.lean`). For every radius `ρ`
@@ -203,9 +225,12 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │       ├── VarUpper, NonPisotOrder, PDOrder           # variance upper bounds; non-Pisot exact order
 │       ├── BVRiemann, PDSharp, PDSharpMain            # period doubling σ² ≍ R² (no logarithm)
 │       └── PisotRate, FibRate, PisotRateLog           # |λ₂| < 1 rates: O(R^{3/2}), Fibonacci O(R^{3/2} log² R)
+│   └── Laminate3D/             # 3D: Pisot laminate a⁵b/ab not hyperuniform (Subst, Closed, Window, Kernel,
+│                               #     FixedPoint, Vertical, Planes, Model, Main)
 ├── TorquatoStillinger.lean     # root library export
-├── Audit.lean                  # #print axioms audit (82 declarations)
+├── Audit.lean                  # #print axioms audit (91 declarations)
 ├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
+├── scripts/gen/                # sympy generators for the 3D closed-form certificates
 ├── notes/                      # paper-style proofs and the work log (notes/WORKLOG.md)
 ├── experiments/                # numerical checks (Python/NumPy)
 ├── lakefile.toml, lake-manifest.json, lean-toolchain   # Lean 4 v4.36.0, Mathlib, -M 7168
@@ -229,7 +254,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 82 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 91 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

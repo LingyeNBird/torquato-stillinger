@@ -1,7 +1,7 @@
 # 工作记录
 
-最后更新：2026-11-29。全部结果都已在 Lean 中证明。`bash scripts/verify.sh` 通过，
-`Audit.lean` 共 82 条声明，只用标准公理（propext, Classical.choice, Quot.sound）。
+最后更新：2026-11-30。全部结果都已在 Lean 中证明。`bash scripts/verify.sh` 通过，
+`Audit.lean` 共 91 条声明，只用标准公理（propext, Classical.choice, Quot.sound）。
 编译内存上限为 `-M 7168`。
 
 论文暂不写；本文件记录已完成的结果、证明要点、数值证据和未解决的问题。
@@ -27,7 +27,14 @@
 
 数值上，三个超均匀例子都满足 σ² ≈ R（class I），见 §4。
 
-### 1.3 其他结构性结果
+### 1.3 三维（`TorquatoStillinger/Laminate3D/`）
+
+**`lam3D_not_hyperuniform`**：平面为二维周期 Σ7 层状堆积，按 Pisot 替换 a ↦ aaaaab, b ↦ ab
+（λ₂ = 3 − √5，纯点谱）的不动点高度堆叠，得到的三维点集不超均匀。沿 R = λ₁^K R₀，
+σ² ≳ λ₁^{4K}λ₂^{2K} = R^{4+2β}（4 + 2β ≈ 3.67 > 3）。二维中 Pisot 层状堆积都超均匀，因此阈值依赖维数，
+猜想为 |λ₂| < λ₁^{1−d/2}。详见 `notes/laminate3d.md`。
+
+### 1.4 其他结构性结果
 
 - **重复性反例**：非 Pisot 层序线性重复（常数 6250），点集为重复 Delone 集
   （`disproof_nonPisot_repetitive`）。
@@ -129,7 +136,7 @@ N − μ = A(x₂) + E(x)：
 - **|det| > 1 的 Pisot 替换**（例如 aaab/ab）：二阶窗口和按 ℓ^α 增长，
   预测竖直部分方差 ≈ R^{2α}，即使水平部分做到 R，也可能不是 class I。
   这是一个有趣的数值/理论问题。
-- **三维层状结构**：探索记录见 `notes/laminate3d.md`（阈值猜想 |λ₂| < λ₁^{−1/2}，数值已确认）。
+- **三维层状结构**：不超均匀一侧已对 a⁵b/ab 形式化；aaab/ab 需 Kendall 型界；超均匀一侧需层间抵消；三维阻塞构造未做。见 `notes/laminate3d.md`。
 
 ---
 
