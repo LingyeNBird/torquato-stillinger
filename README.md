@@ -92,6 +92,31 @@ Numerical evidence for the conjectured sharp criterion (hyperuniform ⇔ `|λ₂
 
 ---
 
+## Extension: Hyperuniformity Criterion (Pisot Direction)
+
+`TorquatoStillinger/Pisot/` (12 modules, ~3,000 lines, zero `sorry`) proves the converse direction
+for Σ7 laminates. Write the disk count as `N - μ = A(x₂) + E(x)`, where `A` sums the row chords
+against the mean and `E` is the exact lattice-point (sawtooth) error.
+
+* **Horizontal part, for every slab order** (`horizontal_bound`): for `M = N₀L/2 ≥ R ≥ 1`,
+  the box average of `E²` is at most `8000 R^{3/2}`. The proof uses the exact identity
+  `#row ∩ disk = 2w - s(u+w) + s(u-w)`, the sawtooth correlation `∫₀¹ s(u+p)s(u+q) = B̃₂(p-q)/2`,
+  and a van der Corput first-derivative test `|∫κ(f)| ≤ 1/(16λ)` for the chord phases.
+* **Vertical part** (`vertical_oR`): under `VertHyp ω λ`, `|A(y)| ≤ ηR` uniformly in `y` for
+  large `R`. `VertHyp ω λ` requires bounded `ψ_λ`-discrepancy, bounded height discrepancy, and
+  uniform Cesàro means of `W_n = m_λ(ω_n) - S_{n+1} h(ω_n)`. The proof uses block Taylor estimates
+  in the bulk, monotone edges, and Abel summation against the monotone `G'`.
+* **Criterion** (`hyperuniform_of_vertHyp`): `VertHyp ω λ ⇒ IsHyperuniformDeterministic`.
+* **Instances**: `periodic_hyperuniform` (the order `(AB)^ℤ`) and `thueMorse_hyperuniform` (the
+  two-sided Thue–Morse order, a Pisot substitution with `λ₂ = 0`) are proved via the
+  pair-balanced criterion `vertHyp_of_pairs`.
+
+Together with the non-Pisot theorem, this gives the two sides of the conjectured sharp criterion
+`hyperuniform ⇔ |λ₂| < 1`. For general Pisot substitutions such as Fibonacci, checking `VertHyp`
+is currently a paper argument (`notes/pisot_hyperuniform.md`, §3).
+
+---
+
 ## Repository Layout
 
 ```text
@@ -132,7 +157,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 40 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 48 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

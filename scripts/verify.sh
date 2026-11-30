@@ -30,6 +30,18 @@ MODULES=(
   "TorquatoStillinger.NonPisot.Main"
   "TorquatoStillinger.NonPisot.Repetitive"
   "TorquatoStillinger.NonPisot.PackingRepetitive"
+  "TorquatoStillinger.Pisot.Sawtooth"
+  "TorquatoStillinger.Pisot.VdC"
+  "TorquatoStillinger.Pisot.Chord"
+  "TorquatoStillinger.Pisot.Rows"
+  "TorquatoStillinger.Pisot.HorizInt"
+  "TorquatoStillinger.Pisot.Horizontal"
+  "TorquatoStillinger.Pisot.ChordCalc"
+  "TorquatoStillinger.Pisot.Vertical"
+  "TorquatoStillinger.Pisot.Abel"
+  "TorquatoStillinger.Pisot.VerticalMain"
+  "TorquatoStillinger.Pisot.Criterion"
+  "TorquatoStillinger.Pisot.Instances"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

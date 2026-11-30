@@ -128,3 +128,16 @@ d = 2 时恰为 |λ₂| < 1。
 | `Pisot/Vertical` | (B)(U) ⇒ sup |A| = o(R)（离散泰勒 + 两次 Abel） |
 | `Pisot/Criterion` | 定理 P ⇒ `IsHyperuniformDeterministic` |
 | `Pisot/Instances` | 周期、Thue–Morse；之后考虑 Fibonacci |
+
+## 6. 形式化状态（2026-11-29）
+
+Lean 中已完成，零 `sorry`，只用标准公理：
+
+* `horizontal_bound`：对任意 ω，box 平均 E² ≤ 8000 R^{3/2}（数值上是 R¹，常数和指数都没有优化）。
+* `vertical_oR` / `hyperuniform_of_vertHyp`：假设 `VertHyp ω λ` 成立时超均匀。
+  这里把第 2 节的 (U) 直接换成 **W_n = m_λ(ω_n) − S_{n+1} h(ω_n) 的一致均值**，另加高度差异有界（H1）。
+  纸面上 (B)(U) ⇒ 这两条用的是两字母分解，Lean 中没有形式化这一步，实例里直接验证。
+* `periodic_hyperuniform`、`thueMorse_hyperuniform`：用“成对平衡”判据 `vertHyp_of_pairs` 证明，
+  所需的原函数都有显式的奇偶公式。
+
+尚未形式化：一般 Pisot 替换（比如 Fibonacci）满足 `VertHyp` 的证明，即第 3 节的超块收缩论证。

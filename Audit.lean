@@ -1,6 +1,7 @@
 import TorquatoStillinger.Main
 import TorquatoStillinger.NonPisot.Main
 import TorquatoStillinger.NonPisot.PackingRepetitive
+import TorquatoStillinger.Pisot.Instances
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -68,3 +69,13 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.omegaSub_linearly_repetitive
 #print axioms TorquatoStillinger.omegaSub_packing_repetitive
 #print axioms TorquatoStillinger.disproof_nonPisot_repetitive
+
+-- Pisot direction: hyperuniformity criterion and instances
+#print axioms TorquatoStillinger.vdc1
+#print axioms TorquatoStillinger.pairCorr_bound
+#print axioms TorquatoStillinger.ballCount_eq_rows
+#print axioms TorquatoStillinger.horizontal_bound
+#print axioms TorquatoStillinger.vertical_oR
+#print axioms TorquatoStillinger.hyperuniform_of_vertHyp
+#print axioms TorquatoStillinger.periodic_hyperuniform
+#print axioms TorquatoStillinger.thueMorse_hyperuniform
