@@ -52,3 +52,27 @@
    |c_n|² = (T₁T₂)⁻² IC(ξ)² |Σ_b e(n·b/T)|²，按 n₁ 分块后用大筛。
 3. 把任意 ω 的 Σ7 层状结构在窗口内周期化（高度 P ≥ 2M + 2R），作为晶体处理；
    再接到现有的"竖直 + 水平"分解上，替换 `Horizontal.lean` 中的 8000 R^{3/2}。
+
+## 5. 进展（2026-11-30）
+
+- ✅ `Kendall/LargeSieve.lean`：`large_sieve`，有序、间距 ≥ δ、跨度 ≤ P/2 的序列，
+  Σ_{t≤Q} |S(j₀ + t)|² ≤ 8N(Q + 1 + P/δ)（Fejér 平方，Σ 1/k² ≤ 2）。
+- ✅ `Kendall/HorizLS.lean`：`horiz_crystal`，对任意行偏移，去 x 平均后的晶体计数满足
+  ∫∫ fH² ≤ (T₁T₂)⁻²·(16/π²)ρ·8N(⌈T₂⌉ + 1 + T₂/δ)·c⁻³·Σ′‖v‖⁻³。
+  证明链：环面 Parseval → 系数 |c_n|² = (IC/T₁T₂)² |S(n₁)|²，其中 n₀ = 0 一列精确为零
+  （Fubini）→ n₁ 方向按长度 ⌈T₂⌉ + 1 分块 → 每块用大筛 → 块权 m_j⁻³ ≤ c⁻³‖(n₀, j)‖⁻³。
+
+## 6. 三维超均匀一侧：路线
+
+三维对齐平面模型 lam3D（平面 = 周期 Σ7，高度 Y_n 任意分离）：
+
+- **水平**：平面晶体 Fourier（k ∈ 对偶格，k ≠ 0）+ 竖直方向大筛，需要
+  |B̂_R(K)| ≲ R/|K|² + 1/|K|³。按坐标切片只能得到 R^{3/2}|K|^{-3/2}，平方求和是 R³ log R，差一个对数，
+  **必须用旋转不变性**：B̂_R(K) = ∫_{−R}^{R} π(R² − s²) cos(2π|K|s) ds
+  = 4π(sin aR − aR cos aR)/a³（a = 2π|K|）。
+  Lean：EuclideanSpace ℝ (Fin 3) 上 `LinearIsometryEquiv.measurePreserving`，
+  再用 `reflection_sub` 把 K 映到 |K|e₃。
+- **竖直**：G(t) = π(R² − t²)₊，分部积分两次后精确等于 2R(D₂(y+R) + D₂(y−R)) − 2∫D₂。
+  TM：D₂ 有界，A₃ = O(R)；Fibonacci：D₂ = O(log)。因此 σ² = O(R²)（TM），即超均匀。
+- 计划：A. 三维球 Fourier 界；B. 三维晶体（平面基 × 高度）的环面 Parseval 加大筛；
+  C. TM 堆叠的 D₂ 有界；D. 接到 `boxVar3`。
