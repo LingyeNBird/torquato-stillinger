@@ -526,6 +526,161 @@ lemma Phi_coef (τ : Trig) (hτ : τ = trigCos ∨ τ = trigSin) (hP : 0 < P) (h
 
 end B3c
 
+/-! ### B3d: Parseval + large sieve for the profile -/
+
+section B3d
+
+variable {N : ℕ} {Y : ℕ → ℝ} {P R δ : ℝ} {g : ℝ → ℝ} {Kc : ℕ}
+
+/-- Profile transform `Ĝ(n₁) = ∫ cos(2π n₁ v / P) g(v) dv`. -/
+def Ghat (P R : ℝ) (g : ℝ → ℝ) (n1 : ℤ) : ℝ := ∫ v in (-R)..R, Real.cos (2 * π * (n1 / P) * v) * g v
+
+lemma Phi_coef_sq (hP : 0 < P) (hR : 0 ≤ R)
+    (hg : Measurable g) {Cg : ℝ} (hgb : ∀ t, |g t| ≤ Cg) (hge : ∀ t, g (-t) = g t)
+    (hgs : ∀ t, R < |t| → g t = 0)
+    (hcov : ∀ i < N, -Y i - Kc * P ≤ -R ∧ R ≤ -Y i + (Kc + 1) * P) (n : Fin 2 → ℤ) :
+    ‖mFourierCoeff (Ftor (fun _ y => Phi N Y P g Kc y)) n‖ ^ 2 =
+      if n 0 = 0 then (P⁻¹ * Ghat P R g (n 1)) ^ 2 * ‖Ssum N (fun _ => 1) Y P (n 1)‖ ^ 2 else 0 := by
+  have hm : Measurable (uncurry fun (_ : ℝ) (y : ℝ) => Phi N Y P g Kc y) :=
+    (Phi_meas hg).comp measurable_snd
+  have hb : ∀ x y, |(fun (_ : ℝ) (y : ℝ) => Phi N Y P g Kc y) x y| ≤ N * ((2 * Kc + 1) * Cg) :=
+    fun x y => Phi_abs hgb y
+  rw [Ftor_coeff hm hb, norm_sq_coeff]
+  split_ifs with hn
+  · have hcol : ∀ τ : Trig, τ = trigCos ∨ τ = trigSin → coefG τ (fun _ y => Phi N Y P g Kc y) n =
+        P⁻¹ * Ghat P R g (n 1) * ∑ i ∈ range N, τ.θ (2 * π * (n 1 * Y i / P)) := by
+      intro τ hτ
+      unfold coefG
+      simp only [hn, Int.cast_zero, zero_mul, zero_add]
+      rw [intervalIntegral.integral_const, sub_zero, one_smul]
+      rw [show (fun y => τ.θ (2 * π * (n 1 * y)) * Phi N Y P g Kc y) =
+        fun y => τ.θ (2 * π * n 1 * y) * Phi N Y P g Kc y by funext y; ring_nf]
+      exact Phi_coef τ hτ hP hR hg hgb hge hgs hcov (n 1)
+    rw [hcol trigCos (Or.inl rfl), hcol trigSin (Or.inr rfl)]
+    have hS : Ssum N (fun _ => 1) Y P (n 1) = ∑ i ∈ range N, ee (n 1 * Y i / P) := by
+      unfold Ssum; simp
+    rw [hS, norm_sq_sum_ee]
+    simp only [trigCos, trigSin]
+    have e : ∀ i, 2 * π * (n 1 * Y i / P) = 2 * π * ((n 1 : ℝ) * Y i / P) := fun i => rfl
+    ring
+  · rw [show coefG trigCos (fun _ y => Phi N Y P g Kc y) n = 0 from
+      coef_yonly_zero _ (Phi_meas hg) _ (Phi_abs hgb) trigCos (Or.inl rfl) n hn,
+      show coefG trigSin (fun _ y => Phi N Y P g Kc y) n = 0 from
+      coef_yonly_zero _ (Phi_meas hg) _ (Phi_abs hgb) trigSin (Or.inr rfl) n hn]
+    ring
+
+/-- **One-dimensional large-sieve bound for the profile.** If `Ĝ(n₁)² ≤ Wb j` on the block
+`n₁ = j (Q+1) + t`, `t ≤ Q` (`Q = ⌈P⌉`), and `Wb` is summable, then
+`∫₀¹ Φ² ≤ P⁻² · 8 N (Q + 1 + P/δ) · Σ' Wb`. -/
+theorem Phi_sq_bound (hP : 0 < P) (hR : 0 ≤ R) (hδ : 0 < δ)
+    (hg : Measurable g) {Cg : ℝ} (hgb : ∀ t, |g t| ≤ Cg) (hge : ∀ t, g (-t) = g t)
+    (hgs : ∀ t, R < |t| → g t = 0)
+    (hcov : ∀ i < N, -Y i - Kc * P ≤ -R ∧ R ≤ -Y i + (Kc + 1) * P)
+    (hgap : ∀ i, Y i + δ ≤ Y (i + 1)) (hspan : ∀ i < N, ∀ i' < N, |Y i - Y i'| ≤ P / 2)
+    (Wb : ℤ → ℝ) (hW0 : ∀ j, 0 ≤ Wb j) (hWs : Summable Wb)
+    (hW : ∀ (j : ℤ) (t : ℕ), t < ⌈P⌉₊ + 1 → Ghat P R g (j * (⌈P⌉₊ + 1 : ℕ) + t) ^ 2 ≤ Wb j) :
+    ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..1, Phi N Y P g Kc y ^ 2 ≤
+      P⁻¹ ^ 2 * (8 * N * (⌈P⌉₊ + 1 + P / δ)) * ∑' j, Wb j := by
+  have hm : Measurable (uncurry fun (_ : ℝ) (y : ℝ) => Phi N Y P g Kc y) :=
+    (Phi_meas hg).comp measurable_snd
+  have hPar := parseval_gen hm (fun x y => Phi_abs (N := N) (Y := Y) (P := P) (Kc := Kc) hgb y)
+  rw [← hPar.tsum_eq]
+  refine Real.tsum_le_of_sum_le (fun n => by positivity) (fun s => ?_)
+  set G : (Fin 2 → ℤ) → ℝ := fun n => ‖mFourierCoeff (Ftor (fun _ y => Phi N Y P g Kc y)) n‖ ^ 2 with hG
+  set Q := ⌈P⌉₊
+  set LS := 8 * (N : ℝ) * (Q + 1 + P / δ)
+  have hLS : 0 ≤ LS := by positivity
+  set J : ℕ := s.sup (fun n => (n 1).natAbs)
+  set DJ : Finset ℤ := Finset.Icc (-(J : ℤ)) J
+  set Φ : ℤ × ℕ → Fin 2 → ℤ := fun q => ![0, q.1 * (Q + 1 : ℕ) + q.2] with hΦ
+  set D := DJ ×ˢ range (Q + 1)
+  have hG0 : ∀ n, 0 ≤ G n := fun n => by positivity
+  have hstep1 : ∑ n ∈ s, G n ≤ ∑ q ∈ D, G (Φ q) := by
+    rw [← Finset.sum_filter_of_ne (p := fun n : Fin 2 → ℤ => n 0 = 0) (fun n _ hne => by
+      by_contra hc
+      apply hne
+      simp only [hG]
+      rw [Phi_coef_sq hP hR hg hgb hge hgs hcov n, if_neg hc])]
+    have hinj : Set.InjOn Φ ↑D := by
+      intro q hq q' hq' h
+      simp only [D, Finset.coe_product, Set.mem_prod, Finset.mem_coe, Finset.mem_range] at hq hq'
+      have e1 := congrFun h 1
+      simp only [hΦ, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero,
+        Matrix.cons_val_fin_one] at e1
+      have ht := hq.2; have ht' := hq'.2
+      have hj : q.1 = q'.1 := by
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hl | hl
+        · have : (q.1 + 1) * ((Q + 1 : ℕ) : ℤ) ≤ q'.1 * ((Q + 1 : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_right (by omega) (by positivity)
+          push_cast at this e1; nlinarith
+        · have : (q'.1 + 1) * ((Q + 1 : ℕ) : ℤ) ≤ q.1 * ((Q + 1 : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_right (by omega) (by positivity)
+          push_cast at this e1; nlinarith
+      have htt : q.2 = q'.2 := by
+        rw [hj] at e1
+        have : (q.2 : ℤ) = q'.2 := by linarith
+        exact_mod_cast this
+      exact Prod.ext hj htt
+    have hsub : s.filter (fun n : Fin 2 → ℤ => n 0 = 0) ⊆ D.image Φ := by
+      intro n hn
+      simp only [Finset.mem_filter] at hn
+      have hbound : (n 1).natAbs ≤ J := Finset.le_sup (f := fun n : Fin 2 → ℤ => (n 1).natAbs) hn.1
+      have hq0 : (0 : ℤ) < ((Q + 1 : ℕ) : ℤ) := by positivity
+      set j := n 1 / ((Q + 1 : ℕ) : ℤ)
+      set t := n 1 % ((Q + 1 : ℕ) : ℤ)
+      have ht0 : 0 ≤ t := Int.emod_nonneg _ hq0.ne'
+      have ht1 : t < ((Q + 1 : ℕ) : ℤ) := Int.emod_lt_of_pos _ hq0
+      have hdecomp : j * ((Q + 1 : ℕ) : ℤ) + t = n 1 := by
+        rw [mul_comm]; exact Int.mul_ediv_add_emod _ _
+      have hjb : |j| ≤ |n 1| := by
+        rcases le_or_gt 0 j with hj | hj
+        · have : j ≤ j * ((Q + 1 : ℕ) : ℤ) := by nlinarith
+          rw [abs_of_nonneg hj, abs_of_nonneg (by linarith)]; linarith
+        · have : (j + 1) * ((Q + 1 : ℕ) : ℤ) ≤ j + 1 := by nlinarith
+          rw [abs_of_neg hj, abs_of_neg (by nlinarith)]; nlinarith
+      simp only [Finset.mem_image]
+      refine ⟨(j, t.toNat), ?_, ?_⟩
+      · simp only [D, DJ, Finset.mem_product, Finset.mem_Icc, Finset.mem_range]
+        have a1 : |n 1| ≤ J := by rw [Int.abs_eq_natAbs]; exact_mod_cast hbound
+        refine ⟨⟨by linarith [neg_abs_le j], by linarith [le_abs_self j]⟩, by omega⟩
+      · funext i
+        fin_cases i
+        · simp [hΦ, hn.2]
+        · simp only [hΦ, Fin.mk_one, Matrix.cons_val_one, Matrix.head_cons]
+          rw [Int.toNat_of_nonneg ht0]; exact hdecomp
+    calc ∑ n ∈ s.filter (fun n : Fin 2 → ℤ => n 0 = 0), G n ≤ ∑ n ∈ D.image Φ, G n :=
+          Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => hG0 n)
+      _ = ∑ q ∈ D, G (Φ q) := Finset.sum_image hinj
+  have hstep2 : ∑ q ∈ D, G (Φ q) ≤ ∑ j ∈ DJ, P⁻¹ ^ 2 * LS * Wb j := by
+    rw [Finset.sum_product]
+    refine Finset.sum_le_sum (fun j _ => ?_)
+    have hterm : ∀ t ∈ range (Q + 1), G (Φ (j, t)) ≤
+        P⁻¹ ^ 2 * Wb j * ‖Ssum N (fun _ => 1) Y P (j * (Q + 1 : ℕ) + t)‖ ^ 2 := by
+      intro t ht
+      simp only [hG, hΦ]
+      rw [Phi_coef_sq hP hR hg hgb hge hgs hcov]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, if_true]
+      rw [mul_pow]
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact mul_le_mul_of_nonneg_left (hW j t (Finset.mem_range.mp ht)) (by positivity)
+    refine (Finset.sum_le_sum hterm).trans ?_
+    rw [← Finset.mul_sum]
+    have hls := large_sieve N (fun _ => 1) (fun _ => by simp) Y hP hδ hgap hspan (j * (Q + 1 : ℕ)) Q
+    push_cast at hls ⊢
+    have : 0 ≤ P⁻¹ ^ 2 * Wb j := mul_nonneg (by positivity) (hW0 j)
+    calc P⁻¹ ^ 2 * Wb j * ∑ t ∈ range (Q + 1), ‖Ssum N (fun _ => 1) Y P (j * ((Q : ℤ) + 1) + t)‖ ^ 2
+        ≤ P⁻¹ ^ 2 * Wb j * (8 * N * (Q + 1 + P / δ)) := mul_le_mul_of_nonneg_left hls this
+      _ = P⁻¹ ^ 2 * LS * Wb j := by simp only [LS]; ring
+  have hstep3 : ∑ j ∈ DJ, P⁻¹ ^ 2 * LS * Wb j ≤ P⁻¹ ^ 2 * LS * ∑' j, Wb j := by
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (hWs.sum_le_tsum _ (fun j _ => hW0 j)) (by positivity)
+  calc ∑ n ∈ s, G n ≤ _ := hstep1
+    _ ≤ _ := hstep2
+    _ ≤ _ := hstep3
+
+end B3d
+
 end
 
 end TorquatoStillinger
