@@ -180,16 +180,15 @@ lemma epsBlk_zero_of_far (ω : ℤ → Bool) (lam R y : ℝ) (n : ℤ) (hR : 0 �
 def Kcov (R : ℝ) : ℕ := ⌈2 * R / hA⌉₊ + 2
 
 set_option maxHeartbeats 1000000 in
-/-- **Variance upper bound from the main vertical sum.** -/
-theorem var_upper_main (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : ℝ) (hR : 1 ≤ R) (T : ℝ)
-    (hMain : ∀ (y : ℝ) (a : ℤ), blockBaseY ω a ≤ y - R → y - R < blockBaseY ω (a + 1) →
+/-- **Variance upper bound from a bound on the vertical block errors.** -/
+theorem var_upper_eps (ω : ℤ → Bool) (lam : ℝ) (R : ℝ) (hR : 1 ≤ R) (V : ℝ)
+    (hEps : ∀ (y : ℝ) (a : ℤ), blockBaseY ω a ≤ y - R → y - R < blockBaseY ω (a + 1) →
       y + R ≤ blockBaseY ω (a + Kcov R) →
-      |∑ i ∈ range (Kcov R), psiL lam (ω (a + i)) * chordLen R (blockBaseY ω (a + i) - y)| ≤ T) :
+      |∑ i ∈ range (Kcov R), epsBlk ω lam R y (a + i)| ≤ V) :
     ∃ M1 : ℝ, ∀ M ≥ M1, boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤
-      2 * ((18 + lam * hB) * (8 * (2 * R / L)) + T) ^ 2 + 64000 * (R * Real.sqrt R) := by
+      2 * V ^ 2 + 64000 * (R * Real.sqrt R) := by
   have hL := L_pos; have hAp := hA_pos; have hBp := hB_pos
   have hR0 : 0 < R := by linarith
-  set V := (18 + lam * hB) * (8 * (2 * R / L)) + T
   refine ⟨R + L, fun M hM => ?_⟩
   have hM0 : 0 ≤ M := by linarith
   have hMbig : max R L ≤ M := max_le (by linarith) (by linarith)
@@ -239,7 +238,7 @@ theorem var_upper_main (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : �
         simp only [zero_add, blockBaseY_zero, sub_zero] at h2
         linarith
       omega
-    have hU := vert_upper_main ω lam hlam R y hR0 a Kc ha1 hcovK T (hMain y a ha1 ha2 hcovK)
+    have hU := hEps y a ha1 ha2 hcovK
     -- identify the global sum with the covering-range sum
     have e1 := epsBlk_sum_eq ω lam R y hR0.le B (by linarith) (by linarith)
     have e2 : ∑ i ∈ range (2 * B), epsBlk ω lam R y (-(B : ℤ) + i) = ∑ i ∈ range Kc, epsBlk ω lam R y (a + i) := by
@@ -300,6 +299,16 @@ theorem var_upper_main (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : �
       ∫ x in sqBox M, ((ballCount (Sigma7Packing ω) x R : ℝ) - lam * ∫ t in (-R)..R, chordLen R t) ^ 2 := rfl
   rw [e2]
   linarith
+
+/-- **Variance upper bound from the main vertical sum.** -/
+theorem var_upper_main (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : ℝ) (hR : 1 ≤ R) (T : ℝ)
+    (hMain : ∀ (y : ℝ) (a : ℤ), blockBaseY ω a ≤ y - R → y - R < blockBaseY ω (a + 1) →
+      y + R ≤ blockBaseY ω (a + Kcov R) →
+      |∑ i ∈ range (Kcov R), psiL lam (ω (a + i)) * chordLen R (blockBaseY ω (a + i) - y)| ≤ T) :
+    ∃ M1 : ℝ, ∀ M ≥ M1, boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤
+      2 * ((18 + lam * hB) * (8 * (2 * R / L)) + T) ^ 2 + 64000 * (R * Real.sqrt R) :=
+  var_upper_eps ω lam R hR _ (fun y a ha1 _ hcov =>
+    vert_upper_main ω lam hlam R y (by linarith) a (Kcov R) ha1 hcov T (hMain y a ha1 ‹_› hcov))
 
 /-- **Variance upper bound from window discrepancies.** -/
 theorem var_upper (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : ℝ) (hR : 1 ≤ R) (Sm : ℝ)

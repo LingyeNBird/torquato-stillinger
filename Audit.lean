@@ -8,6 +8,7 @@ import TorquatoStillinger.Pisot.PDMain
 import TorquatoStillinger.Pisot.NonPisotOrder
 import TorquatoStillinger.Pisot.PDOrder
 import TorquatoStillinger.Pisot.PDSharpMain
+import TorquatoStillinger.Pisot.PisotRate
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -115,3 +116,10 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.pd_variance_lower_seq
 #print axioms TorquatoStillinger.periodDoubling_variance_sharp
 #print axioms TorquatoStillinger.periodDoubling_variance_order
+
+-- Pisot side with rate R^{3/2}
+#print axioms TorquatoStillinger.var_upper_eps
+#print axioms TorquatoStillinger.vertical_rate
+#print axioms TorquatoStillinger.var_rate_of_vertHypQ
+#print axioms TorquatoStillinger.periodic_variance_rate
+#print axioms TorquatoStillinger.thueMorse_variance_rate

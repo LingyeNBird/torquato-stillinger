@@ -8,3 +8,4 @@ import TorquatoStillinger.Pisot.PDMain
 import TorquatoStillinger.Pisot.NonPisotOrder
 import TorquatoStillinger.Pisot.PDOrder
 import TorquatoStillinger.Pisot.PDSharpMain
+import TorquatoStillinger.Pisot.PisotRate

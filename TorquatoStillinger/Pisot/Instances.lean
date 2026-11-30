@@ -77,7 +77,7 @@ def Fw (x : Bool) : ℝ := (mL lamPair x - psiL lamPair x * blockHeight x) + mL 
 bounded primitive (with drift `c`), then `ω` satisfies `VertHyp` with `λ = 30/(h_A+h_B)`. -/
 def vertHyp_of_pairs (ω : ℤ → Bool) (hpair : ∀ k : ℤ, ω (2 * k + 1) = !ω (2 * k))
     (c : ℝ) (Ψ : ℤ → ℝ) (BΨ : ℝ) (hΨ : ∀ k, Ψ (k + 1) = Ψ k + (Fw (ω (2 * k)) - c))
-    (hΨb : ∀ k, |Ψ k| ≤ BΨ) : VertHyp ω lamPair := by
+    (hΨb : ∀ k, |Ψ k| ≤ BΨ) : VertHypQ ω lamPair := by
   classical
   -- `S`
   let S : ℤ → ℝ := fun n => if n % 2 = 0 then 0 else psiL lamPair (ω (n - 1))
@@ -179,6 +179,10 @@ def vertHyp_of_pairs (ω : ℤ → Bool) (hpair : ∀ k : ℤ, ω (2 * k + 1) = 
       obtain ⟨ℓ0, h⟩ := uniform_of_prim _ ΦW hΦW _ hΦWb ε hε
       refine ⟨ℓ0, fun n0 ℓ hℓ => ?_⟩
       have := h n0 ℓ hℓ
+      convert this using 3
+    Cw := 2 * (BΨ + (CWm + |c / 2|))
+    hWq := fun n0 ℓ => by
+      have := window_bound_of_prim _ ΦW hΦW _ hΦWb n0 ℓ
       convert this using 3 }
 
 /-! ### Periodic laminate -/
@@ -196,7 +200,7 @@ lemma omegaPer_even (k : ℤ) : omegaPer (2 * k) = false := by
 theorem periodic_hyperuniform : IsHyperuniformDeterministic (Sigma7Packing omegaPer) :=
   hyperuniform_of_vertHyp omegaPer lamPair lamPair_nonneg
     (vertHyp_of_pairs omegaPer omegaPer_pair (Fw false) (fun _ => 0) 0
-      (fun k => by rw [omegaPer_even]; ring) (fun _ => by simp))
+      (fun k => by rw [omegaPer_even]; ring) (fun _ => by simp)).toVertHyp
 
 /-! ### Thue–Morse laminate -/
 
@@ -268,7 +272,7 @@ theorem thueMorse_hyperuniform : IsHyperuniformDeterministic (Sigma7Packing omeg
       · linarith [abs_nonneg (Fw true - c)]
       · linarith [abs_nonneg (Fw false - c)]
   exact hyperuniform_of_vertHyp omegaTM lamPair lamPair_nonneg
-    (vertHyp_of_pairs omegaTM omegaTM_pair c Ψ _ hΨ hΨb)
+    (vertHyp_of_pairs omegaTM omegaTM_pair c Ψ _ hΨ hΨb).toVertHyp
 
 end
 

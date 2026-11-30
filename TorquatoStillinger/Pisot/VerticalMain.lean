@@ -34,6 +34,12 @@ structure VertHyp (ω : ℤ → Bool) (lam : ℝ) where
   hW : ∀ ε > 0, ∃ ℓ0 : ℕ, ∀ (n0 : ℤ) (ℓ : ℕ), ℓ0 ≤ ℓ →
     |∑ i ∈ range ℓ, (mL lam (ω (n0 + i)) - S (n0 + i + 1) * blockHeight (ω (n0 + i)) - Wbar)| ≤ ε * ℓ
 
+/-- Quantitative version: the `W`-windows are uniformly bounded (not only `o(ℓ)`). -/
+structure VertHypQ (ω : ℤ → Bool) (lam : ℝ) extends VertHyp ω lam where
+  Cw : ℝ
+  hWq : ∀ (n0 : ℤ) (ℓ : ℕ),
+    |∑ i ∈ range ℓ, (mL lam (ω (n0 + i)) - S (n0 + i + 1) * blockHeight (ω (n0 + i)) - Wbar)| ≤ Cw
+
 lemma abs_mL_le (lam : ℝ) (hlam : 0 ≤ lam) (b : Bool) : |mL lam b| ≤ 18 * hB + lam * hB ^ 2 := by
   -- every row offset lies in `[0, h_b) ⊆ [0, h_B]`
   have hoff : ∀ isD : Bool, ∀ k < blockH b, 0 ≤ rowOff b isD k ∧ rowOff b isD k ≤ hB := by
