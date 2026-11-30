@@ -845,6 +845,70 @@ lemma mk3_ge (h1 : 0 < T₁) (h2 : 0 < T₂) (k : Fin 2 → ℤ) (hk : k ≠ 0) 
     show c * |(((![k 0, k 1, j] : Fin 3 → ℤ) 2 : ℤ) : ℝ)| ≤ _
     simp only [Matrix.cons_val_two, Matrix.cons_val_one, Matrix.head_cons]; exact hB
 
+/-! ### The 3D horizontal bound in torus coordinates -/
+
+section Main3
+
+variable {N : ℕ} {Y : ℕ → ℝ} {P R δ : ℝ} {Kc : ℕ}
+
+variable (Y P R) in
+/-- Radii of the periodised planes at normalised height `y'`. -/
+def rho3 (y' : ℝ) (q : ℕ × ℤ) : ℝ := Real.sqrt (R ^ 2 - (P * y' - Y q.1 - q.2 * P) ^ 2)
+
+variable (N Kc) in
+def I3 : Finset (ℕ × ℤ) := range N ×ˢ Finset.Icc (-(Kc : ℤ)) Kc
+
+lemma rho3_bounds (hR : 0 ≤ R) (y' : ℝ) (q : ℕ × ℤ) :
+    0 ≤ rho3 Y P R y' q ∧ rho3 Y P R y' q ≤ R := by
+  refine ⟨Real.sqrt_nonneg _, ?_⟩
+  unfold rho3
+  calc Real.sqrt (R ^ 2 - (P * y' - Y q.1 - q.2 * P) ^ 2) ≤ Real.sqrt (R ^ 2) :=
+        Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (P * y' - Y q.1 - q.2 * P)])
+    _ = R := Real.sqrt_sq hR
+
+lemma rho3_meas (q : ℕ × ℤ) : Measurable (fun p : ℝ × ℝ × ℝ => rho3 Y P R p.1 q) := by
+  unfold rho3; fun_prop
+
+lemma psiD_meas3 {α : Type*} [MeasurableSpace α] {r f g : α → ℝ} (hr : Measurable r) (hf : Measurable f)
+    (hg : Measurable g) : Measurable (fun p => psiD (r p) (f p) (g p)) := by
+  unfold psiD
+  exact Measurable.ite (measurableSet_le ((hf.pow_const 2).add (hg.pow_const 2)) (hr.pow_const 2))
+    measurable_const measurable_const
+
+lemma FH3_meas :
+    Measurable (fun p : ℝ × ℝ × ℝ => Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2.1 p.2.2) := by
+  have hc : ∀ q, Measurable (fun p : ℝ × ℝ × ℝ => cKc bs T₁ T₂ (rho3 Y P R p.1 q) K p.2.1 p.2.2) := by
+    intro q; unfold cKc
+    exact Finset.measurable_sum _ (fun b _ => Finset.measurable_sum _ (fun m₁ _ =>
+      Finset.measurable_sum _ (fun m₂ _ => psiD_meas3 (rho3_meas q) (by fun_prop) (by fun_prop))))
+  have hm : ∀ q, Measurable (fun p : ℝ × ℝ × ℝ =>
+      (bs.card : ℝ) * (π * rho3 Y P R p.1 q ^ 2) / (T₁ * T₂)) := by
+    intro q
+    exact ((((rho3_meas (Y := Y) (P := P) (R := R) q).pow_const 2).const_mul π).const_mul _).div_const _
+  unfold Fsum
+  exact Finset.measurable_sum _ (fun q _ => (hc q).sub (hm q))
+
+lemma coefG_FH3_meas (τ : Trig) (k : Fin 2 → ℤ) :
+    Measurable (fun y' => coefG τ (Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R y')) k) := by
+  unfold coefG
+  have hj : Measurable (fun p : ℝ × ℝ × ℝ => τ.θ (2 * π * (k 0 * p.2.1 + k 1 * p.2.2)) *
+      Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2.1 p.2.2) :=
+    (τ.cont.measurable.comp (by fun_prop)).mul FH3_meas
+  have hin : Measurable (fun p : ℝ × ℝ => ∫ x₂ in (0 : ℝ)..1, τ.θ (2 * π * (k 0 * p.2 + k 1 * x₂)) *
+      Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2 x₂) := by
+    refine meas_param_gen (fun (p : ℝ × ℝ) x₂ => τ.θ (2 * π * (k 0 * p.2 + k 1 * x₂)) *
+      Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2 x₂) ?_ zero_le_one
+    have e : (uncurry fun (p : ℝ × ℝ) x₂ => τ.θ (2 * π * (k 0 * p.2 + k 1 * x₂)) *
+        Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2 x₂) =
+        (fun p : ℝ × ℝ × ℝ => τ.θ (2 * π * (k 0 * p.2.1 + k 1 * p.2.2)) *
+          Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R p.1) p.2.1 p.2.2) ∘
+          (fun q : (ℝ × ℝ) × ℝ => (q.1.1, (q.1.2, q.2))) := by funext q; rfl
+    rw [e]; exact hj.comp (by fun_prop)
+  exact meas_param (fun y' x₁ => ∫ x₂ in (0 : ℝ)..1, τ.θ (2 * π * (k 0 * x₁ + k 1 * x₂)) *
+      Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R y') x₁ x₂) hin zero_le_one
+
+end Main3
+
 end
 
 end TorquatoStillinger
