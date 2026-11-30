@@ -681,6 +681,95 @@ theorem Phi_sq_bound (hP : 0 < P) (hR : 0 ≤ R) (hδ : 0 < δ)
 
 end B3d
 
+/-! ### The plane profile `g(t) = IC(√(R² - t²), ξ)` -/
+
+lemma meas_param_gen {α : Type*} [MeasurableSpace α] (H : α → ℝ → ℝ) (hH : Measurable (uncurry H))
+    {a b : ℝ} (hab : a ≤ b) : Measurable (fun w => ∫ v in a..b, H w v) := by
+  simp_rw [intervalIntegral.integral_of_le hab]
+  exact (hH.stronglyMeasurable.integral_prod_right' (ν := volume.restrict (Ioc a b))).measurable
+
+/-- The plane profile. -/
+def gprof (R ξ₁ ξ₂ t : ℝ) : ℝ := ICdisk (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂
+
+lemma gC_abs (ρ ξ₁ ξ₂ v₁ v₂ : ℝ) : |gC ρ ξ₁ ξ₂ v₁ v₂| ≤ 1 := by
+  unfold gC; split_ifs
+  · exact Real.abs_cos_le_one _
+  · simp
+
+lemma gprof_fixed {R : ℝ} (hR : 0 ≤ R) (ξ₁ ξ₂ t : ℝ) :
+    gprof R ξ₁ ξ₂ t = ∫ v₁ in (-R)..R, ∫ v₂ in (-R)..R, gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂ := by
+  set ρ := Real.sqrt (R ^ 2 - t ^ 2)
+  have hρ : 0 ≤ ρ := Real.sqrt_nonneg _
+  have hρR : ρ ≤ R := by
+    rw [show R = Real.sqrt (R ^ 2) from (Real.sqrt_sq hR).symm]
+    exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg t])
+  unfold gprof
+  rw [ICdisk_full hρ, iter_eq_full _ (gC_meas ρ ξ₁ ξ₂) hR (C := 1) (fun x y => gC_abs _ _ _ _ _)
+    (fun p h => gC_supp hρ p (by rcases h with h | h <;> [left; right] <;> linarith))]
+
+lemma gprof_meas {R : ℝ} (hR : 0 ≤ R) (ξ₁ ξ₂ : ℝ) : Measurable (gprof R ξ₁ ξ₂) := by
+  have e : gprof R ξ₁ ξ₂ = fun t => ∫ v₁ in (-R)..R, ∫ v₂ in (-R)..R,
+      gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂ := funext (gprof_fixed hR ξ₁ ξ₂)
+  rw [e]
+  have hg3 : Measurable (fun q : (ℝ × ℝ) × ℝ =>
+      gC (Real.sqrt (R ^ 2 - q.1.1 ^ 2)) ξ₁ ξ₂ q.1.2 q.2) := by
+    unfold gC
+    refine Measurable.ite ?_ (by fun_prop) measurable_const
+    exact measurableSet_le (by fun_prop) (by fun_prop)
+  have hin : Measurable (fun p : ℝ × ℝ => ∫ v₂ in (-R)..R,
+      gC (Real.sqrt (R ^ 2 - p.1 ^ 2)) ξ₁ ξ₂ p.2 v₂) :=
+    meas_param_gen (fun (p : ℝ × ℝ) v₂ => gC (Real.sqrt (R ^ 2 - p.1 ^ 2)) ξ₁ ξ₂ p.2 v₂) hg3 (by linarith)
+  exact meas_param (fun t v₁ => ∫ v₂ in (-R)..R, gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂) hin
+    (by linarith)
+
+lemma gprof_abs {R : ℝ} (hR : 0 ≤ R) (ξ₁ ξ₂ t : ℝ) : |gprof R ξ₁ ξ₂ t| ≤ 4 * R ^ 2 := by
+  rw [gprof_fixed hR]
+  have hin : ∀ v₁, |∫ v₂ in (-R)..R, gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂| ≤ 2 * R := by
+    intro v₁
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := -R) (b := R) (C := 1)
+      (f := fun v₂ => gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂)
+      (fun v₂ _ => by rw [Real.norm_eq_abs]; exact gC_abs _ _ _ _ _)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ R - -R)] at this; linarith
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := -R) (b := R) (C := 2 * R)
+    (f := fun v₁ => ∫ v₂ in (-R)..R, gC (Real.sqrt (R ^ 2 - t ^ 2)) ξ₁ ξ₂ v₁ v₂)
+    (fun v₁ _ => by rw [Real.norm_eq_abs]; exact hin v₁)
+  rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ R - -R)] at this; nlinarith
+
+lemma gprof_even (R ξ₁ ξ₂ t : ℝ) : gprof R ξ₁ ξ₂ (-t) = gprof R ξ₁ ξ₂ t := by
+  unfold gprof; rw [neg_sq]
+
+lemma gprof_supp (R ξ₁ ξ₂ t : ℝ) (hR : 0 ≤ R) (ht : R < |t|) : gprof R ξ₁ ξ₂ t = 0 := by
+  unfold gprof
+  have : R ^ 2 - t ^ 2 ≤ 0 := by
+    have : R ^ 2 < t ^ 2 := by rw [← sq_abs t]; nlinarith
+    linarith
+  rw [Real.sqrt_eq_zero'.mpr this, ICdisk_nonpos_radius]
+
+lemma Ghat_gprof {R : ℝ} (hR : 0 ≤ R) (P ξ₁ ξ₂ : ℝ) (n1 : ℤ) :
+    Ghat P R (gprof R ξ₁ ξ₂) n1 = ball3F R (n1 / P) ξ₁ ξ₂ := by
+  rw [ball3F_slice R _ ξ₁ ξ₂ hR]; rfl
+
+/-- Decay of the profile transform. -/
+lemma Ghat_sq_le {R : ℝ} (hR : 0 ≤ R) (P ξ₁ ξ₂ : ℝ) (n1 : ℤ) {m : ℝ} (hm : 0 < m)
+    (hms : m ≤ Real.sqrt ((n1 / P) ^ 2 + ξ₁ ^ 2 + ξ₂ ^ 2)) :
+    Ghat P R (gprof R ξ₁ ξ₂) n1 ^ 2 ≤ (R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3)) ^ 2 := by
+  have hpi := Real.pi_pos
+  set S2 := (n1 / P : ℝ) ^ 2 + ξ₁ ^ 2 + ξ₂ ^ 2
+  have hS : 0 < Real.sqrt S2 := lt_of_lt_of_le hm hms
+  have hS2 : 0 < S2 := Real.sqrt_pos.mp hS
+  have hb := ball3_ft_bound R (n1 / P) ξ₁ ξ₂ hR hS2
+  rw [Ghat_gprof hR]
+  have hsq : Real.sqrt S2 ^ 2 = S2 := Real.sq_sqrt hS2.le
+  have h1 : R / (π * S2) ≤ R / (π * m ^ 2) := by
+    apply div_le_div_of_nonneg_left hR (by positivity)
+    rw [← hsq]; exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hms 2) hpi.le
+  have h2 : 1 / (2 * π ^ 2 * Real.sqrt S2 ^ 3) ≤ 1 / (2 * π ^ 2 * m ^ 3) := by
+    apply one_div_le_one_div_of_le (by positivity)
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hm.le hms 3) (by positivity)
+  have hb' : |ball3F R (n1 / P) ξ₁ ξ₂| ≤ R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3) :=
+    hb.trans (by linarith)
+  rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hb' 2
+
 end
 
 end TorquatoStillinger
