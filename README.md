@@ -224,6 +224,19 @@ separated stacking:
 
 Consequently, for these laminates hyperuniformity is decided by the **vertical** (1D) part alone.
 
+**A hyperuniform 3D laminate** (`Laminate3DTM/`, `TM3.lam3D_TM_hyperuniform`). Copies of the
+periodic Σ7 laminate are stacked at the Thue–Morse heights `blockBaseY omegaTM n`. The resulting
+point set satisfies `σ²(R) = O(R²) = o(R³)`. The proof combines:
+
+* the 3D horizontal bound above;
+* an exact vertical estimate (`vert_TM`). Thue–Morse pairing makes the even planes a lattice
+  `kλ`; a midpoint rule then shows that the parabolic kernel `(R² − t²)₊` sums to its mean up to
+  `O(R)`, and the TM sign modulation cancels in pairs.
+
+Together with `lam3D_not_hyperuniform` (`a⁵b/ab`) and `Q2.lam3D_not_hyperuniform` (`aaab/ab`), both
+sides of the conjectured three-dimensional threshold `|λ₂| < λ₁^{-1/2}` now have formalized
+examples.
+
 ---
 
 ## Extension: Hyperuniformity Is Not a Local Property
@@ -268,6 +281,7 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │   ├── Laminate3D/             # 3D: Pisot laminate a⁵b/ab not hyperuniform (Subst, Closed, Window, Kernel,
 │   │                           #     FixedPoint, Vertical, Planes, Model, Main); PlaneKendall
 │   ├── Laminate3DQ2/           # 3D: aaab/ab not hyperuniform (uses Kendall), namespace Q2
+│   ├── Laminate3DTM/           # 3D: Thue–Morse stacking IS hyperuniform (large sieve), namespace TM3
 │   └── Kendall/                # Kendall's O(ρ) bound: VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff,
 │                               #     Parseval, Box; large sieve: LargeSieve, HorizLS, Ball3, Horiz3
 ├── TorquatoStillinger.lean     # root library export

@@ -17,3 +17,4 @@ import TorquatoStillinger.Laminate3DQ2.Main
 import TorquatoStillinger.Kendall.HorizLS
 import TorquatoStillinger.Kendall.Ball3
 import TorquatoStillinger.Kendall.Horiz3
+import TorquatoStillinger.Laminate3DTM.Main

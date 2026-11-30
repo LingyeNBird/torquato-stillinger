@@ -109,3 +109,18 @@
 - 窗口内部用二次展开：Q(s)m₀ + Q′(s)m₁ + (Q″/2)m₂ = κ(Q(e) − Q(s)) + O(R)；s、e 靠近窗口边缘，
   那里 Q = O(R)；边界上的两块 tile 贡献 O(R)。因此 A₃ = O(R)，σ²_vert = O(R²)。
 - 与水平部分 O(R²) 合起来：**三维 TM 层状结构超均匀**（σ² = O(R²) = o(R³)）。
+
+### 6.4 完成（2026-11-30）：三维 TM 层状结构超均匀
+
+`Laminate3DTM/`（命名空间 `TM3`）：
+- `VerticalTM.lean`：
+  - `lattice_G`（中点法则）：|Σ_k G(kλ + c) − 4R³/(3λ)| ≤ 9Rλ；
+  - `Y_even`：TM 配对给出 Y(2k) = kλ；
+  - `antisym_sum`：TM 符号逐对相消；
+  - `vert_TM`：|Σ G(Yₙ − y) − 8R³/(3λ)| ≤ 18Rλ + 10R|d| + |d|λ。
+- `Model.lean`：沿用 Laminate3D/Model，平面高度换成 `blockBaseY omegaTM`。
+- `Bridge.lean`：
+  - H1（方框 → 周期胞）；
+  - H2（与环面 Fsum 只差有限个 x₁，零测集）；
+  - H3（高度积分）。
+- `Main.lean`：`boxVar3_TM_le`：σ² ≤ C_tot R²；`lam3D_TM_hyperuniform`。
