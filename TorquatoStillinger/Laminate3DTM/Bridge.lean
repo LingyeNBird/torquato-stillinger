@@ -83,6 +83,68 @@ lemma E_eq {M R y : ℝ} (hM : 0 ≤ M) (hR : 0 ≤ R) (hy : |y| ≤ M) (B : ℕ
       mu2_crystal _ h0]
   · ring
 
+/-- Uniform bound for `hY`. -/
+def ChY (R : ℝ) (B : ℕ) : ℝ :=
+  (2 * B + 1) * (Cb bs7 (KTM R) + ((30 : ℕ) : ℝ) * (Real.pi * R ^ 2) / (L * T7))
+
+lemma hY_meas (R y : ℝ) (B : ℕ) : Measurable (uncurry (hY R y B)) := by
+  show Measurable (fun p : ℝ × ℝ => hY R y B p.1 p.2)
+  unfold hY
+  refine Finset.measurable_sum _ (fun n _ => ?_)
+  split_ifs
+  · exact (cK_meas (bs := bs7) (T₁ := L) (T₂ := T7) (ρ := rhoN R y n) (K := KTM R)).sub_const _
+  · exact measurable_const
+
+lemma hY_abs {R : ℝ} (hR : 0 ≤ R) (y : ℝ) (B : ℕ) (x₁ x₂ : ℝ) : |hY R y B x₁ x₂| ≤ ChY R B := by
+  unfold hY ChY
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  have hterm : ∀ n ∈ Finset.Icc (-(B : ℤ)) B, |(if (Y3 n - y) ^ 2 ≤ R ^ 2 then
+      cKc bs7 L T7 (rhoN R y n) (KTM R) x₁ x₂ - ((30 : ℕ) : ℝ) * (Real.pi * rhoN R y n ^ 2) / (L * T7) else 0)|
+      ≤ Cb bs7 (KTM R) + ((30 : ℕ) : ℝ) * (Real.pi * R ^ 2) / (L * T7) := by
+    intro n _
+    have hL := L_pos; have hT := T7_pos; have hpi := Real.pi_pos
+    have hc0 : 0 ≤ Cb bs7 (KTM R) := le_trans (abs_nonneg _) (cK_abs (bs := bs7) (T₁ := L) (T₂ := T7)
+      (ρ := 0) (K := KTM R) 0 0)
+    split_ifs
+    · obtain ⟨h0, hle⟩ := rhoN_le (y := y) hR n
+      have hm : ((30 : ℕ) : ℝ) * (Real.pi * rhoN R y n ^ 2) / (L * T7) ≤
+          ((30 : ℕ) : ℝ) * (Real.pi * R ^ 2) / (L * T7) := by
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h0 hle 2) hpi.le
+      have hm0 : 0 ≤ ((30 : ℕ) : ℝ) * (Real.pi * rhoN R y n ^ 2) / (L * T7) := by positivity
+      have := cK_abs (bs := bs7) (T₁ := L) (T₂ := T7) (ρ := rhoN R y n) (K := KTM R) x₁ x₂
+      calc _ ≤ |cKc bs7 L T7 (rhoN R y n) (KTM R) x₁ x₂| +
+            |((30 : ℕ) : ℝ) * (Real.pi * rhoN R y n ^ 2) / (L * T7)| := abs_sub _ _
+        _ ≤ _ := by rw [abs_of_nonneg hm0]; linarith
+    · rw [abs_zero]; positivity
+  refine (Finset.sum_le_sum hterm).trans (le_of_eq ?_)
+  rw [Finset.sum_const, Int.card_Icc, nsmul_eq_mul]
+  rw [show ((B : ℤ) + 1 - -(B : ℤ)).toNat = 2 * B + 1 by omega]; push_cast; ring
+
+/-- **H1.** -/
+theorem H1 {M R y : ℝ} (hM : 0 < M) (hR : 0 ≤ R) (hy : |y| ≤ M) (hML : L ≤ M) (hMT : T7 ≤ M)
+    (B : ℕ) (hB : M + R ≤ B) :
+    ∫ u in sqBox M, ((ballCount3 lam3D (y, u) R : ℝ) - kap2 * Svert R B y) ^ 2 ≤
+      (2 * M) ^ 2 * (4 * ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, hY R y B x₁ x₂ ^ 2) := by
+  have hmeas : MeasurableSet (sqBox M) := measurableSet_Icc.prod measurableSet_Icc
+  rw [setIntegral_congr_fun hmeas (fun u hu => by
+    show ((ballCount3 lam3D (y, u) R : ℝ) - kap2 * Svert R B y) ^ 2 =
+      (fun a b => hY R y B a b ^ 2) (Int.fract (u.1 / L)) (Int.fract (u.2 / T7))
+    rw [E_eq hM.le hR hy B hB u hu])]
+  have hm2 : Measurable (uncurry fun a b => hY R y B a b ^ 2) := by
+    show Measurable (fun p : ℝ × ℝ => hY R y B p.1 p.2 ^ 2)
+    exact (hY_meas R y B).pow_const 2
+  have hb2 : ∀ a b, |hY R y B a b ^ 2| ≤ ChY R B ^ 2 := fun a b => by
+    rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hY_abs hR y B a b) 2
+  have h := box_le_cells (fun a b => hY R y B a b ^ 2) hm2 _ hb2 (fun a b => sq_nonneg _)
+    L_pos T7_pos hML hMT
+  have e : sqBox M = Icc (-M) M ×ˢ Icc (-M) M := rfl
+  rw [e]
+  have hM2 : 0 < (2 * M) ^ 2 := by positivity
+  rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hM2] at h
+  linarith
+
 end
 
 end TorquatoStillinger.TM3
