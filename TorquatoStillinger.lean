@@ -15,3 +15,4 @@ import TorquatoStillinger.Kendall.Parseval
 import TorquatoStillinger.Laminate3D.PlaneKendall
 import TorquatoStillinger.Laminate3DQ2.Main
 import TorquatoStillinger.Kendall.HorizLS
+import TorquatoStillinger.Kendall.Ball3
