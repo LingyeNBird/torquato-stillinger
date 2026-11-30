@@ -909,6 +909,76 @@ lemma coefG_FH3_meas (τ : Trig) (k : Fin 2 → ℤ) :
 
 end Main3
 
+lemma coefG_abs_le {f : ℝ → ℝ → ℝ} (hf : Measurable (uncurry f)) {C : ℝ} (hC : ∀ x y, |f x y| ≤ C)
+    (τ : Trig) (n : Fin 2 → ℤ) : |coefG τ f n| ≤ C := by
+  unfold coefG
+  have hb := tau_f_bound hf hC τ n
+  have hin : ∀ x, |∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * f x y| ≤ C := by
+    intro x
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := C)
+      (f := fun y => τ.θ (2 * π * (n 0 * x + n 1 * y)) * f x y)
+      (fun y _ => by rw [Real.norm_eq_abs]; exact hb x y)
+    simpa using this
+  have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := C)
+    (f := fun x => ∫ y in (0 : ℝ)..1, τ.θ (2 * π * (n 0 * x + n 1 * y)) * f x y)
+    (fun x _ => by rw [Real.norm_eq_abs]; exact hin x)
+  simpa using this
+
+/-- Weight constant for the lattice sum. -/
+def Cw3 (R T₁ T₂ : ℝ) : ℝ := ((R / π + 1 / (2 * π ^ 2 * c3 T₁ T₂)) / c3 T₁ T₂ ^ 2) ^ 2
+
+lemma Wb_le (h1 : 0 < T₁) (h2 : 0 < T₂) (hR : 0 ≤ R) (k : Fin 2 → ℤ) (hk : k ≠ 0) (j : ℤ) :
+    (R / (π * mk3 T₁ T₂ k j ^ 2) + 1 / (2 * π ^ 2 * mk3 T₁ T₂ k j ^ 3)) ^ 2 ≤
+      Cw3 R T₁ T₂ * ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ) := by
+  set c := c3 T₁ T₂
+  have hc := c3_pos h1 h2
+  set v : Fin 3 → ℤ := ![k 0, k 1, j]
+  have hv1 : (1 : ℝ) ≤ ‖v‖ := by
+    have hv0 : v ≠ 0 := by
+      intro h; apply hk; funext i
+      have e0 := congrFun h 0; have e1 := congrFun h 1
+      fin_cases i
+      · simpa [v] using e0
+      · simpa [v] using e1
+    obtain ⟨i, hi⟩ : ∃ i, v i ≠ 0 := by
+      by_contra hc'; push Not at hc'; exact hv0 (funext hc')
+    have : (1 : ℝ) ≤ ‖v i‖ := by
+      rw [Int.norm_eq_abs]; exact_mod_cast Int.one_le_abs hi
+    exact this.trans (norm_le_pi_norm v i)
+  set m := mk3 T₁ T₂ k j
+  have hm := mk3_ge h1 h2 k hk j
+  have hmc : c ≤ m := le_trans (by nlinarith) hm
+  have hm0 : 0 < m := lt_of_lt_of_le hc hmc
+  have hpi := Real.pi_pos
+  have hstep : R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3) ≤ (R / π + 1 / (2 * π ^ 2 * c)) / m ^ 2 := by
+    have : 1 / (2 * π ^ 2 * m ^ 3) ≤ 1 / (2 * π ^ 2 * c) / m ^ 2 := by
+      rw [div_div, show 2 * π ^ 2 * c * m ^ 2 = 2 * π ^ 2 * (c * m ^ 2) by ring,
+        show 2 * π ^ 2 * m ^ 3 = 2 * π ^ 2 * (m * m ^ 2) by ring]
+      apply one_div_le_one_div_of_le (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact mul_le_mul_of_nonneg_right hmc (by positivity)
+    have e : R / (π * m ^ 2) = R / π / m ^ 2 := by rw [div_div]
+    rw [e, add_div]; linarith
+  have hstep2 : (R / π + 1 / (2 * π ^ 2 * c)) / m ^ 2 ≤ (R / π + 1 / (2 * π ^ 2 * c)) / (c ^ 2 * ‖v‖ ^ 2) := by
+    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+    rw [← mul_pow]; exact pow_le_pow_left₀ (by positivity) hm 2
+  have h0 : 0 ≤ R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3) := by positivity
+  calc (R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3)) ^ 2
+      ≤ ((R / π + 1 / (2 * π ^ 2 * c)) / (c ^ 2 * ‖v‖ ^ 2)) ^ 2 :=
+        pow_le_pow_left₀ h0 (hstep.trans hstep2) 2
+    _ = Cw3 R T₁ T₂ * ‖v‖ ^ (-4 : ℝ) := by
+        unfold Cw3
+        rw [show c3 T₁ T₂ = c from rfl]
+        rw [Real.rpow_neg (norm_nonneg _), show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+        have : 0 < ‖v‖ := by linarith
+        field_simp
+
+lemma summable_slice (k : Fin 2 → ℤ) :
+    Summable (fun j : ℤ => ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ)) := by
+  refine summable_Z3.comp_injective (fun j j' h => ?_)
+  have := congrFun h 2
+  simpa using this
+
 end
 
 end TorquatoStillinger
