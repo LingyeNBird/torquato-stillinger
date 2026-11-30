@@ -83,6 +83,7 @@ MODULES=(
   "TorquatoStillinger.Kendall.LargeSieve"
   "TorquatoStillinger.Kendall.HorizLS"
   "TorquatoStillinger.Kendall.Ball3"
+  "TorquatoStillinger.Kendall.Horiz3"
   "TorquatoStillinger.Laminate3D.PlaneKendall"
   "TorquatoStillinger.Laminate3DQ2.Subst"
   "TorquatoStillinger.Laminate3DQ2.Closed"

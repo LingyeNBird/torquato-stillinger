@@ -985,6 +985,35 @@ lemma abs_le_sqrt3 (a b c : ℝ) :
   refine ⟨?_, ?_, ?_⟩ <;> rw [← Real.sqrt_sq_eq_abs] <;> apply Real.sqrt_le_sqrt <;>
     nlinarith [sq_nonneg a, sq_nonneg b, sq_nonneg c]
 
+lemma finset_sum_tsum {ι κ : Type*} (s : Finset ι) (f : ι → κ → ℝ) (hf : ∀ i, Summable (f i)) :
+    (∑ i ∈ s, ∑' j, f i j = ∑' j, ∑ i ∈ s, f i j) ∧ Summable (fun j => ∑ i ∈ s, f i j) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    obtain ⟨h1, h2⟩ := ih
+    simp only [Finset.sum_insert ha]
+    exact ⟨by rw [h1, Summable.tsum_add (hf a) h2], (hf a).add h2⟩
+
+lemma lattice_partial (s : Finset (Fin 2 → ℤ)) :
+    ∑ k ∈ s, ∑' j : ℤ, ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ) ≤
+      ∑' v : Fin 3 → ℤ, ‖v‖ ^ (-4 : ℝ) := by
+  obtain ⟨h1, _⟩ := finset_sum_tsum s (fun k j => ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ))
+    (fun k => summable_slice k)
+  rw [h1]
+  refine Real.tsum_le_of_sum_le (fun j => Finset.sum_nonneg (fun _ _ => by positivity)) (fun t => ?_)
+  rw [Finset.sum_comm, ← Finset.sum_product']
+  have hψ : Set.InjOn (fun q : (Fin 2 → ℤ) × ℤ => (![q.1 0, q.1 1, q.2] : Fin 3 → ℤ)) ↑(s ×ˢ t) := by
+    intro q _ q' _ h
+    have e0 := congrFun h 0; have e1 := congrFun h 1; have e2 := congrFun h 2
+    simp at e0 e1 e2
+    refine Prod.ext (funext fun i => ?_) e2
+    fin_cases i
+    · exact e0
+    · exact e1
+  rw [← Finset.sum_image (f := fun v : Fin 3 → ℤ => ‖v‖ ^ (-4 : ℝ)) hψ]
+  exact summable_Z3.sum_le_tsum _ (fun v _ => by positivity)
+
 section MainThm
 
 variable {N : ℕ} {Y : ℕ → ℝ} {P R δ : ℝ} {Kc : ℕ}
@@ -1114,7 +1143,55 @@ theorem horiz3_torus (hδ : 0 < δ) (hgap : ∀ i, Y i + δ ≤ Y (i + 1))
         _ ≤ W0 * (P⁻¹ ^ 2 * LS * ∑' j, Wb k j) :=
             mul_le_mul_of_nonneg_left hPhi (by positivity)
         _ = β k := by simp [hβ, hk]
-  sorry
+  -- (6) finite sums of `β`
+  set B := W0 * (P⁻¹ ^ 2 * LS) * Cw3 R T₁ T₂ * S3
+  have hC : 0 ≤ W0 * (P⁻¹ ^ 2 * LS) * Cw3 R T₁ T₂ := by unfold Cw3; positivity
+  have hβs : ∀ s : Finset (Fin 2 → ℤ), ∑ k ∈ s, β k ≤ B := by
+    intro s
+    have hterm : ∀ k ∈ s, β k ≤ W0 * (P⁻¹ ^ 2 * LS) * Cw3 R T₁ T₂ *
+        ∑' j : ℤ, ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ) := by
+      intro k _
+      by_cases hk : k = 0
+      · simp only [hβ, if_pos hk, zero_mul]
+        have : 0 ≤ ∑' j : ℤ, ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ) := tsum_nonneg (fun _ => by positivity)
+        exact mul_nonneg hC this
+      · simp only [hβ, if_neg hk]
+        have hW0 : ∀ j, 0 ≤ Wb k j := fun j => by positivity
+        have hle : ∑' j, Wb k j ≤ Cw3 R T₁ T₂ * ∑' j : ℤ, ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ) := by
+          rw [← (summable_slice k).tsum_mul_left]
+          exact Summable.tsum_le_tsum (fun j => Wb_le h1 h2 hR.le k hk j)
+            (Summable.of_nonneg_of_le hW0 (fun j => Wb_le h1 h2 hR.le k hk j)
+              ((summable_slice k).mul_left _)) ((summable_slice k).mul_left _)
+        have : 0 ≤ W0 * (P⁻¹ ^ 2 * LS) := by positivity
+        calc W0 * (P⁻¹ ^ 2 * LS * ∑' j, Wb k j) = W0 * (P⁻¹ ^ 2 * LS) * ∑' j, Wb k j := by ring
+          _ ≤ W0 * (P⁻¹ ^ 2 * LS) * (Cw3 R T₁ T₂ * ∑' j : ℤ, ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ^ (-4 : ℝ)) :=
+            mul_le_mul_of_nonneg_left hle this
+          _ = _ := by ring
+    refine (Finset.sum_le_sum hterm).trans ?_
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (lattice_partial s) hC
+  -- (7) summability of the integrals and exchange
+  have hIs : ∀ s : Finset (Fin 2 → ℤ), ∑ k ∈ s, ∫ y' in (0 : ℝ)..1, A k y' ≤ B := fun s =>
+    (Finset.sum_le_sum (fun k _ => hint_le k)).trans (hβs s)
+  have hI0 : ∀ k, 0 ≤ ∫ y' in (0 : ℝ)..1, A k y' := fun k =>
+    intervalIntegral.integral_nonneg zero_le_one (fun y' _ => hA0 k y')
+  have hsumI : Summable (fun k => ∫ y' in (0 : ℝ)..1, A k y') := summable_of_sum_le hI0 hIs
+  have hpt : ∀ y', ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, FY y' x₁ x₂ ^ 2 = ∑' k, A k y' :=
+    fun y' => (hPar y').tsum_eq.symm
+  simp_rw [show (fun y' => ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1,
+      Fsum bs T₁ T₂ K (I3 N Kc) (rho3 Y P R y') x₁ x₂ ^ 2) = fun y' => ∑' k, A k y' from funext hpt]
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  rw [← integral_tsum_of_summable_integral_norm (fun k => (hAint k).1) (by
+    refine hsumI.congr (fun k => ?_)
+    rw [intervalIntegral.integral_of_le zero_le_one]
+    exact integral_congr_ae (Filter.Eventually.of_forall (fun y' => by
+      simp only [Real.norm_eq_abs, abs_of_nonneg (hA0 k y')])))]
+  refine Real.tsum_le_of_sum_le (fun k => setIntegral_nonneg measurableSet_Ioc (fun y' _ => hA0 k y'))
+    (fun s => ?_)
+  have := hIs s
+  simp only [intervalIntegral.integral_of_le zero_le_one] at this
+  calc ∑ k ∈ s, ∫ y' in Ioc (0 : ℝ) 1, A k y' ≤ B := this
+    _ = _ := by simp only [B, W0]
 
 end MainThm
 
