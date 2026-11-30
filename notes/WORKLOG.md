@@ -141,8 +141,11 @@ N − μ = A(x₂) + E(x)：
   `∫₀¹∫₀¹ (cK − |bs|πρ²/(T₁T₂))² ≤ kendallC·ρ`（`kendall_crystal`，仅标准公理）。
   路线：二阶 van der Corput（`VdCGen`）→ 圆盘傅里叶变换 |χ̂(ξ)| ≤ (4/π)√(ρ/|ξ|)/|ξ|（`DiskFT`、`Slices`）
   → 周期展开（`Unfold`、`Crystal`）→ 系数公式（`Coeff`）→ Mathlib 环面 Parseval（`Parseval`）。
-  下一步：把 Σ7 平面识别为晶体，将 `plane_bound` 提升到 O(1+ρ)，再处理 aaab/ab 三维情形与二维周期 class I。
-- **三维层状结构**：不超均匀一侧已对 a⁵b/ab 形式化；aaab/ab 需 Kendall 型界；超均匀一侧需层间抵消；三维阻塞构造未做。见 `notes/laminate3d.md`。
+  Σ7 周期平面识别为 30 点晶体（`sigma7_eq_lattice`），得到 `plane_kendall`：σ²(ρ) ≤ Cρ（二维周期层状
+  结构的线性方差上界，改进了此前的 ρ^{3/2}），以及对所有 ρ ≥ 0 的 `plane_bound_lin`。
+- **三维 aaab/ab 不超均匀（已形式化，`Laminate3DQ2/`）**：λ₂ = 2 − √2 ≈ 0.586，接近阈值 0.541；
+  竖直方差约 R^{3.13}，必须用 Kendall 界把水平部分压到 R³。见 `notes/laminate3d.md` §7。
+- **三维层状结构**：不超均匀一侧已对 a⁵b/ab 与 aaab/ab 形式化；超均匀一侧需层间抵消；三维阻塞构造未做。见 `notes/laminate3d.md`。
 
 ---
 

@@ -184,6 +184,26 @@ The proof has three ingredients:
 
 Saturation and jamming are not claimed in 3D. See `notes/laminate3d.md`.
 
+**Closer to the threshold: `a ↦ aaab, b ↦ ab`** (`Laminate3DQ2/`, `Q2.lam3D_not_hyperuniform`).
+Here `λ₂ = 2 - √2 ≈ 0.586`, just above `λ₁^{-1/2} ≈ 0.541`, and the vertical variance is only
+`≈ R^{3.13}`, so the `O(ρ^{3/2})` in-plane rate is too weak. The in-plane errors are instead
+controlled by a formalized **Kendall bound** (below), which gives `O(R³)` in total. The window
+identity becomes `λ₂^K λ₁^{2K} ((4+2√2) λ₁^K + √2)`, again with all bias modes cancelling.
+
+## Extension: Kendall's Bound — Linear Variance of the Periodic Laminate
+
+`kendall_crystal` (`TorquatoStillinger/Kendall/`). For a rectangular crystal `bs + T₁ℤ × T₂ℤ`,
+the mean-square deviation of the disk count over a period cell is at most `C ρ`. The proof chain is:
+
+* second-derivative van der Corput, giving the disk Fourier decay `|χ̂_ρ(ξ)| ≤ (4/π)√(ρ/|ξ|)/|ξ|`;
+* unfolding of the periodic sum;
+* the coefficient formula;
+* Parseval on `UnitAddTorus (Fin 2)` (Mathlib), together with `Σ_{n≠0} ‖n‖^{-3} < ∞`.
+
+Two consequences follow. `crystal_boxVar` transfers the bound to box averages. With
+`sigma7_eq_lattice` (the periodic Σ7 laminate is a 30-point crystal) this gives `plane_kendall`:
+`σ²(ρ) ≤ C ρ` for the periodic laminate, improving the earlier `O(ρ^{3/2})`.
+
 ---
 
 ## Extension: Hyperuniformity Is Not a Local Property
@@ -225,10 +245,13 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │       ├── VarUpper, NonPisotOrder, PDOrder           # variance upper bounds; non-Pisot exact order
 │       ├── BVRiemann, PDSharp, PDSharpMain            # period doubling σ² ≍ R² (no logarithm)
 │       └── PisotRate, FibRate, PisotRateLog           # |λ₂| < 1 rates: O(R^{3/2}), Fibonacci O(R^{3/2} log² R)
-│   └── Laminate3D/             # 3D: Pisot laminate a⁵b/ab not hyperuniform (Subst, Closed, Window, Kernel,
-│                               #     FixedPoint, Vertical, Planes, Model, Main)
+│   ├── Laminate3D/             # 3D: Pisot laminate a⁵b/ab not hyperuniform (Subst, Closed, Window, Kernel,
+│   │                           #     FixedPoint, Vertical, Planes, Model, Main); PlaneKendall
+│   ├── Laminate3DQ2/           # 3D: aaab/ab not hyperuniform (uses Kendall), namespace Q2
+│   └── Kendall/                # Kendall's O(ρ) bound: VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff,
+│                               #     Parseval, Box
 ├── TorquatoStillinger.lean     # root library export
-├── Audit.lean                  # #print axioms audit (91 declarations)
+├── Audit.lean                  # #print axioms audit
 ├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
 ├── scripts/gen/                # sympy generators for the 3D closed-form certificates
 ├── notes/                      # paper-style proofs and the work log (notes/WORKLOG.md)

@@ -115,5 +115,15 @@ det = ±1，于是 λ₁ = 1。所以三维的二分没有临界情形。
 - 点集本身是单位直径球的堆积（平面内距离 ≥ 1，平面间距 ≥ 1），但不饱和、不阻塞。
   与 Torquato–Stillinger 猜想直接挂钩仍需三维阻塞构造（见 §4 第 5 点）。
 
-仍未做：aaab/ab（需 Kendall 型 O(R) 平面均方界）；|λ₂| < λ₁^{−1/2} 一侧在三维超均匀的证明
+~~aaab/ab~~ 已完成（见 §7）。仍未做：|λ₂| < λ₁^{−1/2} 一侧在三维超均匀的证明
 （需要层间抵消，与二维水平部分的障碍相同）。
+
+## 7. aaab/ab（已形式化，`TorquatoStillinger/Laminate3DQ2/`，命名空间 `Q2`）
+
+- `Kendall/`：矩形晶体圆盘计数的均方偏差 ≤ Cρ（`kendall_crystal`），推到 box 平均（`crystal_boxVar`）；
+  周期 Σ7 平面是 30 点晶体（`sigma7_eq_lattice`），得到 `plane_bound_lin`：box 方差 ≤ Cρ + C′。
+- 窗口：ℓ_a = 1 + √2，R₀ = (3ℓ_a + 1)/2，W₁ = [R₀, R₀ + ℓ_a]，W₂ = W₁ + ℓ_a，
+  断点落在 σ²(a) = aaab·aaab·aaab·ab 的超块边界上；
+  `window_diff` = λ₂^K λ₁^{2K}((4 + 2√2)λ₁^K + √2)，偏置模全部为零（先用 mpmath 数值拟合确认）。
+- 生成器：`scripts/gen/gen_closed_q2.py`、`scripts/gen/gen_window_q2.py`。
+- `Q2.lam3D_not_hyperuniform`：竖直下界 c λ₁^{4K}λ₂^{2K}，水平 ≤ 9(C+C′)R³，比值 (λ₁λ₂²)^K = (4 − 2√2)^K → ∞。

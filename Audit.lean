@@ -13,6 +13,7 @@ import TorquatoStillinger.Pisot.PisotRateLog
 import TorquatoStillinger.Laminate3D.Main
 import TorquatoStillinger.Kendall.Parseval
 import TorquatoStillinger.Laminate3D.PlaneKendall
+import TorquatoStillinger.Laminate3DQ2.Main
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -159,3 +160,10 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.sigma7_latInj
 #print axioms TorquatoStillinger.plane_kendall
 #print axioms TorquatoStillinger.plane_bound_lin
+#print axioms TorquatoStillinger.Q2.mom_closed
+#print axioms TorquatoStillinger.Q2.window_diff
+#print axioms TorquatoStillinger.Q2.occurrence_window
+#print axioms TorquatoStillinger.Q2.window_pair
+#print axioms TorquatoStillinger.Q2.vert_box_lower
+#print axioms TorquatoStillinger.Q2.boxVar3_lower
+#print axioms TorquatoStillinger.Q2.lam3D_not_hyperuniform

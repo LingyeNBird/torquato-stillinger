@@ -81,6 +81,13 @@ MODULES=(
   "TorquatoStillinger.Kendall.Parseval"
   "TorquatoStillinger.Kendall.Box"
   "TorquatoStillinger.Laminate3D.PlaneKendall"
+  "TorquatoStillinger.Laminate3DQ2.Subst"
+  "TorquatoStillinger.Laminate3DQ2.Closed"
+  "TorquatoStillinger.Laminate3DQ2.Window"
+  "TorquatoStillinger.Laminate3DQ2.FixedPoint"
+  "TorquatoStillinger.Laminate3DQ2.Vertical"
+  "TorquatoStillinger.Laminate3DQ2.Model"
+  "TorquatoStillinger.Laminate3DQ2.Main"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
