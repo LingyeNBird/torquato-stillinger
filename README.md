@@ -125,6 +125,24 @@ argument.
 
 ---
 
+## Extension: The Critical Case |λ₂| = 1
+
+`periodDoubling_not_hyperuniform` (`Pisot/PeriodDoubling`, `ProfileTools`, `PDGap`, `PDBound`,
+`PDVariance`, `PDFinal`, `PDMain`): the Σ7 laminate ordered by the two-sided **period-doubling**
+sequence (`a ↦ ab, b ↦ aa`, `λ₂ = -1`) is **not** hyperuniform, although its slab order is
+limit-periodic (Toeplitz) and has pure point diffraction.
+
+The proof pairs windows whose slab words differ in exactly one block, with Toeplitz shift
+invariance. The exact identity gives a vertical gap `(ψ_b - ψ_a) G(z*) = Θ(R)` up to
+`O(√R log R)`, and the horizontal sawtooth part is absorbed by `horizontal_bound_general`. Hence
+`boxSpatialVar ≥ c R²` along `R = 4^{N-2}`.
+
+Together with the earlier results, the criterion for two-letter substitution laminates is sharp:
+**hyperuniform ⇔ |λ₂| < 1**, witnessed by `abbbb/a` (`|λ₂| > 1`), period doubling (`|λ₂| = 1`) and
+Fibonacci / Thue–Morse / periodic (`|λ₂| < 1`). See `notes/critical_case.md`.
+
+---
+
 ## Extension: Hyperuniformity Is Not a Local Property
 
 `local_indistinguishability` (`Pisot/Local.lean`, with `Pisot/Periodic.lean`). For every radius `ρ`
@@ -182,7 +200,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 55 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 60 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

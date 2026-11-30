@@ -47,6 +47,13 @@ MODULES=(
   "TorquatoStillinger.Pisot.FibTwoSided"
   "TorquatoStillinger.Pisot.Periodic"
   "TorquatoStillinger.Pisot.Local"
+  "TorquatoStillinger.Pisot.PeriodDoubling"
+  "TorquatoStillinger.Pisot.ProfileTools"
+  "TorquatoStillinger.Pisot.PDGap"
+  "TorquatoStillinger.Pisot.PDBound"
+  "TorquatoStillinger.Pisot.PDVariance"
+  "TorquatoStillinger.Pisot.PDFinal"
+  "TorquatoStillinger.Pisot.PDMain"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

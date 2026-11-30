@@ -4,6 +4,7 @@ import TorquatoStillinger.NonPisot.PackingRepetitive
 import TorquatoStillinger.Pisot.Instances
 import TorquatoStillinger.Pisot.FibTwoSided
 import TorquatoStillinger.Pisot.Local
+import TorquatoStillinger.Pisot.PDMain
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -88,3 +89,10 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.fibonacci_hyperuniform
 #print axioms TorquatoStillinger.periodic_laminate_hyperuniform
 #print axioms TorquatoStillinger.local_indistinguishability
+
+-- Critical case |λ₂| = 1: period doubling
+#print axioms TorquatoStillinger.bcnt_disc
+#print axioms TorquatoStillinger.pd_gap_identity
+#print axioms TorquatoStillinger.pd_gap_bound
+#print axioms TorquatoStillinger.var_lower
+#print axioms TorquatoStillinger.periodDoubling_not_hyperuniform
