@@ -251,3 +251,56 @@ For ℓ_a, ℓ_b > 0 the factor (ℓ_a + (√5 − 2) ℓ_b)² is positive, so C
    - Ansatz: each supertile moment is a combination of λ₁^{aK} λ₂^{bK}. Prove it by induction (sympy), then read off the leading term (the formula above) and bound the rest.
    - Independence from internal offsets: in the limit, Σ_blocks φ′·(dipole) cancels because ∫φ′ = 0. The error is about (bounded discrepancy) × R² ~ λ₁^{2K}, which is ≪ λ₂^K λ₁^{3K} since λ₁λ₂ = 4 > 1.
 2. Lean: parametrise `Laminate3D` (Subst / FixedPoint / Window / Vertical / Model / Main) by block data. Model generalisation: planes = lattice translates with bounded multiplicity, using per-plane `kendall_crystal`.
+
+## 10. Rigorous non-hyperuniformity of generic a⁵b/ab block laminates (paper proof; computer algebra for one identity)
+
+**Setting.**
+- σ: a ↦ a⁵b, b ↦ ab, with λ₁,₂ = 3 ± √5 and β = ln λ₂ / ln λ₁ ≈ −0.163.
+- Block x ∈ {a, b} has height ℓ_x > 0 and finitely many horizontal planes at offsets in [0, ℓ_x).
+- Each plane is a translate of a fixed 2D lattice Γ (covolume A), carrying one point per cell.
+- m_x = number of planes in block x. Write m_j(x) = Σ_planes offset^j for j = 0..3, so m_0(x) = m_x.
+- The packing Λ stacks blocks along a bi-infinite sequence that contains the one-sided fixed point u = σ^∞(a) (mirrored on the negative side, as in Lean).
+
+**Theorem 10.1.** If ℓ_a m_b ≠ ℓ_b m_a, then Λ is not hyperuniform in ℝ³. Along R_K = (4|σ^K a| + |σ^K b|)/2 one has Var(R_K) ≥ c R_K^{4+2β} with 4 + 2β ≈ 3.67.
+
+**Step A (exact window identity; `experiments/symbolic_window.py`).**
+- Write X = λ₁^K and Y = λ₂^K, and let L_K(x) = |σ^K x| and μ_{j,K}(x) be the plane moments of the supertile σ^K(x).
+- These quantities satisfy linear recursions whose sources involve products of lower moments with lengths.
+- There are no resonances: λ₁^a λ₂^b = 4^b λ₁^{a−b} never equals λ₁ or λ₂ for a + b ≥ 2.
+- Hence each quantity is a polynomial in X and Y of degree ≤ j + 1. sympy solves for it by coefficient matching and *verifies the recursion and the initial values as exact identities* in ℚ(√5)[ℓ, m].
+- Windows: R = (4L_a + L_b)/2, W₁ = [L_a + R, 2L_a + R], W₂ = W₁ + L_a, with L_x = L_K(x).
+- Every breakpoint of H_{W₂} − H_{W₁} lies on a level-K supertile boundary of σ^{K+2}(a), namely L_a, 2L_a, 3L_a, 5L_a + L_b, 6L_a + L_b, 7L_a + L_b. Which piece applies on each supertile is therefore fixed combinatorially, for all K and all positive lengths.
+- The plane sum D_K = Σ_planes (H_{W₂} − H_{W₁})(t) is then exactly
+
+  D_K = C·X³Y + c₂₂ X²Y² + c₂₁ X²Y + c₁₃ XY³ + c₁₂ XY²,
+
+  C = (17 + 8√5)/20 · (ℓ_a + (√5 − 2) ℓ_b)² · (ℓ_a m_b − ℓ_b m_a).
+
+- The X⁴ and X³ coefficients vanish identically. C depends only on ℓ and m_0; the lower coefficients involve m_1, m_2, m_3.
+- Since X³Y = (λ₁³λ₂)^K ≈ 109.7^K dominates X²Y = (4λ₁)^K ≈ 20.9^K, X²Y² = 16^K and the others, D_K = C λ₁^{3K} λ₂^K (1 + O(0.19^K)).
+- Cross-check (`symbolic_check.py`): with the actual Σ7 block moments the symbolic formula matches the direct plane sum to 1e-13 for K = 0..3, and C = 265.617.
+
+**Step B (vertical lower bound; same argument as `Laminate3D/Vertical.lean`).**
+- Let V(y) = κ Σ_n (R² − (z_n − y)²)₊ − ρ̄ (4/3)πR³, where κ = π/A. This is the u-averaged ball-count deviation.
+- Every level-(K+3) supertile begins with σ^K(σ²a), because σ³(a) and σ³(b) both start with σ²(a). Its windows I₁, I₂ have equal length L_a, so ∫_{I₂}V − ∫_{I₁}V = κ D_K: the density term cancels.
+- Cauchy–Schwarz gives ∫_{I₁∪I₂} V² ≥ κ² D_K² / (2L_a).
+- These supertiles occur with spacing ≤ max_x L_{K+3}(x). Hence lim inf_M (1/2M) ∫_{−M}^{M} V² ≥ κ² D_K² / (2 L_a · max L_{K+3}) ≳ λ₁^{4K} λ₂^{2K} ≍ R_K^{4+2β}.
+
+**Step C (horizontal part; per-plane Kendall, as `Q2`).**
+- N(u, y) − κΣ_n(…) = Σ_n e_n(u, y), where e_n is the lattice-point discrepancy of a disk of radius ρ_n ≤ R in the translate Γ + s_n.
+- Kendall (`kendall_crystal`, translation-invariant): ∫_{cell} e_n² du ≤ c ρ_n ≤ cR.
+- The planes meeting the ball number at most c′R. Bound: spheres of diameter 1 are disjoint and each plane has one sphere per cell, so there are at most about 2A/(π/6) + 1 planes per unit height.
+- By Cauchy–Schwarz, ∫(Σ_n e_n)² ≤ c′R · Σ_n ∫ e_n² = O(R³).
+
+**Step D.** Var ≥ (√avg V² − √avg(Σe)²)² ≥ c R_K^{4+2β} − O(R_K^{3.5}), so Var(R_K)/R_K³ → ∞. ∎
+
+**Application.**
+- Σ7 blocks a = (3,5), b = (3,6): m = 56, 63 (sphere orbits per CSL cell); ℓ = 6.824183…, 7.640679… (certified to 1e-40).
+- ℓ_a m_b − ℓ_b m_a = 2.0455 ≠ 0, so C = 265.6 > 0.
+- Each sphere orbit is a translate of the CSL lattice in one plane, so the setting applies.
+- Combined with §§6–8 (exact, strictly jammed, saturated), **the a⁵b/ab Σ7-twist block laminate is a saturated, strictly jammed, non-hyperuniform packing**, a counterexample to the Torquato–Stillinger conjecture.
+- Status: computer-assisted (interval arithmetic for the geometry and jamming, exact computer algebra for D_K) plus a paper argument. Not formalized in Lean.
+
+**Caveats.**
+- Step B/C constants are written out only at the level of the Lean template. A Lean version would parametrise `Laminate3D/*` by (ℓ, m_j) and generalise `Model` to lattice-translate planes with bounded multiplicity.
+- The definitions of strict jamming (§7) and hyperuniformity (box-averaged variance, as in the Lean `IsHyperuniform3`) must be matched to Torquato–Stillinger's statement before claiming a counterexample in print.
