@@ -5,6 +5,8 @@ import TorquatoStillinger.Pisot.Instances
 import TorquatoStillinger.Pisot.FibTwoSided
 import TorquatoStillinger.Pisot.Local
 import TorquatoStillinger.Pisot.PDMain
+import TorquatoStillinger.Pisot.NonPisotOrder
+import TorquatoStillinger.Pisot.PDOrder
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -96,3 +98,9 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.pd_gap_bound
 #print axioms TorquatoStillinger.var_lower
 #print axioms TorquatoStillinger.periodDoubling_not_hyperuniform
+
+-- Exact variance orders
+#print axioms TorquatoStillinger.var_upper
+#print axioms TorquatoStillinger.nonPisot_variance_upper
+#print axioms TorquatoStillinger.nonPisot_variance_order
+#print axioms TorquatoStillinger.periodDoubling_variance_upper

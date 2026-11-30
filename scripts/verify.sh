@@ -54,6 +54,9 @@ MODULES=(
   "TorquatoStillinger.Pisot.PDVariance"
   "TorquatoStillinger.Pisot.PDFinal"
   "TorquatoStillinger.Pisot.PDMain"
+  "TorquatoStillinger.Pisot.VarUpper"
+  "TorquatoStillinger.Pisot.NonPisotOrder"
+  "TorquatoStillinger.Pisot.PDOrder"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

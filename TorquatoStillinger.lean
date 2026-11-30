@@ -5,3 +5,5 @@ import TorquatoStillinger.Pisot.Instances
 import TorquatoStillinger.Pisot.FibTwoSided
 import TorquatoStillinger.Pisot.Local
 import TorquatoStillinger.Pisot.PDMain
+import TorquatoStillinger.Pisot.NonPisotOrder
+import TorquatoStillinger.Pisot.PDOrder
