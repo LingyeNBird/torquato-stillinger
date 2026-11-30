@@ -1,5 +1,6 @@
 import TorquatoStillinger.Main
 import TorquatoStillinger.NonPisot.Main
+import TorquatoStillinger.NonPisot.PackingRepetitive
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -61,3 +62,9 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.omegaSub_variance_lower_bound
 #print axioms TorquatoStillinger.omegaSub_not_hyperuniform
 #print axioms TorquatoStillinger.disproof_nonPisot_substitution
+
+-- Two-sided repetitivity (legality, linear repetitivity, Delone repetitivity of the point set)
+#print axioms TorquatoStillinger.omegaSub_legal
+#print axioms TorquatoStillinger.omegaSub_linearly_repetitive
+#print axioms TorquatoStillinger.omegaSub_packing_repetitive
+#print axioms TorquatoStillinger.disproof_nonPisot_repetitive

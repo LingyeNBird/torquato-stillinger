@@ -28,6 +28,8 @@ MODULES=(
   "TorquatoStillinger.NonPisot.Occurrences"
   "TorquatoStillinger.NonPisot.CountBounds"
   "TorquatoStillinger.NonPisot.Main"
+  "TorquatoStillinger.NonPisot.Repetitive"
+  "TorquatoStillinger.NonPisot.PackingRepetitive"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
