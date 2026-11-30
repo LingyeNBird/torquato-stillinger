@@ -92,6 +92,8 @@ MODULES=(
   "TorquatoStillinger.Laminate3DGen.Bridge"
   "TorquatoStillinger.Laminate3DGen.Main"
   "TorquatoStillinger.Laminate3DGen.TMInstance"
+  "TorquatoStillinger.Laminate3DGen.VertGen"
+  "TorquatoStillinger.Laminate3DGen.FibInstance"
   "TorquatoStillinger.Laminate3D.PlaneKendall"
   "TorquatoStillinger.Laminate3DQ2.Subst"
   "TorquatoStillinger.Laminate3DQ2.Closed"

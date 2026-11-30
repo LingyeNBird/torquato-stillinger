@@ -132,3 +132,14 @@
 - `isHyperuniform3_of_vertical`：竖直部分为 o(R^{3/2}) ⇒ 超均匀。
 - `lam3D_TM_hyperuniform'`：TM 作为特例重新导出。
 因此对齐平面的三维层状结构，超均匀性完全归结为一维的竖直问题。
+
+### 6.6 二阶差异判据与 Fibonacci（2026-11-30）
+
+- `vert_gen`：若 Yₙ = α·n + eₙ，|eₙ − ē| ≤ E，且窗口和 ≤ A(1 + log(ℓ+1))，则竖直部分为
+  |Σ G(Yₙ − y) − 4R³/(3α)| ≤ Vbd = O(R log R)。
+  证明：与格点 α·n + ē 比较（`lattice_G`）；内部点集是整数区间，用 Abel 求和配合窗口和；
+  边界项用 Lipschitz 界和计数控制。
+- `fib3D_hyperuniform`：取 Y = blockBaseY omegaF。两字母的块高可写成 h(x) = α + β·ψ_F(x)，
+  所以 Y = α·n + β·S_F(n)，再用已有的 `SF_bounded` 和 `SF_window_log`。
+- 由此，阈值 |λ₂| < λ₁^{-1/2} 的超均匀一侧已有 TM（λ₂ = 0）和 Fibonacci（λ₂ = −0.618）两例；
+  非超均匀一侧有 a⁵b/ab 和 aaab/ab 两例。

@@ -19,6 +19,7 @@ import TorquatoStillinger.Kendall.Ball3
 import TorquatoStillinger.Kendall.Horiz3
 import TorquatoStillinger.Laminate3DTM.Main
 import TorquatoStillinger.Laminate3DGen.TMInstance
+import TorquatoStillinger.Laminate3DGen.FibInstance
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -185,3 +186,5 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.Gen3.boxVar3_le
 #print axioms TorquatoStillinger.Gen3.isHyperuniform3_of_vertical
 #print axioms TorquatoStillinger.Gen3.lam3D_TM_hyperuniform'
+#print axioms TorquatoStillinger.Gen3.vert_gen
+#print axioms TorquatoStillinger.Gen3.fib3D_hyperuniform

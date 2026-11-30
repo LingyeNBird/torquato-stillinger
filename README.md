@@ -239,6 +239,12 @@ bounds the vertical part. Hence `isHyperuniform3_of_vertical`: the laminate is h
 soon as the vertical part is `o(R^{3/2})`. The Thue–Morse result is re-derived as an instance
 (`lam3D_TM_hyperuniform'`).
 
+**Second-order discrepancy suffices** (`VertGen.lean`, `vert_gen`). If the heights are
+`Y n = α n + e n` with `e` bounded and window sums of `e − ē` growing like `log ℓ`, then the
+vertical part is `O(R log R)`. Hence the **3D Fibonacci laminate is hyperuniform**
+(`FibInstance.lean`, `fib3D_hyperuniform`, `λ₂ = −1/φ`). The proof reuses the existing Fibonacci
+facts `SF_bounded` and `SF_window_log` via the identity `h(x) = α + β ψ_F(x)`.
+
 Together with `lam3D_not_hyperuniform` (`a⁵b/ab`) and `Q2.lam3D_not_hyperuniform` (`aaab/ab`), both
 sides of the conjectured three-dimensional threshold `|λ₂| < λ₁^{-1/2}` now have formalized
 examples.
