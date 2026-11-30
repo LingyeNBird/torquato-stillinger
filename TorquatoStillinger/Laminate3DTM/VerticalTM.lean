@@ -298,6 +298,77 @@ theorem lattice_G (lam R c : ℝ) (hl : 0 < lam) (hR : 0 < R) (B : ℕ)
     _ ≤ 9 * R * lam := by
         rw [show 2 * R / lam * (lam ^ 2 / 12) = R * lam / 6 by field_simp; ring]; nlinarith
 
+lemma lattice_G_Ico (lam R c : ℝ) (hl : 0 < lam) (hR : 0 < R) (B : ℕ)
+    (hB : R + |c| + lam ≤ B * lam) :
+    |∑ k ∈ Finset.Ico (-(B : ℤ)) B, Gz R (k * lam + c) - 4 * R ^ 3 / (3 * lam)| ≤ 9 * R * lam := by
+  have h := lattice_G lam R c hl hR B hB
+  have e : Finset.Icc (-(B : ℤ)) B = insert (B : ℤ) (Finset.Ico (-(B : ℤ)) B) := by
+    ext k; simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_Ico]; omega
+  have hn : (B : ℤ) ∉ Finset.Ico (-(B : ℤ)) B := by simp
+  rw [e, Finset.sum_insert hn] at h
+  have hz : Gz R ((B : ℤ) * lam + c) = 0 := by
+    unfold Gz; rw [max_eq_right]
+    have := neg_abs_le c; push_cast; nlinarith
+  rwa [hz, zero_add] at h
+
+/-! ### Pair structure of the Thue–Morse heights -/
+
+def lamTM : ℝ := hA + hB
+def dTM : ℝ := (hA - hB) / 2
+
+/-- Plane heights. -/
+def Y (n : ℤ) : ℝ := blockBaseY omegaTM n
+
+lemma blockHeight_pair (b : Bool) : blockHeight b + blockHeight (!b) = lamTM := by
+  cases b <;> simp [lamTM, hA, hB] <;> ring
+
+lemma Y_even (k : ℤ) : Y (2 * k) = k * lamTM := by
+  induction k using Int.induction_on with
+  | zero => simp [Y]
+  | succ k ih =>
+    have e : Y (2 * ((k : ℤ) + 1)) = Y (2 * k) + lamTM := by
+      unfold Y
+      rw [show 2 * ((k : ℤ) + 1) = (2 * k + 1) + 1 by ring, blockBaseY_succ, blockBaseY_succ,
+        omegaTM_pair, ← blockHeight_pair (omegaTM (2 * k))]; ring
+    rw [e, ih]; push_cast; ring
+  | pred k ih =>
+    have e : Y (2 * (-(k : ℤ))) = Y (2 * (-(k : ℤ) - 1)) + lamTM := by
+      unfold Y
+      rw [show 2 * (-(k : ℤ)) = (2 * (-(k : ℤ) - 1) + 1) + 1 by ring, blockBaseY_succ, blockBaseY_succ,
+        omegaTM_pair, ← blockHeight_pair (omegaTM (2 * (-(k : ℤ) - 1)))]; ring
+    rw [ih] at e; push_cast at e ⊢; linarith
+
+lemma Y_odd (k : ℤ) : Y (2 * k + 1) = k * lamTM + blockHeight (omegaTM (2 * k)) := by
+  unfold Y; rw [blockBaseY_succ]; rw [← Y, Y_even]
+
+/-- Signs `s_k = ±1`: `h(ω(2k)) = λ/2 + s_k d`. -/
+def sTM (k : ℤ) : ℝ := if omegaTM (2 * k) then -1 else 1
+
+lemma height_sign (k : ℤ) : blockHeight (omegaTM (2 * k)) = lamTM / 2 + sTM k * dTM := by
+  unfold sTM lamTM dTM
+  cases omegaTM (2 * k) <;> simp [hA, hB] <;> ring
+
+lemma sTM_pair (j : ℤ) : sTM (2 * j + 1) = -sTM (2 * j) := by
+  unfold sTM
+  rw [show 2 * (2 * j + 1) = 2 * (2 * j + 1) from rfl, omegaTM_coarse_pair]
+  cases omegaTM (2 * (2 * j)) <;> simp
+
+lemma sTM_sq (k : ℤ) : sTM k = 1 ∨ sTM k = -1 := by
+  unfold sTM; split_ifs <;> simp
+
+lemma sum_pairs (f : ℤ → ℝ) (a : ℤ) (n : ℕ) :
+    ∑ k ∈ Finset.Ico (2 * a) (2 * a + 2 * n), f k = ∑ j ∈ Finset.Ico a (a + n), (f (2 * j) + f (2 * j + 1)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have e1 : Finset.Ico (2 * a) (2 * a + 2 * ((n + 1 : ℕ) : ℤ)) =
+        insert (2 * a + 2 * n + 1) (insert (2 * a + 2 * n) (Finset.Ico (2 * a) (2 * a + 2 * n))) := by
+      ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; push_cast; omega
+    have e2 : Finset.Ico a (a + ((n + 1 : ℕ) : ℤ)) = insert (a + n) (Finset.Ico a (a + n)) := by
+      ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; push_cast; omega
+    rw [e1, e2, Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_insert (by simp), ih]
+    rw [show 2 * (a + (n : ℤ)) = 2 * a + 2 * n by ring]; ring
+
 end
 
 end TorquatoStillinger.TM3
