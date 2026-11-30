@@ -262,6 +262,84 @@ lemma coefG_fH_col (τ : Trig) (n : Fin 2 → ℤ) (hn : n 0 = 0) :
   simp only [intervalIntegral.integral_const, sub_zero, one_smul, avgX]
   ring
 
+/-! ### Coefficients of `fH` for an indexed basis -/
+
+lemma ee_re (t : ℝ) : (ee t).re = Real.cos (2 * π * t) := by
+  unfold ee; rw [mul_comm]; exact Complex.exp_ofReal_mul_I_re _
+
+lemma ee_im (t : ℝ) : (ee t).im = Real.sin (2 * π * t) := by
+  unfold ee; rw [mul_comm]; exact Complex.exp_ofReal_mul_I_im _
+
+lemma norm_sq_sum_ee (N : ℕ) (t : ℕ → ℝ) :
+    ‖∑ i ∈ range N, ee (t i)‖ ^ 2 =
+      (∑ i ∈ range N, Real.cos (2 * π * t i)) ^ 2 + (∑ i ∈ range N, Real.sin (2 * π * t i)) ^ 2 := by
+  rw [Complex.sq_norm, Complex.normSq_apply, Complex.re_sum, Complex.im_sum]
+  simp only [ee_re, ee_im]; ring
+
+/-- Row phases `a_i = e(n₀ xᵢ / T₁)`. -/
+def aX (xr : ℕ → ℝ) (T₁ : ℝ) (n0 : ℤ) (i : ℕ) : ℂ := ee (n0 * xr i / T₁)
+
+lemma aX_norm (xr : ℕ → ℝ) (T₁ : ℝ) (n0 : ℤ) (i : ℕ) : ‖aX xr T₁ n0 i‖ ≤ 1 := by
+  rw [aX, ee_norm]
+
+section indexed
+
+variable {N : ℕ} {xr yr : ℕ → ℝ}
+
+/-- The basis `{(xᵢ, yᵢ) : i < N}`. -/
+def bsOf (N : ℕ) (xr yr : ℕ → ℝ) : Finset (ℝ × ℝ) := (range N).image (fun i => (xr i, yr i))
+
+lemma bsOf_injOn {δ : ℝ} (hδ : 0 < δ) (hgap : ∀ i, yr i + δ ≤ yr (i + 1)) :
+    Set.InjOn (fun i => (xr i, yr i)) ↑(range N) := by
+  intro i _ i' _ h
+  simp only [Prod.mk.injEq] at h
+  have := sep_abs hδ.le hgap i i'
+  rw [h.2, sub_self, abs_zero] at this
+  have h0 : |(i : ℝ) - i'| = 0 := by
+    have := abs_nonneg ((i : ℝ) - i'); nlinarith
+  have : (i : ℝ) = i' := by rw [abs_eq_zero, sub_eq_zero] at h0; exact h0
+  exact_mod_cast this
+
+/-- Exact coefficient of `fH` for `n₀ ≠ 0`. -/
+lemma coef_fH_sq {δ : ℝ} (hδ : 0 < δ) (hgap : ∀ i, yr i + δ ≤ yr (i + 1))
+    (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 < ρ)
+    (hK : ∀ b ∈ bsOf N xr yr, (-b.1 - K * T₁ ≤ -ρ ∧ ρ ≤ -b.1 + (K + 1) * T₁) ∧
+      (-b.2 - K * T₂ ≤ -ρ ∧ ρ ≤ -b.2 + (K + 1) * T₂)) (n : Fin 2 → ℤ) (hn : n 0 ≠ 0) :
+    ‖mFourierCoeff (Ftor (fHc (bsOf N xr yr) T₁ T₂ ρ K)) n‖ ^ 2 =
+      ((T₁ * T₂)⁻¹ * ICdisk ρ (n 0 / T₁) (n 1 / T₂)) ^ 2 * ‖Ssum N (aX xr T₁ (n 0)) yr T₂ (n 1)‖ ^ 2 := by
+  set bs := bsOf N xr yr
+  rw [Ftor_coeff fHc_meas fHc_abs, norm_sq_coeff, coefG_fH, coefG_fH,
+    avg_coef_zero trigCos (Or.inl rfl) n hn, avg_coef_zero trigSin (Or.inr rfl) n hn, sub_zero, sub_zero]
+  have eC : coefG trigCos (cKc bs T₁ T₂ ρ K) n = coefK trigCos bs T₁ T₂ ρ K n := rfl
+  have eS : coefG trigSin (cKc bs T₁ T₂ ρ K) n = coefK trigSin bs T₁ T₂ ρ K n := rfl
+  rw [eC, eS, coefK_eq trigCos (Or.inl rfl) h1 h2 hρ hK n, coefK_eq trigSin (Or.inr rfl) h1 h2 hρ hK n]
+  have hinj := bsOf_injOn (xr := xr) (N := N) hδ hgap
+  rw [show bs = (range N).image (fun i => (xr i, yr i)) from rfl]
+  rw [Finset.sum_image (f := fun b : ℝ × ℝ => (T₁ * T₂)⁻¹ * (trigCos.θ (2 * π * (n 0 / T₁ * b.1 + n 1 / T₂ * b.2)) *
+      ICdisk ρ (n 0 / T₁) (n 1 / T₂))) hinj,
+    Finset.sum_image (f := fun b : ℝ × ℝ => (T₁ * T₂)⁻¹ * (trigSin.θ (2 * π * (n 0 / T₁ * b.1 + n 1 / T₂ * b.2)) *
+      ICdisk ρ (n 0 / T₁) (n 1 / T₂))) hinj]
+  have hS : Ssum N (aX xr T₁ (n 0)) yr T₂ (n 1) =
+      ∑ i ∈ range N, ee (n 0 / T₁ * xr i + n 1 / T₂ * yr i) := by
+    unfold Ssum aX
+    refine Finset.sum_congr rfl (fun i _ => ?_)
+    rw [← ee_add]; congr 1; ring
+  rw [hS, norm_sq_sum_ee]
+  simp only [trigCos, trigSin]
+  have eg : ∀ g : ℕ → ℝ, ∑ x ∈ range N, (T₁ * T₂)⁻¹ * (g x * ICdisk ρ (n 0 / T₁) (n 1 / T₂)) =
+      (T₁ * T₂)⁻¹ * ICdisk ρ (n 0 / T₁) (n 1 / T₂) * ∑ x ∈ range N, g x := by
+    intro g; rw [Finset.mul_sum]; refine Finset.sum_congr rfl (fun x _ => ?_); ring
+  rw [eg (fun x => Real.cos (2 * π * (n 0 / T₁ * xr x + n 1 / T₂ * yr x))),
+    eg (fun x => Real.sin (2 * π * (n 0 / T₁ * xr x + n 1 / T₂ * yr x)))]
+  ring
+
+lemma coef_fH_col (n : Fin 2 → ℤ) (hn : n 0 = 0) :
+    ‖mFourierCoeff (Ftor (fHc (bsOf N xr yr) T₁ T₂ ρ K)) n‖ ^ 2 = 0 := by
+  rw [Ftor_coeff fHc_meas fHc_abs, coefG_fH_col trigCos n hn, coefG_fH_col trigSin n hn]
+  simp
+
+end indexed
+
 end
 
 end TorquatoStillinger
