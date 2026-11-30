@@ -89,3 +89,23 @@
   - B3：y 方向周期化，一维 Parseval（取 x 方向为常数，套用 `parseval_gen`），
     系数 ĝ(j/P) S_h(j)，其中 ĝ(ξ) = ∫ cos(2πξt) IC(√(R² − t²), k) dt = ball3F(R, ξ, k)；
     再用大筛分块、`ball3_ft_bound`，以及 ℤ³ 上的 `ZLattice.summable_norm_rpow`。
+
+### 6.2 进展（2026-11-30，续）
+
+- ✅ B 完成：`Kendall/Horiz3.lean` 中 `horiz3_torus`。平面 = 任一平面晶体，堆叠在任意分离的高度
+  （周期化，周期 P）；环面上的平面内误差满足
+  ∫₀¹∫∫ Fsum² ≤ 2(|bs|/A)² · P⁻² · 8N(⌈P⌉ + 1 + P/δ) · Cw3 · Σ_{v∈ℤ³} ‖v‖⁻⁴ = O(R²)，与层序无关。
+  组件：`coef_Fsum_le`（B1）、`ball3F_slice`、`Phi_coef`、`Phi_sq_bound`（B3）、
+  `summable_Z3`（ZLattice）、`mk3_ge`，以及 `integral_tsum_of_summable_integral_norm` 交换求和与积分。
+
+### 6.3 TM 竖直部分：证明思路（待形式化）
+
+记 G(t) = (R² − t²)₊，Q 为它在窗口内的二次延拓，mⱼ(w) 为平面位置的 j 阶矩减去密度项
+（与 Laminate3D 的 momP 相同）。对 TM（σ(a) = ab，σ(b) = ba，λ = ℓ_a + ℓ_b）：
+- 对任意词 w′，m₀(σ(w′)) = 0，m₁(σ(w′)) = κ·L（κ = m₁(σx)/λ 与 x 无关），
+  m₂(σ(w′)) = κL² + Σ_x r(x) = κL² + O(n)。
+- TM（以及它的反转）的任意因子都是 u·σ(w′)·v，|u|, |v| ≤ 1，因此 m₀ = O(1)，m₁ − κL = O(1)，
+  m₂ − κL² = O(L)。
+- 窗口内部用二次展开：Q(s)m₀ + Q′(s)m₁ + (Q″/2)m₂ = κ(Q(e) − Q(s)) + O(R)；s、e 靠近窗口边缘，
+  那里 Q = O(R)；边界上的两块 tile 贡献 O(R)。因此 A₃ = O(R)，σ²_vert = O(R²)。
+- 与水平部分 O(R²) 合起来：**三维 TM 层状结构超均匀**（σ² = O(R²) = o(R³)）。
