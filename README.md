@@ -204,6 +204,26 @@ Two consequences follow. `crystal_boxVar` transfers the bound to box averages. W
 `sigma7_eq_lattice` (the periodic Σ7 laminate is a 30-point crystal) this gives `plane_kendall`:
 `σ²(ρ) ≤ C ρ` for the periodic laminate, improving the earlier `O(ρ^{3/2})`.
 
+## Extension: The Large Sieve — Horizontal Parts for Arbitrary Stackings
+
+A second method combines a Fourier series in the periodic direction with Plancherel plus a
+**large sieve** in the aperiodic direction (`Kendall/LargeSieve.lean`, `HorizLS.lean`, `Ball3.lean`,
+`Horiz3.lean`; notes in `notes/large_sieve.md`). It controls the horizontal part for *every*
+separated stacking:
+
+* 2D (`horiz_crystal`): rows that are 1D lattices with arbitrary offsets and separated heights.
+  The count minus its `x`-average has mean square `O(R)`. Previously only `O(R^{3/2})` was known,
+  and it was believed that no `O(R)` bound could hold for arbitrary `ω`.
+* 3D (`horiz3_torus`): copies of a planar crystal stacked at arbitrary separated heights.
+  The in-plane error has mean square `O(R²)`.
+* Analytic inputs:
+  * a discrete large sieve (`large_sieve`, via a Fejér square);
+  * the Fourier decay of the 3D ball `|B̂_R(K)| ≤ R/(π|K|²) + 1/(2π²|K|³)` (`ball3_ft_bound`,
+    proved by rotation invariance with a Householder reflection);
+  * `ℤ³` lattice sums via `ZLattice.summable_norm_rpow`.
+
+Consequently, for these laminates hyperuniformity is decided by the **vertical** (1D) part alone.
+
 ---
 
 ## Extension: Hyperuniformity Is Not a Local Property
@@ -249,7 +269,7 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │   │                           #     FixedPoint, Vertical, Planes, Model, Main); PlaneKendall
 │   ├── Laminate3DQ2/           # 3D: aaab/ab not hyperuniform (uses Kendall), namespace Q2
 │   └── Kendall/                # Kendall's O(ρ) bound: VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff,
-│                               #     Parseval, Box
+│                               #     Parseval, Box; large sieve: LargeSieve, HorizLS, Ball3, Horiz3
 ├── TorquatoStillinger.lean     # root library export
 ├── Audit.lean                  # #print axioms audit
 ├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
