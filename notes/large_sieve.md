@@ -124,3 +124,11 @@
   - H2（与环面 Fsum 只差有限个 x₁，零测集）；
   - H3（高度积分）。
 - `Main.lean`：`boxVar3_TM_le`：σ² ≤ C_tot R²；`lam3D_TM_hyperuniform`。
+
+### 6.5 通用判据（2026-11-30）
+
+`Laminate3DGen/`（命名空间 `Gen3`）中，结构 `Stack` 描述任意层序（间距在 1 与 G 之间）。
+- `boxVar3_le`：σ² ≤ 2V² + Ch·R²，V 是竖直部分 |κ₂ Svert − μ| 的一致上界。
+- `isHyperuniform3_of_vertical`：竖直部分为 o(R^{3/2}) ⇒ 超均匀。
+- `lam3D_TM_hyperuniform'`：TM 作为特例重新导出。
+因此对齐平面的三维层状结构，超均匀性完全归结为一维的竖直问题。

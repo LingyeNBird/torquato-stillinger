@@ -18,3 +18,4 @@ import TorquatoStillinger.Kendall.HorizLS
 import TorquatoStillinger.Kendall.Ball3
 import TorquatoStillinger.Kendall.Horiz3
 import TorquatoStillinger.Laminate3DTM.Main
+import TorquatoStillinger.Laminate3DGen.TMInstance

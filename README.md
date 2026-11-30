@@ -233,6 +233,12 @@ point set satisfies `σ²(R) = O(R²) = o(R³)`. The proof combines:
   `kλ`; a midpoint rule then shows that the parabolic kernel `(R² − t²)₊` sums to its mean up to
   `O(R)`, and the TM sign modulation cancels in pairs.
 
+**General criterion** (`Laminate3DGen/`, namespace `Gen3`). For *any* separated stacking `S` of
+periodic Σ7 planes (gaps between 1 and `G`), `boxVar3_le` gives `σ² ≤ 2V² + C R²`, where `V`
+bounds the vertical part. Hence `isHyperuniform3_of_vertical`: the laminate is hyperuniform as
+soon as the vertical part is `o(R^{3/2})`. The Thue–Morse result is re-derived as an instance
+(`lam3D_TM_hyperuniform'`).
+
 Together with `lam3D_not_hyperuniform` (`a⁵b/ab`) and `Q2.lam3D_not_hyperuniform` (`aaab/ab`), both
 sides of the conjectured three-dimensional threshold `|λ₂| < λ₁^{-1/2}` now have formalized
 examples.
@@ -282,6 +288,7 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │   │                           #     FixedPoint, Vertical, Planes, Model, Main); PlaneKendall
 │   ├── Laminate3DQ2/           # 3D: aaab/ab not hyperuniform (uses Kendall), namespace Q2
 │   ├── Laminate3DTM/           # 3D: Thue–Morse stacking IS hyperuniform (large sieve), namespace TM3
+│   ├── Laminate3DGen/          # 3D: any separated stacking — hyperuniform iff vertical part small
 │   └── Kendall/                # Kendall's O(ρ) bound: VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff,
 │                               #     Parseval, Box; large sieve: LargeSieve, HorizLS, Ball3, Horiz3
 ├── TorquatoStillinger.lean     # root library export
