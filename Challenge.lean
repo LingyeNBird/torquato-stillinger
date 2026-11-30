@@ -189,4 +189,23 @@ theorem original_torquato_stillinger_conjecture_false :
       IsHyperuniformDeterministic X := by
   sorry
 
+/-- Strengthened (unsatisfiable) variant of global strict jamming: every contact-preserving
+first-order motion `A p + u p` with `tr A ≤ 0` and `u` bounded has `A` skew-symmetric **and**
+`u` constant on `X`. -/
+def IsGloballyStrictlyJammedStrong (X : Set Vec2) : Prop :=
+  ∀ (A : Mat2) (u : Vec2 → Vec2) (M : ℝ),
+    A.trace ≤ 0 →
+    (∀ p ∈ X, normSq (u p) ≤ M) →
+    IsInfinitesimalFlex X (fun p => vadd (A.mulVec p) (u p)) →
+    A.isSkewSymm ∧ ∀ p ∈ X, ∀ q ∈ X, u p = u q
+
+/-- **Why `IsGloballyStrictlyJammed` constrains only the strain `A`.** Requiring the bounded
+microscopic field `u` to be trivial as well is impossible for *every* saturated packing (for
+example the triangular lattice): rigidly lifting the half-plane above a sphere centre is a bounded
+first-order motion with zero strain that opens every contact across the line and preserves all
+others. -/
+theorem not_isGloballyStrictlyJammedStrong_of_isSaturated (X : Set Vec2) (hX : IsSaturated X) :
+    ¬ IsGloballyStrictlyJammedStrong X := by
+  sorry
+
 end TorquatoStillinger

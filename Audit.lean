@@ -1,6 +1,7 @@
 module
 
 public import TorquatoStillinger.Main
+public import TorquatoStillinger.StrongJamming
 public import TorquatoStillinger.NonPisot.Main
 public import TorquatoStillinger.NonPisot.PackingRepetitive
 public import TorquatoStillinger.Pisot.Instances
@@ -193,3 +194,4 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.Gen3.lam3D_TM_hyperuniform'
 #print axioms TorquatoStillinger.Gen3.vert_gen
 #print axioms TorquatoStillinger.Gen3.fib3D_hyperuniform
+#print axioms TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated

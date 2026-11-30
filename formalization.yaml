@@ -83,7 +83,8 @@ status:
     Compared statements (Challenge.lean): (1) there exists an infinite, uniformly saturated,
     strictly jammed packing of unit-diameter disks in ℝ² with a positive uniform number density
     that is not hyperuniform; (2) consequently the original Torquato–Stillinger conjecture fails
-    in ℝ². The definitions are stated on ℝ × ℝ with the explicit Euclidean squared distance.
+    in ℝ²; (3) a justification of the jamming definition: the stronger variant that also forces the
+    bounded microscopic field to be constant is satisfied by no saturated packing. The definitions are stated on ℝ × ℝ with the explicit Euclidean squared distance.
     Global strict jamming requires the macroscopic strain A to be skew-symmetric for every
     contact-preserving first-order motion A p + u(p) with tr A ≤ 0 and u uniformly bounded; it
     does not require u itself to vanish. Hyperuniformity is the box-averaged variance version:
@@ -140,7 +141,8 @@ fidelity:
     explicit formalization, explained below. Requiring the bounded microscopic field u to be
     trivial as well would fail for every infinite packing, including the triangular lattice: lifting a
     half-plane rigidly is a bounded first-order motion that opens contacts. That is why only the
-    strain A is constrained.
+    strain A is constrained. This is proved as the compared theorem
+    not_isGloballyStrictlyJammedStrong_of_isSaturated.
     The conjecture is refuted in dimension 2 only. Spheres are unit-diameter disks with centres in
     ℝ × ℝ. Strict jamming follows the Donev–Torquato–Stillinger–Connelly hierarchy, with the global
     condition using bounded (not necessarily periodic) microscopic displacements. It concludes only
@@ -169,5 +171,10 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "Witness: Sigma7Packing ω_run (TorquatoStillinger/Main.lean)."
+    - source: "Choice of the global strict-jamming definition (this work)"
+      lean: "TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated"
+      module: "TorquatoStillinger.StrongJamming"
+      status: "proved"
+      note: "No saturated packing satisfies the variant that also forces the bounded microscopic field u to be constant, so the predicate constrains only the macroscopic strain."
 
 acknowledgements: "Built on Lean 4 and Mathlib."

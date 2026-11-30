@@ -336,9 +336,10 @@ depends on axioms: [propext, Classical.choice, Quot.sound]
 
 This repository is laid out as a [Palomar](https://palomar-registry.org) submission:
 
-- `Challenge.lean`: the audited statement surface. It imports Mathlib only, copies the definitions verbatim, and states two theorems with `sorry`:
+- `Challenge.lean`: the audited statement surface. It imports Mathlib only, copies the definitions verbatim, and states three theorems with `sorry`:
   - `exists_strictlyJammed_saturated_not_hyperuniform`
   - `original_torquato_stillinger_conjecture_false`
+  - `not_isGloballyStrictlyJammedStrong_of_isSaturated`: no saturated packing satisfies the variant of global jamming that also forces the bounded microscopic field to be constant. This is why the definition constrains only the macroscopic strain.
 - `Solution.lean`: proves both theorems from the development in `TorquatoStillinger/`.
 - `comparator.json`: Comparator configuration. Permitted axioms: `propext`, `Quot.sound`, `Classical.choice`.
 - `formalization.yaml`: metadata (v0.4), including the AI-automation disclosure.

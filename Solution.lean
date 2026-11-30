@@ -1,6 +1,7 @@
 module
 
 public import TorquatoStillinger.Main
+public import TorquatoStillinger.StrongJamming
 
 @[expose] public section
 

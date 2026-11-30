@@ -1,6 +1,7 @@
 module
 
 public import TorquatoStillinger.Main
+public import TorquatoStillinger.StrongJamming
 public import TorquatoStillinger.NonPisot.Main
 public import TorquatoStillinger.NonPisot.PackingRepetitive
 public import TorquatoStillinger.Pisot.Instances
