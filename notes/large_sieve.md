@@ -76,3 +76,16 @@
   TM：D₂ 有界，A₃ = O(R)；Fibonacci：D₂ = O(log)。因此 σ² = O(R²)（TM），即超均匀。
 - 计划：A. 三维球 Fourier 界；B. 三维晶体（平面基 × 高度）的环面 Parseval 加大筛；
   C. TM 堆叠的 D₂ 有界；D. 接到 `boxVar3`。
+
+### 6.1 进展与实现路线（2026-11-30）
+
+- ✅ A. `Kendall/Ball3.lean`：`ball3_ft_bound`，|∫_{|v|≤R} cos(2πK·v)| ≤ R/(π|K|²) + 1/(2π²|K|³)
+  （在 WithLp 2 (ℝ × WithLp 2 (ℝ×ℝ)) 中用 Householder 反射把 K 转到 e₁，再 Fubini，
+  截面面积用 `InnerProductSpace.volume_closedBall_of_dim_even`）。
+- B 的实现不重建三维 Parseval，而是复用二维链：
+  - B1：固定 y，E(y, ·) = Σᵢ (cKc_{ρᵢ} − mean)，二维 Parseval，
+    系数 = A⁻¹ S_b(k) Σᵢ IC(ρᵢ(y), k)；
+  - B2：∫_y Σ′_k = Σ′_k ∫_y（`integral_tsum_of_summable_integral_norm`）；
+  - B3：y 方向周期化，一维 Parseval（取 x 方向为常数，套用 `parseval_gen`），
+    系数 ĝ(j/P) S_h(j)，其中 ĝ(ξ) = ∫ cos(2πξt) IC(√(R² − t²), k) dt = ball3F(R, ξ, k)；
+    再用大筛分块、`ball3_ft_bound`，以及 ℤ³ 上的 `ZLattice.summable_norm_rpow`。
