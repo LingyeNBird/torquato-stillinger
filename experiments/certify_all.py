@@ -33,7 +33,11 @@ def block_seq(ns):
 def mid(x): return float(mp.mpf(x.mid))
 def pairs(P, L, cut2=1.44):
     """all pairs with d^2 < cut2 (interval-safe: uses float to enumerate images, interval to evaluate)."""
-    Pf = np.array([[mid(v) for v in p] for p in P]); Lf = np.array([[mid(v) for v in r] for r in L]); inv = np.linalg.inv(Lf)
+    from fastjam import lll3
+    Pf = np.array([[mid(v) for v in p] for p in P]); L0f = np.array([[mid(v) for v in r] for r in L])
+    U = np.round(lll3(L0f) @ np.linalg.inv(L0f)).astype(int); assert round(abs(np.linalg.det(U))) == 1
+    L = [[sum((int(U[i, k]) * L[k][a] for k in range(3)), iv.mpf(0)) for a in range(3)] for i in range(3)]   # same lattice, reduced basis
+    Lf = np.array([[mid(v) for v in r] for r in L]); inv = np.linalg.inv(Lf)
     out = []
     for i in range(len(P)):
         for j in range(i, len(P)):
@@ -46,7 +50,7 @@ def pairs(P, L, cut2=1.44):
                 nn = tuple(int(a) for a in nn)
                 r = [P[j][a] - P[i][a] + nn[0] * L[0][a] + nn[1] * L[1][a] + nn[2] * L[2][a] for a in range(3)]
                 d2 = r[0] ** 2 + r[1] ** 2 + r[2] ** 2
-                if d2.a < cut2: out.append((i, j, nn, r, d2))
+                if d2.a < cut2: out.append((i, j, tuple(int(a) for a in np.array(nn) @ U), r, d2))   # image coeffs in the ORIGINAL basis
     return out
 def contacts_and_gap(P, L):
     pr = pairs(P, L); C = []; gap = None

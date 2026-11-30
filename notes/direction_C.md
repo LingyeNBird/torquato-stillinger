@@ -1,7 +1,7 @@
 # Direction C: 3D saturated strictly jammed laminates (numerical) + dimension-uniform heuristic
 
 Status (2026-11-30):
-- **Computer-assisted theorem (§6):** the packings are exact, strictly jammed and saturated, for every block sequence with n_k ≥ 5.
+- **Computer-assisted theorem (§6):** the packings are exact, strictly jammed and saturated, for every block sequence with n_k ≥ 3 (extended from n_k ≥ 5 in §8), finite periodic or bi-infinite (§7).
 - Non-hyperuniformity of the a⁵b/ab ordering: numerical/heuristic only (§3.4, §6.5).
 - Nothing here is formalized in Lean.
 
@@ -95,7 +95,7 @@ Setup:
 
 The blocks are (3,n): G1 has 3 layers (reconstructed) and G2 has n layers (rotated FCC). A glued sequence (n_1, …, n_K) is periodic in z.
 
-**Theorem (computer-assisted).** For every finite sequence with all n_k ≥ 5, the glued periodic packing
+**Theorem (computer-assisted).** For every finite sequence with all n_k ≥ 5 (n_k ≥ 3 after §8), the glued periodic packing
 (i) exists exactly, with no overlaps;
 (ii) is strictly jammed (Donev–Torquato–Stillinger–Connelly, first order) and has no rattlers;
 (iii) is saturated, with hole radius ≤ 0.783.
@@ -127,8 +127,82 @@ The blocks are (3,n): G1 has 3 layers (reconstructed) and G2 has n layers (rotat
 6. **Caveats.**
    - Interval arithmetic is mpmath `iv` (outward rounding). The proofs are computer-assisted, not formal.
    - "Strictly jammed" is certified for every periodic approximant. The infinite a⁵b/ab packing is a limit of these, and it carries a positive bounded self-stress and only trivial bounded flexes; whether that meets the definition for infinite packings depends on which definition is used.
-   - Blocks with n = 3 or 4 are jammed numerically but are not covered by the compatible-stress argument.
+   - Blocks with n = 3 or 4 are now covered too (§8).
 
 **σ³(a) run** (blocks 3,5; 7504 spheres, 31416 contacts):
 - No rattlers; hole 0.728.
-- The sparse LP returned a non-optimal status (HiGHS numerical failure after about 2 h), so this run is inconclusive. It is superseded by the §6 certificate for n_k ≥ 5; blocks with n = 3 are not covered there.
+- The sparse LP returned a non-optimal status (HiGHS numerical failure after about 2 h), so this run is inconclusive. It is superseded by the §6/§8 certificates, which cover n_k ≥ 3, including this run.
+
+## 7. Infinite (aperiodic) stackings: strict jamming
+
+**Setting.**
+- (n_k)_{k∈ℤ} is any bi-infinite sequence with n_k ≥ 3 (n_k ≥ 5 using only §6; n_k ≥ 3 with §8); n_k may be unbounded.
+- Λ is the glued packing: in-plane periodic with the exact CSL cell, infinite in z.
+- Spheres are indexed by (cell orbit i, height). In-plane periodic motions are used throughout, the same convention as the periodic theorem (§6); "strict jamming" is always relative to a chosen periodicity.
+
+**Definition (strict jamming, decaying version).** A first-order unjamming motion is a pair (ε, d) such that:
+- ε is a symmetric 3×3 matrix with tr ε ≤ 0;
+- d_i ∈ ℝ³ is an in-plane periodic displacement with d_i → 0 as |z_i| → ∞;
+- every contact k = (i, j) with r_k = x_j − x_i satisfies r_k·(d_j − d_i + ε r_k) ≥ 0.
+
+Λ is strictly jammed if every such motion is trivial (ε = 0, d ≡ 0).
+
+*Remarks.*
+- Requiring d_i → 0 is necessary. With d merely bounded, the motion d = δẑ·1[z > z₀], ε = 0 opens every contact across z₀ and closes none. It works for every packing, including FCC, so that definition would be empty.
+- The definition contains the finite-support case (ε = 0, d of finite support), that is, collective jamming with all but finitely many orbits fixed.
+
+**Theorem 7.1 (computer-assisted, via §6).** For every such sequence, Λ is a saturated packing and strictly jammed in the sense above.
+
+*Proof.*
+
+*Packing and saturation.* These are local properties. Every environment of radius ≤ 2 occurs in a certified periodic configuration (R1, R4).
+
+*Stress.*
+- Take the certified stress y of §6 (R2) on each block (3, n_k), extended to n_k layers by copying the middle layer.
+- Assign each contact to a block. Block k owns G1_k internal contacts, G1_k–G2_k contacts, G2_k internal contacts, and G2_k(top)–G1_{k+1} contacts, exactly as in the periodic (3, n_k) state.
+- Every sphere of Λ is then in equilibrium (R2 gluing). Each y_k lies in [c, C] with c ≥ 0.99999.
+- The block virial S_k = Σ_{contacts of block k} y r rᵀ = p_k I is exactly isotropic. This holds by the ε-columns of A′ᵀy = 0 for (3,5), plus the isotropic copied layer. Moreover p_k ≥ p_min > 0.
+
+*Window identity.* Let W be the union of blocks a..b. Summing y_k·(row_k·v) over contacts of W and using equilibrium of every sphere whose contacts all lie in W:
+
+  Σ_{k∈W} y_k r_k·(d_j − d_i + ε r_k) = B_{a,b}(d) + (Σ_{k=a}^{b} p_k) tr ε.
+
+Here B_{a,b} is a finite sum over the boundedly many spheres adjacent to the two cuts, so |B_{a,b}| ≤ C′ (max |d_i| over those spheres).
+
+*Conclusion of step 1.* The left side is ≥ 0. Let a → −∞ and b → +∞; then B → 0 because d → 0 at infinity, while Σ p_k → ∞.
+- If tr ε < 0, the right side tends to −∞, a contradiction. So tr ε = 0.
+- Then 0 ≤ Σ_W (…) = B_{a,b} → 0, and every term is ≥ 0 with y_k ≥ c > 0. So every contact row vanishes: (ε, d) is a flex.
+
+*Step 2 (rigidity).*
+- By R3, the restriction of a flex to each interface piece (2 + 3 + 2 layers) and to each 3-layer FCC window is d = c + w z with ε = −sym(w ẑᵀ), w ∈ span(x̂, ŷ). That kernel is exactly 5-dimensional and contains no in-plane strain.
+- ε is global, so w is the same on every window. Windows overlap in at least one full layer, so c agrees along the chain. Hence d = c + w z on all of Λ.
+- d → 0 as z → ±∞ forces w = 0 and c = 0, so d ≡ 0 and ε = 0. ∎
+
+*Corollary.* The a⁵b/ab block laminate (blocks (3,5) and (3,6)) is a saturated, strictly jammed, infinite packing. If its vertical variance indeed grows like R^{3+0.67} (numerics, §6.5), it is a counterexample to the Torquato–Stillinger conjecture.
+
+
+## 8. Extension to thin slabs: n_k ≥ 3
+
+1. **Joint stress (R2b, `stress_joint.py`, `cert_R2b.py`).**
+   - Blocks (3,3), (3,4) and (3,5) have 171, 213 and 255 contacts. In all three, the 66 contacts touching G1 correspond one to one: same sphere roles, same r.
+   - A joint positive self-stress exists in which these 66 forces are *identical* across the three block types, and (3,5) is layer-compatible and isotropic as in R2.
+   - Rigorous check: after substituting the shared variables there are 474 equations in 510 unknowns, of rank 341. All 133 dropped rows are exact identities:
+     - (a) 120: G1 balance rows of blocks 3 and 4 are identical to those of block 5.
+     - (b) 6: the sum of all balances in a periodic packing vanishes, which fixes one G2 sphere per block for blocks 3 and 4.
+     - (c) 3: layer-2 equilibrium for the matching rows, as in R2.
+     - (d) 4: ε_xz and ε_yz rows of blocks 3 and 4. Here Σ y r_a r_z = H·(traction across a horizontal cut). Equilibrium makes the traction independent of the cut, and a cut just below G1 crosses only shared contacts, so every block imposes the same condition.
+   - The 341 × 341 interval Krawczyk solve succeeds, with min y ≥ 0.998.
+   - Note: the self-stress is very heterogeneous (max/min ≈ 6·10⁶ at an LP vertex). With y ≥ 1 HiGHS reports "unknown"; y ≥ 10⁻³ (equivalent by homogeneity) solves.
+2. **Gluing.**
+   - Each G1 sphere sees only shared forces, and each G2 sphere sees its own block's forces plus shared forces, so every sequence over {3, 4, 5, …} is in equilibrium.
+   - Each block's virial is isotropic: diag and xy rows are kept, and xz/yz follow from (d).
+3. **Rigidity (R3).**
+   - Every interface piece has the same geometry for all n. For n = 3 consecutive pieces share slab layer 1; for n = 4 the FCC window (layers 1–3) bridges them.
+   - Since ε, and hence w, is global, overlap in a single layer is enough to make the translations c agree.
+4. **R1/R4.**
+   - The cyclic sequence [3,3,4,4,5,5,3,5,4,3] contains every ordered adjacent pair from {3,4,5}; blocks with n ≥ 6 are locally identical to n = 5.
+   - R1: 483 spheres, 2088 contacts (= Σ(171 + 42(n−3))), non-contact d² − 1 ≥ 2.1e-6.
+   - R4: hole radius ≤ 0.784.
+   - Fix made along the way: pair enumeration now uses an LLL-reduced basis, and image coefficients are mapped back to the original basis. Before the fix, very skewed cells could miss images. The old runs found the same contact counts; all certificates were rerun after the fix.
+
+**Result.** §6 and §7 hold for every block sequence with n_k ≥ 3, finite periodic or bi-infinite. They cover the whole SLP-found family, including the σ³(a) blocks (3, 5).
