@@ -1,6 +1,7 @@
 import TorquatoStillinger.Kendall.HorizLS
 import TorquatoStillinger.Kendall.Ball3
 import TorquatoStillinger.Kendall.Box
+import Mathlib.Algebra.Module.ZLattice.Summable
 
 /-!
 # Horizontal part in three dimensions
@@ -769,6 +770,80 @@ lemma Ghat_sq_le {R : ℝ} (hR : 0 ≤ R) (P ξ₁ ξ₂ : ℝ) (n1 : ℤ) {m : 
   have hb' : |ball3F R (n1 / P) ξ₁ ξ₂| ≤ R / (π * m ^ 2) + 1 / (2 * π ^ 2 * m ^ 3) :=
     hb.trans (by linarith)
   rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hb' 2
+
+/-! ### Lattice weights in `ℤ³` -/
+
+lemma summable_Z3 : Summable (fun v : Fin 3 → ℤ => ‖v‖ ^ (-4 : ℝ)) := by
+  set b := Pi.basisFun ℝ (Fin 3)
+  set L := Submodule.span ℤ (Set.range b)
+  have hL : Module.finrank ℤ L = 3 := by
+    rw [ZLattice.rank ℝ L]; simp
+  have hs := ZLattice.summable_norm_rpow (L := L) (-4) (by rw [hL]; norm_num)
+  set φ : (Fin 3 → ℤ) → L := fun v => ⟨fun i => (v i : ℝ), by
+    rw [show (fun i => (v i : ℝ)) = ∑ i, (v i) • b i by
+      ext j; simp [b, Pi.basisFun_apply, Finset.sum_apply, Pi.single_apply]]
+    exact Submodule.sum_mem _ (fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))⟩
+  have hφ : Function.Injective φ := by
+    intro v w h
+    funext i
+    have := congrFun (congrArg Subtype.val h) i
+    simp only [φ] at this; exact_mod_cast this
+  refine (hs.comp_injective hφ).congr (fun v => ?_)
+  simp only [Function.comp, φ]
+  congr 1
+
+/-- The block weight `m = max(|k₀|/T₁, |k₁|/T₂, |j| - 1)`. -/
+def mk3 (T₁ T₂ : ℝ) (k : Fin 2 → ℤ) (j : ℤ) : ℝ :=
+  max (max (|(k 0 : ℝ)| / T₁) (|(k 1 : ℝ)| / T₂)) (|(j : ℝ)| - 1)
+
+/-- The constant in `m ≥ c ‖(k, j)‖`. -/
+def c3 (T₁ T₂ : ℝ) : ℝ := min (min (1 / T₁) (1 / T₂)) (1 / 2)
+
+lemma c3_pos (h1 : 0 < T₁) (h2 : 0 < T₂) : 0 < c3 T₁ T₂ :=
+  lt_min (lt_min (by positivity) (by positivity)) (by norm_num)
+
+lemma mk3_ge (h1 : 0 < T₁) (h2 : 0 < T₂) (k : Fin 2 → ℤ) (hk : k ≠ 0) (j : ℤ) :
+    c3 T₁ T₂ * ‖(![k 0, k 1, j] : Fin 3 → ℤ)‖ ≤ mk3 T₁ T₂ k j := by
+  set c := c3 T₁ T₂
+  have hc := c3_pos h1 h2
+  have hc1 : c ≤ 1 / T₁ := le_trans (min_le_left _ _) (min_le_left _ _)
+  have hc2 : c ≤ 1 / T₂ := le_trans (min_le_left _ _) (min_le_right _ _)
+  have hc3 : c ≤ 1 / 2 := min_le_right _ _
+  have hA0 : c * |(k 0 : ℝ)| ≤ mk3 T₁ T₂ k j := by
+    refine le_trans ?_ (le_trans (le_max_left _ _) (le_max_left _ _))
+    rw [div_eq_mul_one_div, mul_comm]; exact mul_le_mul_of_nonneg_left hc1 (abs_nonneg _)
+  have hA1 : c * |(k 1 : ℝ)| ≤ mk3 T₁ T₂ k j := by
+    refine le_trans ?_ (le_trans (le_max_right _ _) (le_max_left _ _))
+    rw [div_eq_mul_one_div, mul_comm]; exact mul_le_mul_of_nonneg_left hc2 (abs_nonneg _)
+  have hkn : (1 : ℝ) ≤ max |(k 0 : ℝ)| |(k 1 : ℝ)| := by
+    by_contra hlt; push Not at hlt
+    have a0 : |k 0| < 1 := by exact_mod_cast (lt_of_le_of_lt (le_max_left _ _) hlt)
+    have a1 : |k 1| < 1 := by exact_mod_cast (lt_of_le_of_lt (le_max_right _ _) hlt)
+    apply hk; funext i; fin_cases i
+    · simp only [Fin.zero_eta, Pi.zero_apply]; exact abs_lt.mp a0 |>.elim (fun h1 h2 => by omega)
+    · simp only [Fin.mk_one, Pi.zero_apply]; exact abs_lt.mp a1 |>.elim (fun h1 h2 => by omega)
+  have hAk : c * max |(k 0 : ℝ)| |(k 1 : ℝ)| ≤ mk3 T₁ T₂ k j := by
+    rcases le_total |(k 0 : ℝ)| |(k 1 : ℝ)| with h | h
+    · rw [max_eq_right h]; exact hA1
+    · rw [max_eq_left h]; exact hA0
+  have hB : c * |(j : ℝ)| ≤ mk3 T₁ T₂ k j := by
+    rcases le_or_gt 2 |(j : ℝ)| with hj | hj
+    · refine le_trans ?_ (le_max_right _ _)
+      have := mul_le_mul_of_nonneg_right hc3 (abs_nonneg (j : ℝ)); linarith
+    · have hj1 : |(j : ℝ)| ≤ 1 := by
+        have : |j| < 2 := by exact_mod_cast hj
+        have : |j| ≤ 1 := by omega
+        exact_mod_cast this
+      exact le_trans (mul_le_mul_of_nonneg_left (hj1.trans hkn) hc.le) hAk
+  rw [← le_div_iff₀' hc]
+  refine (pi_norm_le_iff_of_nonneg (by have := le_trans (by positivity) hA0; positivity)).mpr (fun i => ?_)
+  rw [le_div_iff₀' hc]
+  fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Int.norm_eq_abs]; push_cast; exact hA0
+  · simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Int.norm_eq_abs]; push_cast; exact hA1
+  · simp only [Int.norm_eq_abs]
+    show c * |(((![k 0, k 1, j] : Fin 3 → ℤ) 2 : ℤ) : ℝ)| ≤ _
+    simp only [Matrix.cons_val_two, Matrix.cons_val_one, Matrix.head_cons]; exact hB
 
 end
 
