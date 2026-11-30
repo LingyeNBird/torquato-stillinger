@@ -12,6 +12,7 @@ import TorquatoStillinger.Pisot.PisotRate
 import TorquatoStillinger.Pisot.PisotRateLog
 import TorquatoStillinger.Laminate3D.Main
 import TorquatoStillinger.Kendall.Parseval
+import TorquatoStillinger.Laminate3D.PlaneKendall
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -152,3 +153,9 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.FK_coeff
 #print axioms TorquatoStillinger.ICdisk_sq_bound
 #print axioms TorquatoStillinger.kendall_crystal
+#print axioms TorquatoStillinger.ballCount_crystal
+#print axioms TorquatoStillinger.crystal_boxVar
+#print axioms TorquatoStillinger.sigma7_eq_lattice
+#print axioms TorquatoStillinger.sigma7_latInj
+#print axioms TorquatoStillinger.plane_kendall
+#print axioms TorquatoStillinger.plane_bound_lin

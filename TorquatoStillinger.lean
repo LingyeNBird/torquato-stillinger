@@ -12,3 +12,4 @@ import TorquatoStillinger.Pisot.PisotRate
 import TorquatoStillinger.Pisot.PisotRateLog
 import TorquatoStillinger.Laminate3D.Main
 import TorquatoStillinger.Kendall.Parseval
+import TorquatoStillinger.Laminate3D.PlaneKendall

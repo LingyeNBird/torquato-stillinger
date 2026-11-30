@@ -79,6 +79,8 @@ MODULES=(
   "TorquatoStillinger.Kendall.Crystal"
   "TorquatoStillinger.Kendall.Coeff"
   "TorquatoStillinger.Kendall.Parseval"
+  "TorquatoStillinger.Kendall.Box"
+  "TorquatoStillinger.Laminate3D.PlaneKendall"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
