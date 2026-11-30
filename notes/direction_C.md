@@ -206,3 +206,48 @@ Here B_{a,b} is a finite sum over the boundedly many spheres adjacent to the two
    - Fix made along the way: pair enumeration now uses an LLL-reduced basis, and image coefficients are mapped back to the original basis. Before the fix, very skewed cells could miss images. The old runs found the same contact counts; all certificates were rerun after the fix.
 
 **Result.** §6 and §7 hold for every block sequence with n_k ≥ 3, finite periodic or bi-infinite. They cover the whole SLP-found family, including the σ³(a) blocks (3, 5).
+
+## 9. Towards a rigorous non-hyperuniformity proof (item 1)
+
+**Observation.** The Lean proofs for a⁵b/ab (`Laminate3D`) and aaab/ab (`Q2`) do *not* fundamentally need eigen-lengths.
+- **Vertical part.** Use aligned windows: R = (4L_a + L_b)/2, W₁ = [L_a + R, 2L_a + R], W₂ = W₁ + L_a, where L_x = |σ^K(x)|.
+  - Every kernel breakpoint lies on a level-K supertile boundary of σ^{K+2}(a). This is purely combinatorial and holds for any tile lengths.
+  - On each such supertile the kernel H_{W₂} − H_{W₁} is a cubic polynomial, so the window difference D_K is an exact polynomial in supertile moments.
+  - Those moments obey linear recursions for arbitrary block heights and arbitrary internal plane lists.
+- **Horizontal part.** `Q2` controls in-plane errors per plane with Kendall's bound O(ρ), not with the large sieve.
+  - In the Σ7 packing every sphere orbit (one sphere per CSL cell) is a translate of the CSL lattice inside one horizontal plane, so the per-plane bound applies.
+  - Separation of planes is not needed, only a bound on the number of planes per unit height.
+
+**Numerics (`experiments/window_general.py`, `window_dep.py`).**
+
+D_K / (λ₂^K λ₁^{3K}) converges, with λ₁,₂ = 3 ± √5:
+
+| case | limit |
+|---|---|
+| Lean eigen-length case | 57 + 25√5 = 112.90 (reproduced) |
+| ℓ_a = 1.3, ℓ_b = 1, unit masses | 1.2346 |
+| Σ7 blocks a = (3,5), b = (3,6) | about 265.6 (265.27 at K = 4, increasing) |
+
+The limit C:
+- does not depend on where planes sit inside a block (moving them changes C only at order 3e-6 at K = 5, and the change decays);
+- scales like ℓ³;
+- is proportional to (m_a ℓ_b − m_b ℓ_a).
+
+The fit, which is exact in the eigen case, is
+
+  **C = −(17 + 8√5)/20 · (ℓ_a + (√5 − 2) ℓ_b)² · (m_a ℓ_b − m_b ℓ_a).**
+
+For ℓ_a, ℓ_b > 0 the factor (ℓ_a + (√5 − 2) ℓ_b)² is positive, so C ≠ 0 ⇔ the two block types have different mass per height.
+- Σ7 blocks: m_a ℓ_b − m_b ℓ_a = 56·7.640679 − 63·6.824183 = −2.0455, giving C ≈ 265.6.
+
+**Conjectured theorem (generic block laminate).**
+- Setting: an a⁵b/ab stacking of two block types with heights ℓ_a, ℓ_b > 0 and finitely many lattice-translate planes per block.
+- Claim: if m_a ℓ_b ≠ m_b ℓ_a, the stacking is not hyperuniform in 3D.
+- Mechanism: the vertical window difference grows like λ₂^K λ₁^{3K}, so Var ≳ R^{4 + 2β} with 4 + 2β = 3.67 > 3. The horizontal part is O(R³) by per-plane Kendall.
+- Applied to the Σ7 blocks, this would make the certified jammed packing of §§6–8 a counterexample to the Torquato–Stillinger conjecture.
+
+**Remaining steps.**
+1. Exact closed form of D_K for generic (ℓ, m, offsets).
+   - Ansatz: each supertile moment is a combination of λ₁^{aK} λ₂^{bK}. Prove it by induction (sympy), then read off the leading term (the formula above) and bound the rest.
+   - Independence from internal offsets: in the limit, Σ_blocks φ′·(dipole) cancels because ∫φ′ = 0. The error is about (bounded discrepancy) × R² ~ λ₁^{2K}, which is ≪ λ₂^K λ₁^{3K} since λ₁λ₂ = 4 > 1.
+2. Lean: parametrise `Laminate3D` (Subst / FixedPoint / Window / Vertical / Model / Main) by block data. Model generalisation: planes = lattice translates with bounded multiplicity, using per-plane `kendall_crystal`.
