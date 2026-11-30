@@ -97,6 +97,44 @@ lemma vert_bound {R y M : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ M) (B : ℕ) (hB : M
     nlinarith
   nlinarith
 
+/-! ### Splitting at a fixed height -/
+
+lemma slice_split {M R y μ : ℝ} (hM : 0 < M) (hR : 0 ≤ R) (hy : |y| ≤ M) (B : ℕ) :
+    ∫ u in sqBox M, ((ballCount3 lam3D (y, u) R : ℝ) - μ) ^ 2 ≤
+      2 * (2 * M) ^ 2 * (kap2 * Svert R B y - μ) ^ 2 +
+        2 * ∫ u in sqBox M, ((ballCount3 lam3D (y, u) R : ℝ) - kap2 * Svert R B y) ^ 2 := by
+  have hint1 := integrableOn_slice M R μ y hM.le hR hy
+  have hint2 := integrableOn_slice M R (kap2 * Svert R B y) y hM.le hR hy
+  have hbox : MeasurableSet (sqBox M) := measurableSet_Icc.prod measurableSet_Icc
+  have hfin : volume (sqBox M) ≠ ⊤ := by
+    unfold sqBox; rw [Measure.volume_eq_prod, Measure.prod_prod]
+    exact ENNReal.mul_ne_top (by simp) (by simp)
+  have hc : IntegrableOn (fun _ : Vec2 => 2 * (kap2 * Svert R B y - μ) ^ 2) (sqBox M) :=
+    integrableOn_const hfin
+  have hmono := setIntegral_mono_on hint1 (hc.add (hint2.const_mul 2)) hbox
+    (fun u _ => by
+      show ((ballCount3 lam3D (y, u) R : ℝ) - μ) ^ 2 ≤
+        2 * (kap2 * Svert R B y - μ) ^ 2 + 2 * ((ballCount3 lam3D (y, u) R : ℝ) - kap2 * Svert R B y) ^ 2
+      nlinarith [sq_nonneg ((kap2 * Svert R B y - μ) - ((ballCount3 lam3D (y, u) R : ℝ) - kap2 * Svert R B y))])
+  simp only [Pi.add_apply] at hmono
+  rw [integral_add hc (hint2.const_mul 2), setIntegral_const,
+    sqBox_real_volume M hM.le, smul_eq_mul, MeasureTheory.integral_const_mul] at hmono
+  linarith
+
+lemma gTor_shift_le {R M P : ℝ} (hR : 0 ≤ R) (B : ℕ) (hP : 0 < P) (hMP : 2 * M ≤ P) (hM : 0 ≤ M) :
+    ∫ y in (-M)..M, gTor R B P (y / P + 1 / 2) ≤ P * ∫ y' in (0 : ℝ)..1, gTor R B P y' := by
+  have hgm : Measurable (fun y => gTor R B P (y / P + 1 / 2)) :=
+    (gTor_meas R B P).comp (by fun_prop)
+  have hgi : ∀ a b : ℝ, IntervalIntegrable (fun y => gTor R B P (y / P + 1 / 2)) volume a b := fun a b =>
+    bounded_interval_integrable hgm (CFt R B ^ 2) (fun y => by
+      rw [abs_of_nonneg (gTor_bounds hR B P _).1]; exact (gTor_bounds hR B P _).2) a b
+  have hmono := intervalIntegral.integral_mono_interval (μ := volume) (c := -(P / 2)) (d := P / 2)
+    (show -(P / 2) ≤ -M by linarith) (show -M ≤ M by linarith) (show M ≤ P / 2 by linarith)
+    (Filter.Eventually.of_forall (fun y => (gTor_bounds hR B P _).1)) (hgi _ _)
+  refine hmono.trans (le_of_eq ?_)
+  rw [intervalIntegral.integral_comp_div_add (fun y' => gTor R B P y') hP.ne' (1 / 2), smul_eq_mul]
+  congr 2 <;> field_simp <;> ring
+
 end
 
 end TorquatoStillinger.TM3
