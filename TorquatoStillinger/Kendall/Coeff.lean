@@ -144,6 +144,68 @@ theorem coeff_cK (τ : Trig) (h1 : 0 < T₁) (h2 : 0 < T₂) (hρ : 0 ≤ ρ) (n
   obtain ⟨⟨c1, c1'⟩, ⟨c2, c2'⟩⟩ := hK b hb
   exact unfold2 τ h1 h2 hρ b.1 b.2 n₁ n₂ K c1 c1' c2 c2'
 
+/-! ### Trigonometric expansion -/
+
+/-- Iterated integral of `c₁ gC - c₂ gS` (or any bounded jointly measurable combination). -/
+lemma iter_lin (g h : ℝ → ℝ → ℝ) (hg : Measurable (uncurry g)) (hh : Measurable (uncurry h))
+    (hgb : ∀ x y, |g x y| ≤ 1) (hhb : ∀ x y, |h x y| ≤ 1) (c₁ c₂ : ℝ) {a b : ℝ} (hab : a ≤ b) :
+    ∫ x in a..b, ∫ y in a..b, (c₁ * g x y + c₂ * h x y) =
+      c₁ * (∫ x in a..b, ∫ y in a..b, g x y) + c₂ * (∫ x in a..b, ∫ y in a..b, h x y) := by
+  have hi : ∀ (k : ℝ → ℝ → ℝ), Measurable (uncurry k) → (∀ x y, |k x y| ≤ 1) → ∀ x,
+      IntervalIntegrable (k x) volume a b := fun k hk hkb x =>
+    bounded_interval_integrable (hk.comp (measurable_const.prodMk measurable_id)) 1 (fun y => hkb x y) a b
+  have ho : ∀ (k : ℝ → ℝ → ℝ), Measurable (uncurry k) → (∀ x y, |k x y| ≤ 1) →
+      IntervalIntegrable (fun x => ∫ y in a..b, k x y) volume a b := by
+    intro k hk hkb
+    apply bounded_interval_integrable (meas_param k hk hab) (b - a)
+    intro x
+    have := norm_integral_le_of_norm_le_const (a := a) (b := b) (C := 1) (f := k x)
+      (fun y _ => by rw [Real.norm_eq_abs]; exact hkb x y)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by linarith : 0 ≤ b - a)] at this; linarith
+  have inner : ∀ x, ∫ y in a..b, (c₁ * g x y + c₂ * h x y) =
+      c₁ * (∫ y in a..b, g x y) + c₂ * ∫ y in a..b, h x y := by
+    intro x
+    rw [intervalIntegral.integral_add ((hi g hg hgb x).const_mul c₁) ((hi h hh hhb x).const_mul c₂),
+      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  simp_rw [inner]
+  rw [intervalIntegral.integral_add ((ho g hg hgb).const_mul c₁) ((ho h hh hhb).const_mul c₂),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+
+/-- `I_C(ξ) = ∫∫_{[-ρ,ρ]²} gC`. -/
+def ICdisk (ρ ξ₁ ξ₂ : ℝ) : ℝ := ∫ v₁ in (-ρ)..ρ, ∫ v₂ in (-ρ)..ρ, gC ρ ξ₁ ξ₂ v₁ v₂
+
+lemma expand_basis (τ : Trig) (hcos : τ = trigCos ∨ τ = trigSin) (ρ ξ₁ ξ₂ b₁ b₂ : ℝ) (hρ : 0 ≤ ρ) :
+    ∫ v₁ in (-ρ)..ρ, ∫ v₂ in (-ρ)..ρ,
+        τ.θ (2 * π * (ξ₁ * (v₁ + b₁) + ξ₂ * (v₂ + b₂))) * psiD ρ v₁ v₂ =
+      τ.θ (2 * π * (ξ₁ * b₁ + ξ₂ * b₂)) * ICdisk ρ ξ₁ ξ₂ := by
+  set B := 2 * π * (ξ₁ * b₁ + ξ₂ * b₂)
+  have hS : ∫ v₁ in (-ρ)..ρ, ∫ v₂ in (-ρ)..ρ, gS ρ ξ₁ ξ₂ v₁ v₂ = 0 := double_S hρ ξ₁ ξ₂
+  rcases hcos with h | h <;> subst h
+  · have e : ∀ v₁ v₂, trigCos.θ (2 * π * (ξ₁ * (v₁ + b₁) + ξ₂ * (v₂ + b₂))) * psiD ρ v₁ v₂ =
+        Real.cos B * gC ρ ξ₁ ξ₂ v₁ v₂ + (-Real.sin B) * gS ρ ξ₁ ξ₂ v₁ v₂ := by
+      intro v₁ v₂
+      simp only [trigCos, gC, gS, psiD]
+      split_ifs
+      · rw [show 2 * π * (ξ₁ * (v₁ + b₁) + ξ₂ * (v₂ + b₂)) = 2 * π * (ξ₁ * v₁ + ξ₂ * v₂) + B by ring,
+          Real.cos_add]; ring
+      · ring
+    simp_rw [e]
+    rw [iter_lin _ _ (gC_meas ρ ξ₁ ξ₂) (gS_meas ρ ξ₁ ξ₂) (abs_gC_le ρ ξ₁ ξ₂) (abs_gS_le ρ ξ₁ ξ₂) _ _
+      (by linarith), hS]
+    simp [ICdisk, trigCos]
+  · have e : ∀ v₁ v₂, trigSin.θ (2 * π * (ξ₁ * (v₁ + b₁) + ξ₂ * (v₂ + b₂))) * psiD ρ v₁ v₂ =
+        Real.sin B * gC ρ ξ₁ ξ₂ v₁ v₂ + Real.cos B * gS ρ ξ₁ ξ₂ v₁ v₂ := by
+      intro v₁ v₂
+      simp only [trigSin, gC, gS, psiD]
+      split_ifs
+      · rw [show 2 * π * (ξ₁ * (v₁ + b₁) + ξ₂ * (v₂ + b₂)) = 2 * π * (ξ₁ * v₁ + ξ₂ * v₂) + B by ring,
+          Real.sin_add]; ring
+      · ring
+    simp_rw [e]
+    rw [iter_lin _ _ (gC_meas ρ ξ₁ ξ₂) (gS_meas ρ ξ₁ ξ₂) (abs_gC_le ρ ξ₁ ξ₂) (abs_gS_le ρ ξ₁ ξ₂) _ _
+      (by linarith), hS]
+    simp [ICdisk, trigSin]
+
 end
 
 end TorquatoStillinger
