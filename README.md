@@ -94,7 +94,7 @@ Numerical evidence for the conjectured sharp criterion (hyperuniform ⇔ `|λ₂
 
 ## Extension: Hyperuniformity Criterion (Pisot Direction)
 
-`TorquatoStillinger/Pisot/` (12 modules, ~3,000 lines, zero `sorry`) proves the converse direction
+`TorquatoStillinger/Pisot/` (15 modules, ~4,000 lines, zero `sorry`) proves the converse direction
 for Σ7 laminates. Write the disk count as `N - μ = A(x₂) + E(x)`, where `A` sums the row chords
 against the mean and `E` is the exact lattice-point (sawtooth) error.
 
@@ -107,13 +107,21 @@ against the mean and `E` is the exact lattice-point (sawtooth) error.
   uniform Cesàro means of `W_n = m_λ(ω_n) - S_{n+1} h(ω_n)`. The proof uses block Taylor estimates
   in the bulk, monotone edges, and Abel summation against the monotone `G'`.
 * **Criterion** (`hyperuniform_of_vertHyp`): `VertHyp ω λ ⇒ IsHyperuniformDeterministic`.
-* **Instances**: `periodic_hyperuniform` (the order `(AB)^ℤ`) and `thueMorse_hyperuniform` (the
-  two-sided Thue–Morse order, a Pisot substitution with `λ₂ = 0`) are proved via the
-  pair-balanced criterion `vertHyp_of_pairs`.
+* **(B)+(U) criterion** (`hyperuniform_of_bounded_uniform`): if the `ψ_λ`-primitive `S` is bounded
+  and has a uniform Cesàro mean (and `ψ_λ(a) ≠ ψ_λ(b)`), the packing is hyperuniform.
+* **Instances**:
+  * `periodic_hyperuniform` (the order `(AB)^ℤ`) and `thueMorse_hyperuniform` (the two-sided
+    Thue–Morse order, a substitution with `λ₂ = 0`), both via the pair-balanced criterion
+    `vertHyp_of_pairs`;
+  * `fibonacci_hyperuniform`: the two-sided Fibonacci order (`a ↦ ab, b ↦ a`, `λ₂ = (1-√5)/2`).
+    (B) follows from the prefix bound `|Σψ| ≤ P/(1-|λ₂|)`. (U) follows from geometric convergence
+    of the supertile averages (`qF_limit`) and a supertile window decomposition (`tiles_window`).
 
 Together with the non-Pisot theorem, this gives the two sides of the conjectured sharp criterion
-`hyperuniform ⇔ |λ₂| < 1`. For general Pisot substitutions such as Fibonacci, checking `VertHyp`
-is currently a paper argument (`notes/pisot_hyperuniform.md`, §3).
+`hyperuniform ⇔ |λ₂| < 1`. Both sides are now witnessed in Lean by genuine non-trivial
+substitutions: non-hyperuniform for `abbbb/a` (`|λ₂| ≈ 1.56`) and hyperuniform for Fibonacci
+(`|λ₂| ≈ 0.618`). The general statement for arbitrary two-letter substitutions remains a paper
+argument.
 
 ---
 
@@ -157,7 +165,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 48 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 53 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

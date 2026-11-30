@@ -42,6 +42,9 @@ MODULES=(
   "TorquatoStillinger.Pisot.VerticalMain"
   "TorquatoStillinger.Pisot.Criterion"
   "TorquatoStillinger.Pisot.Instances"
+  "TorquatoStillinger.Pisot.Reduction"
+  "TorquatoStillinger.Pisot.FibSubst"
+  "TorquatoStillinger.Pisot.FibTwoSided"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

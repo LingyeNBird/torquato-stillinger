@@ -140,4 +140,9 @@ Lean 中已完成，零 `sorry`，只用标准公理：
 * `periodic_hyperuniform`、`thueMorse_hyperuniform`：用“成对平衡”判据 `vertHyp_of_pairs` 证明，
   所需的原函数都有显式的奇偶公式。
 
-尚未形式化：一般 Pisot 替换（比如 Fibonacci）满足 `VertHyp` 的证明，即第 3 节的超块收缩论证。
+* `hyperuniform_of_bounded_uniform`：第 2 节 (B)+(U) ⇒ 超均匀的约化，已形式化（`Reduction.lean`）。
+* `fibonacci_hyperuniform`：双边 Fibonacci 排列超均匀（`FibSubst.lean`、`FibTwoSided.lean`）。
+  (B) 来自前缀界 B_{j+1} ≤ |λ₂|B_j + P；(U) 来自超块平均 q_j 的几何收敛
+  （|q_{j+1}(a) − q_{j+1}(b)| ≤ ½(|q_j(a) − q_j(b)| + |λ₂|^j P)），再对 σ^j(Y) 的任意窗口做超块分解。
+
+尚未形式化：任意两字母 Pisot 替换的一般定理（证明结构与 Fibonacci 相同，需要把替换参数化）。

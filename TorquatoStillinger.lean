@@ -2,3 +2,4 @@ import TorquatoStillinger.Main
 import TorquatoStillinger.NonPisot.Main
 import TorquatoStillinger.NonPisot.PackingRepetitive
 import TorquatoStillinger.Pisot.Instances
+import TorquatoStillinger.Pisot.FibTwoSided

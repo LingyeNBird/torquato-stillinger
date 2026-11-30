@@ -2,6 +2,7 @@ import TorquatoStillinger.Main
 import TorquatoStillinger.NonPisot.Main
 import TorquatoStillinger.NonPisot.PackingRepetitive
 import TorquatoStillinger.Pisot.Instances
+import TorquatoStillinger.Pisot.FibTwoSided
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -79,3 +80,8 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.hyperuniform_of_vertHyp
 #print axioms TorquatoStillinger.periodic_hyperuniform
 #print axioms TorquatoStillinger.thueMorse_hyperuniform
+#print axioms TorquatoStillinger.hyperuniform_of_bounded_uniform
+#print axioms TorquatoStillinger.qF_limit
+#print axioms TorquatoStillinger.SF_bounded
+#print axioms TorquatoStillinger.SF_uniform
+#print axioms TorquatoStillinger.fibonacci_hyperuniform
