@@ -231,6 +231,103 @@ lemma Fsum_eq_hY {R y P : ℝ} (hR : 0 ≤ R) (B : ℕ)
   · push Not at hnear
     rw [Real.sqrt_eq_zero'.mpr (by linarith), cKc_zero_radius _ x₁ x₂ hx]; ring
 
+/-- The torus profile `g(y') = ∫∫ Fsum(y')²`. -/
+def gTor (R : ℝ) (B : ℕ) (P y' : ℝ) : ℝ :=
+  ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1,
+    Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂ ^ 2
+
+lemma H2 {R y P : ℝ} (hR : 0 ≤ R) (B : ℕ)
+    (hfar : ∀ n ∈ Finset.Icc (-(B : ℤ)) B, |y - Y3 n| + R < P) :
+    ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, hY R y B x₁ x₂ ^ 2 = gTor R B P (y / P + 1 / 2) := by
+  unfold gTor
+  have hnull : volume (↑(S1 (KTM R)) : Set ℝ) = 0 := (S1 (KTM R)).finite_toSet.measure_zero volume
+  refine intervalIntegral.integral_congr_ae ?_
+  filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with x₁ hx₁ _
+  refine intervalIntegral.integral_congr (fun x₂ _ => ?_)
+  show hY R y B x₁ x₂ ^ 2 = _
+  rw [Fsum_eq_hY hR B hfar x₁ x₂ hx₁]
+
+lemma gTor_meas (R : ℝ) (B : ℕ) (P : ℝ) : Measurable (gTor R B P) := by
+  unfold gTor
+  have hj := (FH3_meas (bs := bs7) (T₁ := L) (T₂ := T7) (K := KTM R) (N := 2 * B + 1) (Kc := 1)
+    (Y := Ytor B P) (P := P) (R := R)).pow_const 2
+  have hin : Measurable (fun p : ℝ × ℝ => ∫ x₂ in (0 : ℝ)..1,
+      Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R p.1) p.2 x₂ ^ 2) := by
+    refine meas_param_gen (fun (p : ℝ × ℝ) x₂ =>
+      Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R p.1) p.2 x₂ ^ 2) ?_ zero_le_one
+    have e : (uncurry fun (p : ℝ × ℝ) x₂ =>
+        Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R p.1) p.2 x₂ ^ 2) =
+        (fun p : ℝ × ℝ × ℝ => Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R p.1) p.2.1 p.2.2 ^ 2) ∘
+          (fun q : (ℝ × ℝ) × ℝ => (q.1.1, (q.1.2, q.2))) := by funext q; rfl
+    rw [e]; exact hj.comp (by fun_prop)
+  exact meas_param (fun y' x₁ => ∫ x₂ in (0 : ℝ)..1,
+    Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂ ^ 2) hin zero_le_one
+
+/-- Uniform bound for the torus `Fsum`. -/
+def CFt (R : ℝ) (B : ℕ) : ℝ :=
+  ∑ q ∈ I3 (2 * B + 1) 1, (Cb bs7 (KTM R) + bs7.card * (Real.pi * R ^ 2) / (L * T7))
+
+lemma Fsum_tor_abs {R : ℝ} (hR : 0 ≤ R) (B : ℕ) (P y' x₁ x₂ : ℝ) :
+    |Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂| ≤ CFt R B := by
+  refine (Fsum_abs x₁ x₂).trans (Finset.sum_le_sum (fun q _ => ?_))
+  have hq := rho3_bounds (Y := Ytor B P) (P := P) hR y' q
+  have hL := L_pos; have hT := T7_pos
+  rw [abs_of_nonneg (by have := Real.pi_pos; positivity)]
+  have : bs7.card * (Real.pi * rho3 (Ytor B P) P R y' q ^ 2) / (L * T7) ≤ bs7.card * (Real.pi * R ^ 2) / (L * T7) := by
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq.1 hq.2 2) Real.pi_pos.le
+  linarith
+
+lemma gTor_bounds {R : ℝ} (hR : 0 ≤ R) (B : ℕ) (P y' : ℝ) :
+    0 ≤ gTor R B P y' ∧ gTor R B P y' ≤ CFt R B ^ 2 := by
+  unfold gTor
+  constructor
+  · exact intervalIntegral.integral_nonneg zero_le_one (fun x₁ _ =>
+      intervalIntegral.integral_nonneg zero_le_one (fun x₂ _ => sq_nonneg _))
+  · have hin : ∀ x₁, ∫ x₂ in (0 : ℝ)..1,
+        Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂ ^ 2 ≤ CFt R B ^ 2 := by
+      intro x₁
+      have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := CFt R B ^ 2)
+        (f := fun x₂ => Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂ ^ 2)
+        (fun x₂ _ => by
+          rw [Real.norm_eq_abs, abs_pow]
+          exact pow_le_pow_left₀ (abs_nonneg _) (Fsum_tor_abs hR B P y' x₁ x₂) 2)
+      simp only [sub_zero, abs_one, mul_one, Real.norm_eq_abs] at this
+      exact (le_abs_self _).trans this
+    have := intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := 1) (C := CFt R B ^ 2)
+      (f := fun x₁ => ∫ x₂ in (0 : ℝ)..1,
+        Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R y') x₁ x₂ ^ 2)
+      (fun x₁ _ => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (intervalIntegral.integral_nonneg zero_le_one
+          (fun x₂ _ => sq_nonneg _))]
+        exact hin x₁)
+    simp only [sub_zero, abs_one, mul_one, Real.norm_eq_abs] at this
+    exact (le_abs_self _).trans this
+
+/-- **H3.** Integration over the heights. -/
+lemma H3 {R M P : ℝ} (hR : 0 ≤ R) (B : ℕ) (hP : 0 < P) (hMP : 2 * M ≤ P) (hM : 0 ≤ M)
+    (hfar : ∀ y, |y| ≤ M → ∀ n ∈ Finset.Icc (-(B : ℤ)) B, |y - Y3 n| + R < P) :
+    ∫ y in (-M)..M, ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, hY R y B x₁ x₂ ^ 2 ≤
+      P * ∫ y' in (0 : ℝ)..1, gTor R B P y' := by
+  have hcongr : ∫ y in (-M)..M, ∫ x₁ in (0 : ℝ)..1, ∫ x₂ in (0 : ℝ)..1, hY R y B x₁ x₂ ^ 2 =
+      ∫ y in (-M)..M, gTor R B P (y / P + 1 / 2) := by
+    refine intervalIntegral.integral_congr (fun y hy => ?_)
+    rw [Set.uIcc_of_le (by linarith)] at hy
+    exact H2 hR B (hfar y (abs_le.mpr ⟨hy.1, hy.2⟩))
+  rw [hcongr]
+  have hgm : Measurable (fun y => gTor R B P (y / P + 1 / 2)) :=
+    (gTor_meas R B P).comp (by fun_prop)
+  have hgi : ∀ a b : ℝ, IntervalIntegrable (fun y => gTor R B P (y / P + 1 / 2)) volume a b := fun a b =>
+    bounded_interval_integrable hgm (CFt R B ^ 2) (fun y => by
+      rw [abs_of_nonneg (gTor_bounds hR B P _).1]; exact (gTor_bounds hR B P _).2) a b
+  have hmono := intervalIntegral.integral_mono_interval (μ := volume) (c := -(P / 2)) (d := P / 2)
+    (show -(P / 2) ≤ -M by linarith) (show -M ≤ M by linarith) (show M ≤ P / 2 by linarith)
+    (Filter.Eventually.of_forall (fun y => (gTor_bounds hR B P _).1)) (hgi _ _)
+  refine hmono.trans (le_of_eq ?_)
+  rw [intervalIntegral.integral_comp_div_add (fun y' => gTor R B P y') hP.ne' (1 / 2), smul_eq_mul]
+  congr 2 <;> field_simp <;> ring
+
 end
 
 end TorquatoStillinger.TM3
