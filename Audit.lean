@@ -10,6 +10,7 @@ import TorquatoStillinger.Pisot.PDOrder
 import TorquatoStillinger.Pisot.PDSharpMain
 import TorquatoStillinger.Pisot.PisotRate
 import TorquatoStillinger.Pisot.PisotRateLog
+import TorquatoStillinger.Laminate3D.Main
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -129,3 +130,14 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.vertical_rate_log
 #print axioms TorquatoStillinger.var_rate_log
 #print axioms TorquatoStillinger.fibonacci_variance_rate
+
+-- Three dimensions: a Pisot laminate that is not hyperuniform
+#print axioms TorquatoStillinger.mom_closed
+#print axioms TorquatoStillinger.window_diff
+#print axioms TorquatoStillinger.integral_G_eq_Hpw
+#print axioms TorquatoStillinger.occurrence_window
+#print axioms TorquatoStillinger.vert_box_lower
+#print axioms TorquatoStillinger.plane_bound
+#print axioms TorquatoStillinger.ballCount3_eq_planes
+#print axioms TorquatoStillinger.boxVar3_lower
+#print axioms TorquatoStillinger.lam3D_not_hyperuniform

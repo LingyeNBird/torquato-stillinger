@@ -63,6 +63,15 @@ MODULES=(
   "TorquatoStillinger.Pisot.PisotRate"
   "TorquatoStillinger.Pisot.FibRate"
   "TorquatoStillinger.Pisot.PisotRateLog"
+  "TorquatoStillinger.Laminate3D.Subst"
+  "TorquatoStillinger.Laminate3D.Closed"
+  "TorquatoStillinger.Laminate3D.Window"
+  "TorquatoStillinger.Laminate3D.Kernel"
+  "TorquatoStillinger.Laminate3D.FixedPoint"
+  "TorquatoStillinger.Laminate3D.Vertical"
+  "TorquatoStillinger.Laminate3D.Planes"
+  "TorquatoStillinger.Laminate3D.Model"
+  "TorquatoStillinger.Laminate3D.Main"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="

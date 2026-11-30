@@ -45,11 +45,11 @@ for k in range(7):
             return (f"Hpw_left hR0 hW{win} hW{win}' (by linarith)" if (win=="2" and k==0) else
                     (f"Hpw_left hR0 hW{win} hW{win}' (by linarith)" if k<=1 and win=="2" else f"Hpw_right hR0 hW{win} hW{win}' (by linarith)"))
         return f"{lem[piece]} hR0 hW{win} hW{win}' (by linarith) (by linarith)"
-    out.append(f"  have t{k+1} := tile_sum (gDiff K S) ({stl}) ({word}) {cs[0]} {cs[1]} {cs[2]} {cs[3]} (fun h h0 h1 => by\n"
+    out.append(f"  have t{k+1} := tileP_sum (gDiff K S) ({stl}) ({word}) {cs[0]} {cs[1]} {cs[2]} {cs[3]} (fun h h0 h1 => by\n"
                f"    rw [{'hLa' if x=='a' else 'hLb'}] at h1\n"
                f"    rw [hg, {app(w2,'2')}, {app(w1,'1')}]\n"
                f"    unfold Fz; ring)")
-out.append(f"  have tt := tile_zero (gDiff K S) ({tail_l}) (subPN K (List.drop 8 VP)) (fun h h0 _ => by\n"
+out.append(f"  have tt := tileP_zero (gDiff K S) ({tail_l}) (subPN K (List.drop 8 VP)) (fun h h0 _ => by\n"
            f"    rw [hg, Hpw_right hR0 hW2 hW2' (by linarith), Hpw_right hR0 hW1 hW1' (by linarith)]; ring)")
 out.append("  rw [t0, t1, t2, t3, t4, t5, t6, t7, tt]")
 out.append("  rw [h0a, h0b, h1a, h1b, h2a, h2b, h3a, h3b, hLa, hLb]")

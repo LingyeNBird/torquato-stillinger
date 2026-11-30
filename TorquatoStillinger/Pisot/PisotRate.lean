@@ -132,6 +132,23 @@ theorem var_rate_of_vertHypQ (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) 
   rw [show 2 * (C * Real.sqrt (Real.sqrt R) ^ 3) ^ 2 = 2 * C ^ 2 * Real.sqrt (Real.sqrt R) ^ 6 by ring, h6]
   ring
 
+/-- Explicit-box version of `var_rate_of_vertHypQ`: every box with `M ≥ R + L` works. -/
+theorem var_rate_explicit (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (H : VertHypQ ω lam) :
+    ∃ C : ℝ, 0 < C ∧ ∃ R0 : ℝ, 1 ≤ R0 ∧ ∀ R ≥ R0, ∀ M ≥ R + L,
+      boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤ C * (R * Real.sqrt R) := by
+  obtain ⟨C, hC, R0, hR01, hv⟩ := vertical_rate ω lam hlam H
+  refine ⟨2 * C ^ 2 + 64000, by positivity, R0, hR01, fun R hR M hM => ?_⟩
+  have hR1 : 1 ≤ R := le_trans hR01 hR
+  refine le_trans (var_upper_eps' ω lam R hR1 (C * Real.sqrt (Real.sqrt R) ^ 3)
+    (fun y a ha1 _ hcov => hv R hR y a (Kcov R) ha1 hcov) M hM) (le_of_eq ?_)
+  have hR0 : 0 ≤ R := by linarith
+  have h6 : Real.sqrt (Real.sqrt R) ^ 6 = R * Real.sqrt R := by
+    rw [show Real.sqrt (Real.sqrt R) ^ 6 = (Real.sqrt (Real.sqrt R) ^ 2) ^ 3 by ring,
+      Real.sq_sqrt (Real.sqrt_nonneg _), show Real.sqrt R ^ 3 = Real.sqrt R ^ 2 * Real.sqrt R by ring,
+      Real.sq_sqrt hR0]
+  rw [show 2 * (C * Real.sqrt (Real.sqrt R) ^ 3) ^ 2 = 2 * C ^ 2 * Real.sqrt (Real.sqrt R) ^ 6 by ring, h6]
+  ring
+
 /-! ### Instances -/
 
 /-- **Periodic `ABAB…` laminate: `σ²(R) = O(R^{3/2})`.** -/
@@ -140,6 +157,15 @@ theorem periodic_variance_rate :
       boxSpatialVar (Sigma7Packing omegaPer) M R (lamPair * ∫ t in (-R)..R, chordLen R t) ≤
         C * (R * Real.sqrt R) :=
   var_rate_of_vertHypQ omegaPer lamPair lamPair_nonneg
+    (vertHyp_of_pairs omegaPer omegaPer_pair (Fw false) (fun _ => 0) 0
+      (fun k => by rw [omegaPer_even]; ring) (fun _ => by simp))
+
+/-- Explicit-box version for the periodic laminate. -/
+theorem periodic_variance_explicit :
+    ∃ C : ℝ, 0 < C ∧ ∃ R0 : ℝ, 1 ≤ R0 ∧ ∀ R ≥ R0, ∀ M ≥ R + L,
+      boxSpatialVar (Sigma7Packing omegaPer) M R (lamPair * ∫ t in (-R)..R, chordLen R t) ≤
+        C * (R * Real.sqrt R) :=
+  var_rate_explicit omegaPer lamPair lamPair_nonneg
     (vertHyp_of_pairs omegaPer omegaPer_pair (Fw false) (fun _ => 0) 0
       (fun k => by rw [omegaPer_even]; ring) (fun _ => by simp))
 

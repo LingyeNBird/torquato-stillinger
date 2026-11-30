@@ -181,15 +181,15 @@ def Kcov (R : ℝ) : ℕ := ⌈2 * R / hA⌉₊ + 2
 
 set_option maxHeartbeats 1000000 in
 /-- **Variance upper bound from a bound on the vertical block errors.** -/
-theorem var_upper_eps (ω : ℤ → Bool) (lam : ℝ) (R : ℝ) (hR : 1 ≤ R) (V : ℝ)
+theorem var_upper_eps' (ω : ℤ → Bool) (lam : ℝ) (R : ℝ) (hR : 1 ≤ R) (V : ℝ)
     (hEps : ∀ (y : ℝ) (a : ℤ), blockBaseY ω a ≤ y - R → y - R < blockBaseY ω (a + 1) →
       y + R ≤ blockBaseY ω (a + Kcov R) →
       |∑ i ∈ range (Kcov R), epsBlk ω lam R y (a + i)| ≤ V) :
-    ∃ M1 : ℝ, ∀ M ≥ M1, boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤
+    ∀ M ≥ R + L, boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤
       2 * V ^ 2 + 64000 * (R * Real.sqrt R) := by
   have hL := L_pos; have hAp := hA_pos; have hBp := hB_pos
   have hR0 : 0 < R := by linarith
-  refine ⟨R + L, fun M hM => ?_⟩
+  intro M hM
   have hM0 : 0 ≤ M := by linarith
   have hMbig : max R L ≤ M := max_le (by linarith) (by linarith)
   obtain ⟨B0, hB0⟩ := box_decomp ω M R hM0 hR0.le
@@ -299,6 +299,15 @@ theorem var_upper_eps (ω : ℤ → Bool) (lam : ℝ) (R : ℝ) (hR : 1 ≤ R) (
       ∫ x in sqBox M, ((ballCount (Sigma7Packing ω) x R : ℝ) - lam * ∫ t in (-R)..R, chordLen R t) ^ 2 := rfl
   rw [e2]
   linarith
+
+/-- Existential form of `var_upper_eps'`. -/
+theorem var_upper_eps (ω : ℤ → Bool) (lam : ℝ) (R : ℝ) (hR : 1 ≤ R) (V : ℝ)
+    (hEps : ∀ (y : ℝ) (a : ℤ), blockBaseY ω a ≤ y - R → y - R < blockBaseY ω (a + 1) →
+      y + R ≤ blockBaseY ω (a + Kcov R) →
+      |∑ i ∈ range (Kcov R), epsBlk ω lam R y (a + i)| ≤ V) :
+    ∃ M1 : ℝ, ∀ M ≥ M1, boxSpatialVar (Sigma7Packing ω) M R (lam * ∫ t in (-R)..R, chordLen R t) ≤
+      2 * V ^ 2 + 64000 * (R * Real.sqrt R) :=
+  ⟨R + L, var_upper_eps' ω lam R hR V hEps⟩
 
 /-- **Variance upper bound from the main vertical sum.** -/
 theorem var_upper_main (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (R : ℝ) (hR : 1 ≤ R) (T : ℝ)
