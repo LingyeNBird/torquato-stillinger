@@ -103,7 +103,7 @@ lemma lenP_take_le (w : List Bool) (r : ℕ) : lenP (w.take r) ≤ lenP w := by
   conv_rhs => rw [← List.take_append_drop r w]
   rw [lenP_append]; linarith [lenP_nonneg (w.drop r)]
 
-lemma sum_shift_append (g : ℝ → ℝ) (S : ℝ) (u v : List Bool) :
+lemma sumP_shift_append (g : ℝ → ℝ) (S : ℝ) (u v : List Bool) :
     ∑ i ∈ range (u ++ v).length, g (S + lenP ((u ++ v).take i)) =
       ∑ i ∈ range u.length, g (S + lenP (u.take i)) +
         ∑ i ∈ range v.length, g ((S + lenP u) + lenP (v.take i)) := by
@@ -111,7 +111,7 @@ lemma sum_shift_append (g : ℝ → ℝ) (S : ℝ) (u v : List Bool) :
   rw [this]; congr 1; apply sum_congr rfl; intro i _; rw [add_assoc]
 
 /-- A tile on which the kernel is a cubic in the distance to the tile start. -/
-lemma tile_sum (g : ℝ → ℝ) (s : ℝ) (w : List Bool) (c0 c1 c2 c3 : ℝ)
+lemma tileP_sum (g : ℝ → ℝ) (s : ℝ) (w : List Bool) (c0 c1 c2 c3 : ℝ)
     (hg : ∀ h, 0 ≤ h → h ≤ lenP w → g (s + h) = c0 + c1 * h + c2 * h ^ 2 + c3 * h ^ 3) :
     ∑ i ∈ range w.length, g (s + lenP (w.take i)) =
       c0 * (momP 0 w + rhoP * lenP w ^ 1 / 1) + c1 * (momP 1 w + rhoP * lenP w ^ 2 / 2) +
@@ -121,7 +121,7 @@ lemma tile_sum (g : ℝ → ℝ) (s : ℝ) (w : List Bool) (c0 c1 c2 c3 : ℝ)
   simp only [sum_add_distrib, ← mul_sum, sum_const, card_range, nsmul_eq_mul, pow_zero, mul_one]
   push_cast; ring
 
-lemma tile_zero (g : ℝ → ℝ) (s : ℝ) (w : List Bool)
+lemma tileP_zero (g : ℝ → ℝ) (s : ℝ) (w : List Bool)
     (hg : ∀ h, 0 ≤ h → h ≤ lenP w → g (s + h) = 0) :
     ∑ i ∈ range w.length, g (s + lenP (w.take i)) = 0 :=
   sum_eq_zero (fun i _ => hg _ (lenP_nonneg _) (lenP_take_le w i))
@@ -164,8 +164,8 @@ theorem window_diff (K : ℕ) (S : ℝ) :
   rw [VP_eq]
   simp only [subPN_append]
   -- split the sum tile by tile
-  rw [sum_shift_append, sum_shift_append, sum_shift_append, sum_shift_append, sum_shift_append,
-    sum_shift_append, sum_shift_append, sum_shift_append]
+  rw [sumP_shift_append, sumP_shift_append, sumP_shift_append, sumP_shift_append, sumP_shift_append,
+    sumP_shift_append, sumP_shift_append, sumP_shift_append]
   rw [hLa, hLb]
   set R := X * R0P with hR
   have hR0 : 0 ≤ R := by unfold R0P at hR; rw [hR]; positivity
@@ -187,39 +187,39 @@ theorem window_diff (K : ℕ) (S : ℝ) :
   have c4 : l2 + X * laP + R = S + 7 * (X * laP) + X * 1 := by simp only [l2, hR, lo2P, R0P]; ring
   have hXla : 0 < X * laP := mul_pos hX hla
   -- tile 0 and the tail vanish
-  have t0 := tile_zero (gDiff K S) S (subPN K [false]) (fun h h0 h1 => by
+  have t0 := tileP_zero (gDiff K S) S (subPN K [false]) (fun h h0 h1 => by
     rw [hLa] at h1; unfold gDiff
     rw [Hpw_left hR0 hW2 hW2' (by linarith), Hpw_left hR0 hW1 hW1' (by linarith)]; ring)
   have hg : ∀ t, gDiff K S t = Hpw R l2 (l2 + X * laP) t - Hpw R l1 (l1 + X * laP) t := fun t => rfl
-  have t1 := tile_sum (gDiff K S) (S + X * laP) (subPN K [false]) ((0 : ℝ) - (Fz R R - Fz R (l1 - (S + X * laP)))) ((0 : ℝ) - (R ^ 2 - (l1 - (S + X * laP)) ^ 2)) ((0 : ℝ) - (l1 - (S + X * laP))) ((0 : ℝ) - (-1 / 3 : ℝ)) (fun h h0 h1 => by
+  have t1 := tileP_sum (gDiff K S) (S + X * laP) (subPN K [false]) ((0 : ℝ) - (Fz R R - Fz R (l1 - (S + X * laP)))) ((0 : ℝ) - (R ^ 2 - (l1 - (S + X * laP)) ^ 2)) ((0 : ℝ) - (l1 - (S + X * laP))) ((0 : ℝ) - (-1 / 3 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_left hR0 hW2 hW2' (by linarith), Hpw_P1 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t2 := tile_sum (gDiff K S) (S + X * laP + X * laP) (subPN K [false]) ((Fz R R - Fz R (l2 - (S + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP)))) ((R ^ 2 - (l2 - (S + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP)) ^ 2)) ((l2 - (S + X * laP + X * laP)) - (-((l1 + X * laP - (S + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP))))) ((-1 / 3 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
+  have t2 := tileP_sum (gDiff K S) (S + X * laP + X * laP) (subPN K [false]) ((Fz R R - Fz R (l2 - (S + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP)))) ((R ^ 2 - (l2 - (S + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP)) ^ 2)) ((l2 - (S + X * laP + X * laP)) - (-((l1 + X * laP - (S + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP))))) ((-1 / 3 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_P1 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_P2 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t3 := tile_sum (gDiff K S) (S + X * laP + X * laP + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
+  have t3 := tileP_sum (gDiff K S) (S + X * laP + X * laP + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_P2 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_P2 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t4 := tile_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
+  have t4 := tileP_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_P2 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_P2 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t5 := tile_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP) (subPN K [true]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
+  have t5 := tileP_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP) (subPN K [true]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - Fz R (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2 - (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP)))) - (-((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP)) - (l1 - (S + X * laP + X * laP + X * laP + X * laP + X * laP))))) ((0 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
     rw [hLb] at h1
     rw [hg, Hpw_P2 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_P2 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t6 := tile_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - Fz R (-R))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2 - R ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)))) - (-(l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)))) ((0 : ℝ) - (1 / 3 : ℝ)) (fun h h0 h1 => by
+  have t6 := tileP_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - Fz R (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1))) - (Fz R (l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - Fz R (-R))) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2 - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2) - ((l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) ^ 2 - R ^ 2)) ((-((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)) - (l2 - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)))) - (-(l1 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1)))) ((0 : ℝ) - (1 / 3 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_P2 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_P3 hR0 hW1 hW1' (by linarith) (by linarith)]
     unfold Fz; ring)
-  have t7 := tile_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP)) - Fz R (-R)) - (0 : ℝ)) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP)) ^ 2 - R ^ 2) - (0 : ℝ)) ((-(l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP))) - (0 : ℝ)) ((1 / 3 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
+  have t7 := tileP_sum (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP) (subPN K [false]) ((Fz R (l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP)) - Fz R (-R)) - (0 : ℝ)) (((l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP)) ^ 2 - R ^ 2) - (0 : ℝ)) ((-(l2 + X * laP - (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP))) - (0 : ℝ)) ((1 / 3 : ℝ) - (0 : ℝ)) (fun h h0 h1 => by
     rw [hLa] at h1
     rw [hg, Hpw_P3 hR0 hW2 hW2' (by linarith) (by linarith), Hpw_right hR0 hW1 hW1' (by linarith)]
     unfold Fz; ring)
-  have tt := tile_zero (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP + X * laP) (subPN K (List.drop 8 VP)) (fun h h0 _ => by
+  have tt := tileP_zero (gDiff K S) (S + X * laP + X * laP + X * laP + X * laP + X * laP + X * 1 + X * laP + X * laP) (subPN K (List.drop 8 VP)) (fun h h0 _ => by
     rw [hg, Hpw_right hR0 hW2 hW2' (by linarith), Hpw_right hR0 hW1 hW1' (by linarith)]; ring)
   rw [t0, t1, t2, t3, t4, t5, t6, t7, tt]
   rw [h0a, h0b, h1a, h1b, h2a, h2b, h3a, h3b, hLa, hLb]
