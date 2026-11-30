@@ -145,6 +145,92 @@ theorem H1 {M R y : ℝ} (hM : 0 < M) (hR : 0 ≤ R) (hy : |y| ≤ M) (hML : L �
   rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ hM2] at h
   linarith
 
+/-! ### H2: the torus profile -/
+
+/-- Torus heights. -/
+def Ytor (B : ℕ) (P : ℝ) (i : ℕ) : ℝ := Y3 (-(B : ℤ) + i) + P / 2
+
+lemma sum_Ico_range (f : ℤ → ℝ) (a : ℤ) (n : ℕ) :
+    ∑ k ∈ Finset.Ico a (a + n), f k = ∑ j ∈ Finset.range n, f (a + j) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have e : Finset.Ico a (a + ((n + 1 : ℕ) : ℤ)) = insert (a + n) (Finset.Ico a (a + n)) := by
+      ext k; simp only [Finset.mem_Ico, Finset.mem_insert]; push_cast; omega
+    rw [e, Finset.sum_insert (by simp), ih, Finset.sum_range_succ]; ring
+
+/-- Exceptional abscissae where a zero-radius crystal count is nonzero. -/
+def S1 (K : ℕ) : Finset ℝ :=
+  (bs7 ×ˢ Finset.Icc (-(K : ℤ)) K).image (fun q => (q.1.1 + q.2 * L) / L)
+
+lemma cKc_zero_radius (K : ℕ) (x₁ x₂ : ℝ) (hx : x₁ ∉ S1 K) : cKc bs7 L T7 0 K x₁ x₂ = 0 := by
+  unfold cKc
+  refine Finset.sum_eq_zero (fun b hb => Finset.sum_eq_zero (fun m₁ hm₁ => Finset.sum_eq_zero (fun m₂ _ => ?_)))
+  unfold psiD
+  rw [if_neg]
+  intro h
+  have h1 : (L * x₁ - b.1 - m₁ * L) ^ 2 ≤ 0 := by nlinarith [sq_nonneg (T7 * x₂ - b.2 - m₂ * T7)]
+  have h2 : L * x₁ - b.1 - m₁ * L = 0 := by nlinarith [sq_nonneg (L * x₁ - b.1 - m₁ * L)]
+  apply hx
+  simp only [S1, Finset.mem_image, Finset.mem_product]
+  refine ⟨(b, m₁), ⟨hb, hm₁⟩, ?_⟩
+  have hL := L_pos
+  field_simp; linarith
+
+lemma Icc_m1_1 : Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} := by decide
+
+/-- **H2 (pointwise).** Off the finite set `S1`, the torus `Fsum` is the crystal error `hY`. -/
+lemma Fsum_eq_hY {R y P : ℝ} (hR : 0 ≤ R) (B : ℕ)
+    (hfar : ∀ n ∈ Finset.Icc (-(B : ℤ)) B, |y - Y3 n| + R < P) (x₁ x₂ : ℝ) (hx : x₁ ∉ S1 (KTM R)) :
+    Fsum bs7 L T7 (KTM R) (I3 (2 * B + 1) 1) (rho3 (Ytor B P) P R (y / P + 1 / 2)) x₁ x₂ =
+      hY R y B x₁ x₂ := by
+  have hP : 0 < P := by
+    have := hfar 0 (by simp); linarith [abs_nonneg (y - Y3 0)]
+  unfold Fsum I3
+  rw [Finset.sum_product]
+  unfold hY
+  rw [Icc_eq_Ico B, sum_Ico_range]
+  refine Finset.sum_congr rfl (fun i hi => ?_)
+  have hn : -(B : ℤ) + i ∈ Finset.Icc (-(B : ℤ)) B := by
+    have := Finset.mem_range.mp hi; simp only [Finset.mem_Icc]; constructor <;> omega
+  have hfar' := hfar _ hn
+  have harg : ∀ m : ℤ, P * (y / P + 1 / 2) - Ytor B P i - m * P = (y - Y3 (-(B : ℤ) + i)) - m * P := by
+    intro m; unfold Ytor; field_simp; ring
+  have hzero : ∀ m : ℤ, m ≠ 0 → rho3 (Ytor B P) P R (y / P + 1 / 2) (i, m) = 0 := by
+    intro m hm
+    unfold rho3; simp only
+    rw [harg]
+    apply Real.sqrt_eq_zero'.mpr
+    have hm1 : (1 : ℝ) ≤ |(m : ℝ)| := by exact_mod_cast Int.one_le_abs hm
+    have : R < |(y - Y3 (-(B : ℤ) + i)) - m * P| := by
+      have h1 : |(m : ℝ) * P| ≤ |(y - Y3 (-(B : ℤ) + i)) - m * P| + |y - Y3 (-(B : ℤ) + i)| := by
+        have := abs_sub_abs_le_abs_sub ((m : ℝ) * P) (y - Y3 (-(B : ℤ) + i))
+        rw [abs_sub_comm] at this
+        calc |(m : ℝ) * P| = |(y - Y3 (-(B : ℤ) + i)) - m * P - (y - Y3 (-(B : ℤ) + i))| := by
+              rw [show (y - Y3 (-(B : ℤ) + i)) - m * P - (y - Y3 (-(B : ℤ) + i)) = -(m * P) by ring, abs_neg]
+          _ ≤ _ := abs_sub _ _
+      rw [abs_mul, abs_of_pos hP] at h1
+      nlinarith
+    have : R ^ 2 < ((y - Y3 (-(B : ℤ) + i)) - m * P) ^ 2 := by
+      rw [← sq_abs ((y - Y3 (-(B : ℤ) + i)) - m * P)]; nlinarith
+    linarith
+  have hterm0 : ∀ m : ℤ, m ≠ 0 → cKc bs7 L T7 (rho3 (Ytor B P) P R (y / P + 1 / 2) (i, m)) (KTM R) x₁ x₂ -
+      ((bs7.card : ℕ) : ℝ) * (Real.pi * rho3 (Ytor B P) P R (y / P + 1 / 2) (i, m) ^ 2) / (L * T7) = 0 := by
+    intro m hm
+    rw [hzero m hm, cKc_zero_radius _ x₁ x₂ hx]; ring
+  simp only [Nat.cast_one]
+  rw [Icc_m1_1]
+  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
+    hterm0 (-1) (by decide), hterm0 1 (by decide), zero_add, add_zero, bs7_card]
+  -- the `m = 0` term
+  have hr0 : rho3 (Ytor B P) P R (y / P + 1 / 2) (i, 0) = Real.sqrt (R ^ 2 - (Y3 (-(B : ℤ) + i) - y) ^ 2) := by
+    unfold rho3; simp only; rw [harg]; congr 1; push_cast; ring
+  rw [hr0]
+  split_ifs with hnear
+  · rfl
+  · push Not at hnear
+    rw [Real.sqrt_eq_zero'.mpr (by linarith), cKc_zero_radius _ x₁ x₂ hx]; ring
+
 end
 
 end TorquatoStillinger.TM3
