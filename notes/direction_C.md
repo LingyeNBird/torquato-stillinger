@@ -1,6 +1,9 @@
 # Direction C: 3D saturated strictly jammed laminates (numerical) + dimension-uniform heuristic
 
-Status (2026-11-30): **numerical candidate found**. Not formalized and not certified exactly.
+Status (2026-11-30):
+- **Computer-assisted theorem (§6):** the packings are exact, strictly jammed and saturated, for every block sequence with n_k ≥ 5.
+- Non-hyperuniformity of the a⁵b/ab ordering: numerical/heuristic only (§3.4, §6.5).
+- Nothing here is formalized in Lean.
 
 ## 1. Construction
 
@@ -47,7 +50,7 @@ Status (2026-11-30): **numerical candidate found**. Not formalized and not certi
 
 **Conclusion (numerical).** The a⁵b/ab-ordered stacking of the two jammed Σ7-twist blocks gives a packing whose periodic approximants are all saturated and strictly jammed, while its density fluctuations grow like R^{3.67} > R³. If it survives certification, this is a 3D counterexample candidate to the Torquato–Stillinger conjecture. It is the 3D analogue of the 2D Σ7 laminate.
 
-## 4. Open issues before this counts as a result
+## 4. Open issues (as of §3; items 1–2 resolved in §6)
 
 - **Exactness.**
   - Coordinates are only known to about 1e-6. Contacts are identified at tol 1e-7, with true gaps ≤ 1e-10 against the next pair at ≥ 1e-6.
@@ -86,3 +89,42 @@ Setup:
 - With k letters, β is the exponent of the largest eigenvalue on which the deviation vector m − ρh has a component.
 
 **General principle (heuristic).** Suppose dimension d has a "gluable jammed interface unit": a strictly jammed periodic bicrystal family S_n whose interface excess E ≠ 0 does not depend on the slab thickness n, with additive gluing. Then every substitution with β > 1 − d/2 produces a saturated, strictly jammed, non-hyperuniform packing. The higher d is, the easier non-hyperuniformity becomes. The dimension-specific input is only the existence of the interface unit; here d = 3 via the Σ7 twist and SLP reconstruction. In d = 4 a natural candidate is a D4 or E-type slab with a coincidence rotation of the 3D layer lattice; this has not been tried.
+
+
+## 6. Computer-assisted certification (mpmath interval arithmetic)
+
+The blocks are (3,n): G1 has 3 layers (reconstructed) and G2 has n layers (rotated FCC). A glued sequence (n_1, …, n_K) is periodic in z.
+
+**Theorem (computer-assisted).** For every finite sequence with all n_k ≥ 5, the glued periodic packing
+(i) exists exactly, with no overlaps;
+(ii) is strictly jammed (Donev–Torquato–Stillinger–Connelly, first order) and has no rattlers;
+(iii) is saturated, with hole radius ≤ 0.783.
+
+1. **Exact existence** (`hiprec.py`, `certify_template.py`, `certify.py`).
+   - Gauss–Newton on all 171 contact equations converges quadratically to a residual of 1e-300, even though the system is over-determined (171 equations, 126 unknowns).
+   - Reason: G2 is an *exact* rotated-FCC slab, matching the template to 7e-300. With G2 treated as a rigid slab, the system is square: 66 unknowns (G1 positions, G2 translation, L3) against 66 non-G2-internal contacts.
+   - A Krawczyk inclusion holds in a box of radius 1e-60. So there is a unique exact solution with exact in-plane cell = CSL cell. G2-internal contacts are exact by FCC geometry.
+   - Inserting FCC layers (exact step τ = ((Ra1 + Ra2)/3, h)) and gluing blocks preserve all relative geometry near each G1, which gives exact states for every (3,n) and every sequence.
+   - **R1** (`cert_R1.py`): every non-contact pair has d² − 1 ≥ 2.1e-6. Checked for [3], [5], [6], [5,6], [6,5,5]; all local environments occur there.
+2. **Positive self-stress for every sequence** (`cert_R2.py`, **R2**).
+   - On (3,5), a self-stress exists with y ≥ 0.999998 that is also layer-compatible: forces on the layer 1→2 contacts equal those on the translated layer 2→3 contacts, and the one-layer virial tensor is isotropic.
+   - Method: drop 5 rows that are redundant by structural identities, choose a basis, and solve the 192 × 192 interval system rigorously.
+   - The two identities:
+     - Σ(f_a − f_b) r_a = 0 follows from equilibrium of layer 2.
+     - The xz/yz entries of the layer tensor equal h·traction, and the traction vanishes because the global virial is isotropic.
+   - Copying layer 2 with its forces gives a positive self-stress for every (3,n), n ≥ 5. Gluing blocks is consistent because each G1 unit sees the same neighbourhood.
+3. **No zero modes** (`transfer.py`, `piece.py`, `cert_R3.py`, **R3**).
+   - The open piece (2 G2 layers + G1 + 2 G2 layers) has flex space exactly {translations, rotations about in-plane axes}, dimension 5. The interval rank certificate is a 148 × 148 regular submatrix. The 3-layer FCC window has the same property (64 × 64).
+   - In a periodic glued packing every flex is locally such a motion. Overlapping windows (≥ 2 shared layers) force one global motion, dx = c + w·z with ε = −sym(w ẑᵀ). Periodicity in z gives w·H = 0, so the flex is trivial.
+   - Together with the positive stress (y > 0, yᵀA′v = 0 ⇒ A′v = 0 ⇒ v = 0), this proves strict jamming.
+   - Numerical cross-check: the period jump G_n = −2H_n·I₂ is exactly the rotation term.
+4. **Saturation** (`cert_R4.py`, **R4**): fractional-grid maximum plus half the grid-cell diameter gives hole radius ≤ 0.7825 on (3,5) and ≤ 0.7777 on [5,6].
+5. **Non-hyperuniformity (numerical).**
+   - With blocks a = (3,5) and b = (3,6), mass/height is 8.2061 versus 8.2453.
+   - Under a⁵b/ab ordering, Var_vert/R³ = 0.085, 0.062, 0.25, 0.41, 0.64 at R = 10, 30, 100, 300, 1000, consistent with growth like R^{0.67}.
+   - TM, Fibonacci and periodic controls decay toward 0.
+   - A rigorous proof would adapt the Lean Q2 / Laminate3D argument. That needs a horizontal bound for layers that are not planar (G1 is buckled); the generic `Stack` model assumes planar layers.
+6. **Caveats.**
+   - Interval arithmetic is mpmath `iv` (outward rounding). The proofs are computer-assisted, not formal.
+   - "Strictly jammed" is certified for every periodic approximant. The infinite a⁵b/ab packing is a limit of these, and it carries a positive bounded self-stress and only trivial bounded flexes; whether that meets the definition for infinite packings depends on which definition is used.
+   - Blocks with n = 3 or 4 are jammed numerically but are not covered by the compatible-stress argument.

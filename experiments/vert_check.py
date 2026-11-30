@@ -4,15 +4,17 @@ import numpy as np
 from glue import canon
 A = 7 * np.sqrt(3) / 2                                    # CSL cell area
 blk = {}
-for n in [3, 5]:
+NA, NB = 5, 6
+for n in [NA, NB]:
     X, L = canon(n); blk[n] = (np.sort(X[:, 2] - X[:, 2].min()), L[2, 2])
-for n in [3, 5]:
+NA, NB = 5, 6
+for n in [NA, NB]:
     m = len(blk[n][0]); print(f"block n={n}: mass {m}, height {blk[n][1]:.6f}, mass/height {m/blk[n][1]:.6f}")
 
 def zs(word):
     out = []; z = 0
     for c in word:
-        zz, h = blk[3 if c == "a" else 5]; out.append(zz + z); z += h
+        zz, h = blk[NA if c == "a" else NB]; out.append(zz + z); z += h
     return np.concatenate(out), z
 
 def word(sig, k):
