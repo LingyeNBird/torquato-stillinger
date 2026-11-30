@@ -1,5 +1,6 @@
 import TorquatoStillinger.Kendall.HorizLS
 import TorquatoStillinger.Kendall.Ball3
+import TorquatoStillinger.Kendall.Box
 
 /-!
 # Horizontal part in three dimensions
@@ -225,6 +226,148 @@ lemma coef_Fsum_le (h1 : 0 < T₁) (h2 : 0 < T₂) (hρs : ∀ i, 0 ≤ ρs i �
       _ = 2 * (bs.card * (T₁ * T₂)⁻¹) ^ 2 * S ^ 2 := by ring
 
 end B1
+
+/-! ### B3a/B3b: from iterated interval integrals to the 3D ball transform -/
+
+lemma interval_eq_full (f : ℝ → ℝ) {ρ : ℝ} (hρ : 0 ≤ ρ) (h : ∀ x, ρ < |x| → f x = 0) :
+    ∫ x in (-ρ)..ρ, f x = ∫ x, f x := by
+  rw [intervalIntegral.integral_of_le (by linarith), ← integral_Icc_eq_integral_Ioc]
+  refine setIntegral_eq_integral_of_forall_compl_eq_zero (fun x hx => h x ?_)
+  simp only [Set.mem_Icc, not_and_or, not_le] at hx
+  rcases hx with hx | hx
+  · rw [abs_of_neg (by linarith)]; linarith
+  · rw [abs_of_pos (by linarith)]; exact hx
+
+/-- Integrability of a bounded function supported in a closed bounded set of `ℝ × ℝ`. -/
+lemma integrable_sq_supp (g : ℝ × ℝ → ℝ) (hg : Measurable g) (C ρ : ℝ) (hρ : 0 ≤ ρ) (hC : ∀ p, |g p| ≤ C)
+    (hs : ∀ p : ℝ × ℝ, ρ < |p.1| ∨ ρ < |p.2| → g p = 0) : Integrable g := by
+  have hset : g = (Set.Icc (-ρ) ρ ×ˢ Set.Icc (-ρ) ρ).indicator g := by
+    funext p
+    by_cases hp : p ∈ Set.Icc (-ρ) ρ ×ˢ Set.Icc (-ρ) ρ
+    · rw [Set.indicator_of_mem hp]
+    · rw [Set.indicator_of_notMem hp]
+      apply hs
+      simp only [Set.mem_prod, Set.mem_Icc, not_and_or, not_le] at hp
+      rcases hp with (h | h) | (h | h)
+      · left; rw [abs_of_neg (by linarith)]; linarith
+      · left; rw [abs_of_pos (by linarith)]; exact h
+      · right; rw [abs_of_neg (by linarith)]; linarith
+      · right; rw [abs_of_pos (by linarith)]; exact h
+  rw [hset, integrable_indicator_iff (measurableSet_Icc.prod measurableSet_Icc)]
+  exact box_integrableOn g hg C hC _ _ _ _
+
+lemma gC_supp {ρ ξ₁ ξ₂ : ℝ} (hρ : 0 ≤ ρ) (p : ℝ × ℝ) (h : ρ < |p.1| ∨ ρ < |p.2|) :
+    gC ρ ξ₁ ξ₂ p.1 p.2 = 0 := by
+  unfold gC; rw [if_neg]; push Not
+  rcases h with h | h
+  · have : ρ ^ 2 < p.1 ^ 2 := by rw [← sq_abs p.1]; nlinarith
+    nlinarith [sq_nonneg p.2]
+  · have : ρ ^ 2 < p.2 ^ 2 := by rw [← sq_abs p.2]; nlinarith
+    nlinarith [sq_nonneg p.1]
+
+lemma gS_supp {ρ ξ₁ ξ₂ : ℝ} (hρ : 0 ≤ ρ) (p : ℝ × ℝ) (h : ρ < |p.1| ∨ ρ < |p.2|) :
+    gS ρ ξ₁ ξ₂ p.1 p.2 = 0 := by
+  unfold gS; rw [if_neg]; push Not
+  rcases h with h | h
+  · have : ρ ^ 2 < p.1 ^ 2 := by rw [← sq_abs p.1]; nlinarith
+    nlinarith [sq_nonneg p.2]
+  · have : ρ ^ 2 < p.2 ^ 2 := by rw [← sq_abs p.2]; nlinarith
+    nlinarith [sq_nonneg p.1]
+
+/-- Iterated interval integral over `[-ρ, ρ]²` = integral over the plane. -/
+lemma iter_eq_full (g : ℝ → ℝ → ℝ) (hg : Measurable (uncurry g)) {ρ C : ℝ} (hρ : 0 ≤ ρ)
+    (hC : ∀ x y, |g x y| ≤ C) (hs : ∀ p : ℝ × ℝ, ρ < |p.1| ∨ ρ < |p.2| → g p.1 p.2 = 0) :
+    ∫ x in (-ρ)..ρ, ∫ y in (-ρ)..ρ, g x y = ∫ p : ℝ × ℝ, g p.1 p.2 := by
+  have hint : Integrable (fun p : ℝ × ℝ => g p.1 p.2) :=
+    integrable_sq_supp _ hg C ρ hρ (fun p => hC p.1 p.2) hs
+  rw [Measure.volume_eq_prod, integral_prod _ (by rw [← Measure.volume_eq_prod]; exact hint)]
+  have inner : ∀ x, ∫ y in (-ρ)..ρ, g x y = ∫ y, g x y := fun x =>
+    interval_eq_full (g x) hρ (fun y hy => hs (x, y) (Or.inr hy))
+  simp_rw [inner]
+  refine interval_eq_full _ hρ (fun x hx => ?_)
+  have : ∀ y, g x y = 0 := fun y => hs (x, y) (Or.inl hx)
+  simp [this]
+
+lemma ICdisk_full {ρ : ℝ} (hρ : 0 ≤ ρ) (b c : ℝ) :
+    ICdisk ρ b c = ∫ p : ℝ × ℝ, gC ρ b c p.1 p.2 :=
+  iter_eq_full _ (gC_meas ρ b c) hρ (C := 1) (fun x y => by
+    unfold gC; split_ifs
+    · exact Real.abs_cos_le_one _
+    · simp) (fun p h => gC_supp hρ p h)
+
+lemma ISdisk_full_zero {ρ : ℝ} (hρ : 0 ≤ ρ) (b c : ℝ) :
+    ∫ p : ℝ × ℝ, gS ρ b c p.1 p.2 = 0 := by
+  rw [← iter_eq_full _ (gS_meas ρ b c) hρ (C := 1) (fun x y => by
+    unfold gS; split_ifs
+    · exact Real.abs_sin_le_one _
+    · simp) (fun p h => gS_supp hρ p h)]
+  exact double_S hρ b c
+
+lemma ICdisk_nonpos_radius (b c : ℝ) : ICdisk 0 b c = 0 := by
+  unfold ICdisk; rw [neg_zero, intervalIntegral.integral_same]
+
+/-- **Slicing the 3D ball transform** into disk transforms. -/
+lemma ball3F_slice (R a b c : ℝ) (hR : 0 ≤ R) :
+    ball3F R a b c = ∫ t in (-R)..R, Real.cos (2 * π * a * t) * ICdisk (Real.sqrt (R ^ 2 - t ^ 2)) b c := by
+  unfold ball3F
+  set F : ℝ × (ℝ × ℝ) → ℝ := fun v => if v.1 ^ 2 + v.2.1 ^ 2 + v.2.2 ^ 2 ≤ R ^ 2 then
+    Real.cos (2 * π * (a * v.1 + b * v.2.1 + c * v.2.2)) else 0 with hF
+  have hS : IsCompact {v : ℝ × (ℝ × ℝ) | v.1 ^ 2 + v.2.1 ^ 2 + v.2.2 ^ 2 ≤ R ^ 2} := by
+    apply Metric.isCompact_of_isClosed_isBounded
+    · exact isClosed_le (by fun_prop) continuous_const
+    · refine (Metric.isBounded_closedBall (x := (0 : ℝ × (ℝ × ℝ))) (r := R)).subset (fun v hv => ?_)
+      simp only [Set.mem_ofPred_eq] at hv
+      rw [Metric.mem_closedBall, dist_zero_right, Prod.norm_def, Prod.norm_def, max_le_iff, max_le_iff,
+        Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
+      refine ⟨?_, ?_, ?_⟩ <;> apply abs_le_of_sq_le_sq' _ hR |> fun h => abs_le.mpr h <;>
+        nlinarith [sq_nonneg v.1, sq_nonneg v.2.1, sq_nonneg v.2.2]
+  have hFind : F = {v : ℝ × (ℝ × ℝ) | v.1 ^ 2 + v.2.1 ^ 2 + v.2.2 ^ 2 ≤ R ^ 2}.indicator
+      (fun v => Real.cos (2 * π * (a * v.1 + b * v.2.1 + c * v.2.2))) := by
+    funext v; simp only [hF, Set.indicator_apply, Set.mem_ofPred_eq]
+  have hint : Integrable F := by
+    rw [hFind, integrable_indicator_iff (hS.isClosed.measurableSet)]
+    exact (Continuous.continuousOn (by fun_prop)).integrableOn_compact hS
+  rw [Measure.volume_eq_prod, integral_prod F (by rw [← Measure.volume_eq_prod]; exact hint)]
+  have inner : ∀ t, ∫ w : ℝ × ℝ, F (t, w) =
+      Real.cos (2 * π * a * t) * ICdisk (Real.sqrt (R ^ 2 - t ^ 2)) b c := by
+    intro t
+    by_cases ht : t ^ 2 ≤ R ^ 2
+    · set ρ := Real.sqrt (R ^ 2 - t ^ 2)
+      have hρ : 0 ≤ ρ := Real.sqrt_nonneg _
+      have hρ2 : ρ ^ 2 = R ^ 2 - t ^ 2 := Real.sq_sqrt (by linarith)
+      have hpt : ∀ w : ℝ × ℝ, F (t, w) = Real.cos (2 * π * a * t) * gC ρ b c w.1 w.2 -
+          Real.sin (2 * π * a * t) * gS ρ b c w.1 w.2 := by
+        intro w
+        simp only [hF, gC, gS]
+        by_cases hw : w.1 ^ 2 + w.2 ^ 2 ≤ ρ ^ 2
+        · rw [if_pos (by linarith), if_pos hw, if_pos hw,
+            show 2 * π * (a * t + b * w.1 + c * w.2) = 2 * π * a * t + 2 * π * (b * w.1 + c * w.2) by ring,
+            Real.cos_add]
+        · rw [if_neg (by intro h; apply hw; linarith), if_neg hw, if_neg hw]; ring
+      simp_rw [hpt]
+      have i1 : Integrable (fun w : ℝ × ℝ => gC ρ b c w.1 w.2) :=
+        integrable_sq_supp _ (gC_meas ρ b c) 1 ρ hρ (fun p => by
+          unfold gC; split_ifs
+          · exact Real.abs_cos_le_one _
+          · simp) (fun p h => gC_supp hρ p h)
+      have i2 : Integrable (fun w : ℝ × ℝ => gS ρ b c w.1 w.2) :=
+        integrable_sq_supp _ (gS_meas ρ b c) 1 ρ hρ (fun p => by
+          unfold gS; split_ifs
+          · exact Real.abs_sin_le_one _
+          · simp) (fun p h => gS_supp hρ p h)
+      rw [integral_sub (i1.const_mul _) (i2.const_mul _), integral_const_mul, integral_const_mul,
+        ISdisk_full_zero hρ, ← ICdisk_full hρ]
+      ring
+    · have hz : ∀ w : ℝ × ℝ, F (t, w) = 0 := by
+        intro w; simp only [hF]; rw [if_neg]; push Not at ht ⊢; nlinarith [sq_nonneg w.1, sq_nonneg w.2]
+      simp_rw [hz]
+      rw [integral_zero, Real.sqrt_eq_zero'.mpr (by push Not at ht; linarith), ICdisk_nonpos_radius, mul_zero]
+  simp_rw [inner]
+  refine (interval_eq_full _ hR (fun t ht => ?_)).symm
+  have : R ^ 2 - t ^ 2 ≤ 0 := by
+    have : R ^ 2 < t ^ 2 := by rw [← sq_abs t]; nlinarith
+    linarith
+  rw [Real.sqrt_eq_zero'.mpr this, ICdisk_nonpos_radius, mul_zero]
 
 end
 
