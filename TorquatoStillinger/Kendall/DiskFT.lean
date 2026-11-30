@@ -187,6 +187,69 @@ theorem osc_sin {ρ a : ℝ} (hρ : 0 < ρ) (ha : 0 < a) (b : ℝ) :
   have h4 : 4 / π ≤ 2 := by rw [div_le_iff₀ hpi]; linarith [Real.pi_gt_three]
   nlinarith
 
+/-- `|∫ sin(2π(a w + b s))| ≤ 4 √(ρ/|a|)` for any `a ≠ 0`. -/
+theorem osc_sin_abs {ρ a : ℝ} (hρ : 0 < ρ) (ha : a ≠ 0) (b : ℝ) :
+    |∫ s in (-ρ)..ρ, Real.sin (2 * π * (a * wρ ρ s + b * s))| ≤ 4 * Real.sqrt (ρ / |a|) := by
+  rcases lt_or_gt_of_ne ha with h | h
+  · have e : ∀ s, Real.sin (2 * π * (a * wρ ρ s + b * s)) =
+        -Real.sin (2 * π * ((-a) * wρ ρ s + (-b) * s)) := by
+      intro s; rw [← Real.sin_neg]; congr 1; ring
+    simp_rw [e]
+    rw [intervalIntegral.integral_neg, abs_neg, abs_of_neg h]
+    exact osc_sin hρ (by linarith) (-b)
+  · rw [abs_of_pos h]; exact osc_sin hρ h b
+
+/-- Cosine transform of the disk, sliced along the second coordinate. -/
+def chiC (ρ ξ₁ ξ₂ : ℝ) : ℝ :=
+  ∫ s in (-ρ)..ρ, ∫ t in (-wρ ρ s)..(wρ ρ s), Real.cos (2 * π * (ξ₁ * t + ξ₂ * s))
+
+lemma inner_cos (ξ₁ ξ₂ w s : ℝ) (h1 : ξ₁ ≠ 0) :
+    ∫ t in (-w)..w, Real.cos (2 * π * (ξ₁ * t + ξ₂ * s)) =
+      (Real.sin (2 * π * (ξ₁ * w + ξ₂ * s)) - Real.sin (2 * π * ((-ξ₁) * w + ξ₂ * s))) / (2 * π * ξ₁) := by
+  have hpi := Real.pi_pos
+  have hne : 2 * π * ξ₁ ≠ 0 := by positivity
+  set F : ℝ → ℝ := fun t => Real.sin (2 * π * (ξ₁ * t + ξ₂ * s)) / (2 * π * ξ₁) with hF
+  have hd : ∀ t, HasDerivAt F (Real.cos (2 * π * (ξ₁ * t + ξ₂ * s))) t := by
+    intro t
+    have h0 : HasDerivAt (fun t => 2 * π * (ξ₁ * t + ξ₂ * s)) (2 * π * ξ₁) t := by
+      have := (((hasDerivAt_id t).const_mul ξ₁).add_const (ξ₂ * s)).const_mul (2 * π)
+      simpa using this
+    have h2 := ((Real.hasDerivAt_sin _).comp t h0).div_const (2 * π * ξ₁)
+    have e : Real.cos (2 * π * (ξ₁ * t + ξ₂ * s)) * (2 * π * ξ₁) / (2 * π * ξ₁) =
+        Real.cos (2 * π * (ξ₁ * t + ξ₂ * s)) := by field_simp
+    rw [e] at h2
+    exact h2
+  rw [integral_eq_sub_of_hasDerivAt (fun t _ => hd t)
+    ((by fun_prop : Continuous (fun t => Real.cos (2 * π * (ξ₁ * t + ξ₂ * s)))).intervalIntegrable _ _)]
+  simp only [hF]
+  rw [sub_div]
+  congr 3
+  ring
+
+/-- **Disk transform decay**: `|χ̂_ρ(ξ)| ≤ (4/π) √(ρ/|ξ₁|) / |ξ₁|`. -/
+theorem chiC_bound {ρ ξ₁ : ℝ} (hρ : 0 < ρ) (h1 : ξ₁ ≠ 0) (ξ₂ : ℝ) :
+    |chiC ρ ξ₁ ξ₂| ≤ 4 / π * Real.sqrt (ρ / |ξ₁|) / |ξ₁| := by
+  have hpi := Real.pi_pos
+  unfold chiC
+  simp_rw [inner_cos ξ₁ ξ₂ _ _ h1]
+  have hc : Continuous (fun s => Real.sin (2 * π * (ξ₁ * wρ ρ s + ξ₂ * s))) := by
+    have := wρ_continuous ρ; fun_prop
+  have hc' : Continuous (fun s => Real.sin (2 * π * ((-ξ₁) * wρ ρ s + ξ₂ * s))) := by
+    have := wρ_continuous ρ; fun_prop
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub (hc.intervalIntegrable _ _)
+    (hc'.intervalIntegrable _ _), abs_div]
+  have e1 := osc_sin_abs hρ h1 ξ₂
+  have e2 := osc_sin_abs hρ (neg_ne_zero.mpr h1) ξ₂
+  rw [abs_neg] at e2
+  have habs : |2 * π * ξ₁| = 2 * π * |ξ₁| := by rw [abs_mul, abs_of_pos (by positivity)]
+  rw [habs, div_le_iff₀ (by have := abs_pos.mpr h1; positivity)]
+  have := abs_sub (∫ s in (-ρ)..ρ, Real.sin (2 * π * (ξ₁ * wρ ρ s + ξ₂ * s)))
+    (∫ s in (-ρ)..ρ, Real.sin (2 * π * ((-ξ₁) * wρ ρ s + ξ₂ * s)))
+  have hξ := abs_pos.mpr h1
+  have e : 4 / π * Real.sqrt (ρ / |ξ₁|) / |ξ₁| * (2 * π * |ξ₁|) = 8 * Real.sqrt (ρ / |ξ₁|) := by
+    field_simp; ring
+  rw [e]; linarith
+
 end
 
 end TorquatoStillinger
