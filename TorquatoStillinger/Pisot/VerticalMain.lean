@@ -337,6 +337,165 @@ theorem seq_vertical (R τ ε Bs Kr Ke hbar B1 Wbar CW : ℝ) (ℓ0 K P Q : ℕ)
     |Wbar| * (2 * E + 2 * hB * gB + 3 * B1 * gB) / hbar := by ring
   linarith
 
+
+/-- **Packing-level explicit vertical estimate.** -/
+theorem vertical_packing (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (H : VertHyp ω lam)
+    (ε : ℝ) (hε : 0 ≤ ε) (ℓ0 : ℕ)
+    (hℓ0 : ∀ (n0 : ℤ) (ℓ : ℕ), ℓ0 ≤ ℓ →
+      |∑ i ∈ range ℓ, (mL lam (ω (n0 + i)) - H.S (n0 + i + 1) * blockHeight (ω (n0 + i)) - H.Wbar)| ≤
+        ε * ℓ)
+    (τ R : ℝ) (hτ : 0 < τ) (hτ1 : τ ≤ 1 / 2) (hR : 0 < R) (hD : hB ≤ τ ^ 2 * R) (hR4 : 4 * hB ≤ R)
+    (y : ℝ) (a : ℤ) (K : ℕ) (ha : blockBaseY ω a ≤ y - R) (hK : y + R ≤ blockBaseY ω (a + K)) :
+    |∑ i ∈ range K, epsBlk ω lam R y (a + i)| ≤
+      ((18 + lam * hB) + H.Bs) * (2 * (2 * (2 / L) * τ * R)) +
+      ((18 * hB + lam * hB ^ 2) + H.Bs * hB) * (2 * ((2 / L) / τ)) +
+      3 * ((2 / L) / τ) * (ε * (2 * R / hA) +
+        ℓ0 * (18 * hB + lam * hB ^ 2 + H.Bs * hB + |H.Wbar|)) +
+      |H.Wbar| * (2 * (2 * (2 / L) * τ * R) + 2 * hB * ((2 / L) / τ) + 3 * H.B1 * ((2 / L) / τ)) /
+        H.hbar := by
+  have hAp := hA_pos
+  have hBp := hB_pos
+  have hBs : 0 ≤ H.Bs := le_trans (abs_nonneg _) (H.hSb 0)
+  have hτ2 : τ ^ 2 ≤ 1 / 4 := by nlinarith
+  set D := τ ^ 2 * R with hDd
+  have hDR : D ≤ R / 4 := by nlinarith
+  set Y : ℤ → ℝ := blockBaseY ω
+  have hsuccle : ∀ n : ℤ, Y (n + 1) ≤ Y n + hB := fun n => by
+    simp only [Y]; rw [blockBaseY_succ]; linarith [blockHeight_le_hB (ω n)]
+  obtain ⟨p0, hp1, hp2⟩ := exists_block_of_y ω (y - (R - D))
+  obtain ⟨q0, hq1, hq2⟩ := exists_block_of_y ω (y + (R - D))
+  have hap : a ≤ p0 := by
+    by_contra hc; push_neg at hc
+    have := blockBaseY_mono ω (show p0 + 1 ≤ a by omega)
+    simp only [Y] at *; linarith
+  have hpq : p0 + 1 ≤ q0 := by
+    by_contra hc; push_neg at hc
+    have := blockBaseY_mono ω (show q0 + 1 ≤ p0 + 1 by omega)
+    have := hsuccle p0
+    simp only [Y] at *; linarith
+  have hqK : q0 ≤ a + K := by
+    by_contra hc; push_neg at hc
+    have := (blockBaseY_strictMono ω) hc
+    simp only [Y] at *; linarith
+  obtain ⟨P, hPa⟩ : ∃ P : ℕ, a + (P : ℤ) = p0 + 1 := ⟨(p0 + 1 - a).toNat, by omega⟩
+  obtain ⟨Q, hQa⟩ : ∃ Q : ℕ, a + (Q : ℤ) = q0 := ⟨(q0 - a).toNat, by omega⟩
+  have hPQ : P ≤ Q := by omega
+  have hQK : Q ≤ K := by omega
+  have hcast : ∀ i : ℕ, a + ((i + 1 : ℕ) : ℤ) = a + (i : ℤ) + 1 := fun i => by push_cast; ring
+  have hzb2 : ∀ i : ℕ, blockBaseY ω (a + ↑i + 1) - y = blockBaseY ω (a + ↑(i + 1)) - y := by
+    intro i; rw [hcast]
+  apply seq_vertical R τ ε H.Bs (18 * hB + lam * hB ^ 2) (18 + lam * hB) H.hbar H.B1 H.Wbar
+    (18 * hB + lam * hB ^ 2 + H.Bs * hB + |H.Wbar|) ℓ0 K P Q
+    (fun i => blockBaseY ω (a + i) - y) (fun i => blockHeight (ω (a + i)))
+    (fun i => psiL lam (ω (a + i))) (fun i => mL lam (ω (a + i)))
+    (fun i => epsBlk ω lam R y (a + i)) (fun i => H.S (a + i))
+    hR hτ hτ1 hD hR4 hε hBs (by positivity) (by positivity) H.hbar_pos hPQ hQK
+  · intro i; rw [hcast, blockBaseY_succ]; ring
+  · intro i; exact blockHeight_pos _
+  · intro i; exact blockHeight_le_hB _
+  · simp only [Nat.cast_zero, add_zero]; linarith
+  · linarith
+  · rw [hPa]; linarith
+  · rw [hPa]; linarith [hsuccle p0]
+  · rw [hQa]; linarith
+  · rw [hQa]; linarith [hsuccle q0]
+  · intro i; rw [hcast, H.hS]; ring
+  · intro i; exact H.hSb _
+  · intro i h1 h2
+    have := epsBlk_bulk ω lam R y (a + i) hlam hR h1 (by rw [hzb2]; exact h2)
+    rw [hzb2] at this; exact this
+  · intro i hm
+    have := epsBlk_edge ω lam R y (a + i) hlam (by rw [hzb2]; exact hm)
+    rw [hzb2] at this; exact this
+  · intro k _
+    have := H.hB1 (a + P) k
+    rw [show ∑ j ∈ range k, (H.hbar - blockHeight (ω (a + ↑(P + j)))) =
+        -∑ j ∈ range k, (blockHeight (ω (a + ↑P + ↑j)) - H.hbar) by
+      rw [← sum_neg_distrib]; apply sum_congr rfl; intro j _; push_cast; ring_nf, abs_neg]
+    exact this
+  · intro j
+    have h1 := abs_mL_le lam hlam (ω (a + ↑(P + j)))
+    have h2 := H.hSb (a + ↑(P + j + 1))
+    have hh := blockHeight_le_hB (ω (a + ↑(P + j))); have hh0 := blockHeight_pos (ω (a + ↑(P + j)))
+    have h3 : |H.S (a + ↑(P + j + 1)) * blockHeight (ω (a + ↑(P + j)))| ≤ H.Bs * hB := by
+      rw [abs_mul, abs_of_pos hh0]; exact mul_le_mul h2 hh hh0.le hBs
+    have := abs_sub (mL lam (ω (a + ↑(P + j))) - H.S (a + ↑(P + j + 1)) * blockHeight (ω (a + ↑(P + j))))
+      H.Wbar
+    have := abs_sub (mL lam (ω (a + ↑(P + j)))) (H.S (a + ↑(P + j + 1)) * blockHeight (ω (a + ↑(P + j))))
+    linarith
+  · intro ℓ hℓ
+    have := hℓ0 (a + P) ℓ hℓ
+    have e : ∑ j ∈ range ℓ, (mL lam (ω (a + ↑(P + j))) - H.S (a + ↑(P + j + 1)) *
+        blockHeight (ω (a + ↑(P + j))) - H.Wbar) =
+        ∑ i ∈ range ℓ, (mL lam (ω (a + ↑P + ↑i)) - H.S (a + ↑P + ↑i + 1) *
+          blockHeight (ω (a + ↑P + ↑i)) - H.Wbar) := by
+      apply sum_congr rfl; intro j _
+      rw [show a + ((P + j : ℕ) : ℤ) = a + ↑P + ↑j by push_cast; ring,
+        show a + ((P + j + 1 : ℕ) : ℤ) = a + ↑P + ↑j + 1 by push_cast; ring]
+    rw [e]; exact this
+  · have h1 := blockBaseY_add_nat_ge ω (p0 + 1) (Q - P)
+    have e : (p0 + 1) + ((Q - P : ℕ) : ℤ) = q0 := by push_cast [Nat.cast_sub hPQ]; omega
+    rw [e] at h1
+    rw [le_div_iff₀ hAp]
+    simp only [Y] at *
+    linarith
+
+/-- **Vertical part: `o(R)` uniformly in the window.** -/
+theorem vertical_oR (ω : ℤ → Bool) (lam : ℝ) (hlam : 0 ≤ lam) (H : VertHyp ω lam) :
+    ∀ η > 0, ∃ R0 : ℝ, 0 < R0 ∧ ∀ R ≥ R0, ∀ (y : ℝ) (a : ℤ) (K : ℕ),
+      blockBaseY ω a ≤ y - R → y + R ≤ blockBaseY ω (a + K) →
+      |∑ i ∈ range K, epsBlk ω lam R y (a + i)| ≤ η * R := by
+  intro η hη
+  have hL := L_pos
+  have hAp := hA_pos
+  have hBp := hB_pos
+  have hBs : 0 ≤ H.Bs := le_trans (abs_nonneg _) (H.hSb 0)
+  have hB1 : 0 ≤ H.B1 := le_trans (abs_nonneg _) (H.hB1 0 0)
+  have hhb := H.hbar_pos
+  set g0 : ℝ := 2 / L
+  have hg0 : 0 < g0 := by positivity
+  set A1 : ℝ := 4 * g0 * ((18 + lam * hB) + H.Bs) + 4 * g0 * |H.Wbar| / H.hbar
+  have hA1 : 0 ≤ A1 := by positivity
+  set τ : ℝ := min (1 / 2) (η / (3 * (A1 + 1)))
+  have hτ : 0 < τ := lt_min (by norm_num) (by positivity)
+  have hτ1 : τ ≤ 1 / 2 := min_le_left _ _
+  have hτ2 : τ ≤ η / (3 * (A1 + 1)) := min_le_right _ _
+  set ε : ℝ := η * τ * hA / (18 * g0)
+  have hε : 0 < ε := by positivity
+  obtain ⟨ℓ0, hℓ0⟩ := H.hW ε hε
+  set CW : ℝ := 18 * hB + lam * hB ^ 2 + H.Bs * hB + |H.Wbar|
+  set C3 : ℝ := ((18 * hB + lam * hB ^ 2) + H.Bs * hB) * (2 * (g0 / τ)) + 3 * (g0 / τ) * (ℓ0 * CW) +
+    |H.Wbar| * (2 * hB * (g0 / τ) + 3 * H.B1 * (g0 / τ)) / H.hbar
+  have hC3 : 0 ≤ C3 := by positivity
+  refine ⟨max (max (4 * hB) (hB / τ ^ 2)) (3 * C3 / η + 1), by positivity, ?_⟩
+  intro R hR y a K ha hK
+  have hR1 : 4 * hB ≤ R := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hR
+  have hR2 : hB / τ ^ 2 ≤ R := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hR
+  have hR3 : 3 * C3 / η + 1 ≤ R := le_trans (le_max_right _ _) hR
+  have hR0 : 0 < R := by linarith
+  have hD : hB ≤ τ ^ 2 * R := by rw [div_le_iff₀ (by positivity)] at hR2; linarith
+  refine le_trans (vertical_packing ω lam hlam H ε hε.le ℓ0 hℓ0 τ R hτ hτ1 hR0 hD hR1 y a K ha hK) ?_
+  -- arithmetic
+  have e : ((18 + lam * hB) + H.Bs) * (2 * (2 * (2 / L) * τ * R)) +
+      ((18 * hB + lam * hB ^ 2) + H.Bs * hB) * (2 * ((2 / L) / τ)) +
+      3 * ((2 / L) / τ) * (ε * (2 * R / hA) + ℓ0 * CW) +
+      |H.Wbar| * (2 * (2 * (2 / L) * τ * R) + 2 * hB * ((2 / L) / τ) + 3 * H.B1 * ((2 / L) / τ)) / H.hbar =
+      τ * R * A1 + (6 * g0 * ε / (τ * hA)) * R + C3 := by
+    simp only [A1, C3, g0]; field_simp; ring
+  rw [e]
+  have t1 : τ * R * A1 ≤ η * R / 3 := by
+    have : τ * A1 ≤ η / 3 := by
+      calc τ * A1 ≤ η / (3 * (A1 + 1)) * A1 := mul_le_mul_of_nonneg_right hτ2 hA1
+        _ ≤ η / 3 := by
+          rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+    nlinarith
+  have t2 : (6 * g0 * ε / (τ * hA)) * R = η * R / 3 := by
+    simp only [ε]; field_simp; ring
+  have t3 : C3 ≤ η * R / 3 := by
+    have h : 3 * C3 / η ≤ R := by linarith
+    rw [div_le_iff₀ hη] at h; linarith
+  linarith
+
 end
 
 end TorquatoStillinger
