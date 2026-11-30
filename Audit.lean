@@ -7,6 +7,7 @@ import TorquatoStillinger.Pisot.Local
 import TorquatoStillinger.Pisot.PDMain
 import TorquatoStillinger.Pisot.NonPisotOrder
 import TorquatoStillinger.Pisot.PDOrder
+import TorquatoStillinger.Pisot.PDSharpMain
 
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
@@ -104,3 +105,13 @@ lake --old env lean -M 8192 -j 2 Audit.lean
 #print axioms TorquatoStillinger.nonPisot_variance_upper
 #print axioms TorquatoStillinger.nonPisot_variance_order
 #print axioms TorquatoStillinger.periodDoubling_variance_upper
+
+-- Critical case, exact order R²
+#print axioms TorquatoStillinger.riemann_mono
+#print axioms TorquatoStillinger.level_sum_bound
+#print axioms TorquatoStillinger.JJ_step
+#print axioms TorquatoStillinger.EE_bound
+#print axioms TorquatoStillinger.pd_main_bound
+#print axioms TorquatoStillinger.pd_variance_lower_seq
+#print axioms TorquatoStillinger.periodDoubling_variance_sharp
+#print axioms TorquatoStillinger.periodDoubling_variance_order

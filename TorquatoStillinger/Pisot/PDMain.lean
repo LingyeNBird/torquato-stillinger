@@ -86,6 +86,127 @@ theorem pd_var_lower (K : ℕ) (hK : 2 ≤ K) (hKe : K % 2 = 0) (R μ : ℝ) (hR
     exact mul_le_mul_of_nonneg_right hJlow (by positivity)
   linarith
 
+/-- **Lower bound along a sequence**: `σ²(R) ≥ c R²` for arbitrarily large `R`, for every `μ`. -/
+theorem pd_variance_lower_seq : ∃ c > 0, ∀ R0 : ℝ, ∃ R ≥ R0, ∀ μ : ℝ, ∃ M1 : ℝ, ∀ M ≥ M1,
+    c * R ^ 2 ≤ boxSpatialVar (Sigma7Packing ωPD) M R μ := by
+  refine ⟨γ0 ^ 2 / (8192 * hB) / 2, by have := γ0_pos; have := hB_pos; positivity, fun R0 => ?_⟩
+  have hBp := hB_pos; have hAp := hA_pos; have hL := L_pos
+  have hγ := γ0_pos
+  set c0 := γ0 ^ 2 / (8192 * hB)
+  have hc0 : 0 < c0 := by positivity
+  -- constants in the error bound
+  set Δ := hB - hA
+  have hΔ0 : 0 < Δ := by have := hA_lt_hB; simp only [Δ]; linarith
+  set a : ℝ := (4 / L) * ((36 + lamPD * Δ) * Real.sqrt hB + (6 * dPsi + 8 * (18 + lamPD * hB)) * Real.sqrt Δ)
+  set b : ℝ := (4 / L) * (6 * dPsi * (8 / 3) * Real.sqrt Δ)
+  have hdp := dPsi_pos; have hlam := lamPD_nonneg
+  have ha : 0 ≤ a := by positivity
+  have hb : 0 ≤ b := by positivity
+  obtain ⟨N1, hN1⟩ := pow_eventually (8 / γ0 * a) (8 / γ0 * b * 2) (by positivity)
+  obtain ⟨N2, hN2⟩ := pow_eventually (4 * (max (max R0 1) (max L (2 * hB))) + 256000 / c0 + 4) 0 le_rfl
+  set N := max (max N1 N2) 3
+  have hN3 : 3 ≤ N := le_max_right _ _
+  have h1 := hN1 N (le_trans (le_max_left _ _) (le_max_left _ _))
+  have h2 := hN2 N (le_trans (le_max_right _ _) (le_max_left _ _))
+  simp only [zero_mul, add_zero] at h2
+  set t : ℝ := (2 : ℝ) ^ (N - 2)
+  have ht : (2 : ℝ) ^ N = 4 * t := by
+    simp only [t]; rw [show N = (N - 2) + 2 by omega, pow_add]; norm_num; ring
+  set R : ℝ := t ^ 2
+  set K := 2 * N
+  have hKe : K % 2 = 0 := by omega
+  have hK2 : 2 ≤ K := by omega
+  have hmax : max (max R0 1) (max L (2 * hB)) ≤ t := by
+    rw [ht] at h2
+    have : 0 ≤ 256000 / c0 := by positivity
+    linarith
+  have ht1 : 1 ≤ t := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hmax
+  have htR0 : R0 ≤ t := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hmax
+  have htL : L ≤ t := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hmax
+  have ht2B : 2 * hB ≤ t := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hmax
+  have hRt : t ≤ R := by simp only [R]; nlinarith
+  have hR1 : 1 ≤ R := le_trans ht1 hRt
+  have hsqrtR : Real.sqrt R = t := Real.sqrt_sq (by linarith)
+  have hPK : (2 : ℝ) ^ K = 16 * R := by
+    simp only [K, R]; rw [show 2 * N = N * 2 by ring, pow_mul, ht]; ring
+  have hhh : (hhPD K : ℝ) = 8 * R - 1 := by
+    unfold hhPD
+    rw [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow]; push_cast
+    have : (2 : ℝ) ^ (K - 1) = (2 : ℝ) ^ K / 2 := by
+      have e : (2 : ℝ) ^ K = 2 ^ (K - 1) * 2 := by rw [← pow_succ]; congr 1; omega
+      rw [e]; ring
+    rw [this, hPK]; ring
+  have hcov : 3 * R + 2 * hA ≤ 2 * (hhPD K : ℝ) * hA := by
+    rw [hhh]; have := hA_gt; nlinarith
+  -- the error estimate
+  have hsq1 : Real.sqrt (2 * (R + hB) * hB) ≤ 2 * t * Real.sqrt hB := by
+    rw [show 2 * t * Real.sqrt hB = Real.sqrt ((2 * t) ^ 2 * hB) by
+      rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]]
+    apply Real.sqrt_le_sqrt; simp only [R]; nlinarith
+  have hsq2 : Real.sqrt (2 * (R + Δ) * Δ) ≤ 2 * t * Real.sqrt Δ := by
+    rw [show 2 * t * Real.sqrt Δ = Real.sqrt ((2 * t) ^ 2 * Δ) by
+      rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]]
+    have : Δ ≤ hB := by simp only [Δ]; linarith
+    apply Real.sqrt_le_sqrt; simp only [R]; nlinarith
+  have hErr : ErrPD K R ≤ γ0 * R / 2 := by
+    unfold ErrPD
+    have hK' : (K : ℝ) = 2 * N := by simp only [K]; push_cast; ring
+    rw [hK']
+    have e1 : 2 / L * Real.sqrt (2 * (R + hB) * hB) ≤ 2 / L * (2 * t * Real.sqrt hB) :=
+      mul_le_mul_of_nonneg_left hsq1 (by positivity)
+    have e2 : 2 / L * Real.sqrt (2 * (R + (hB - hA)) * (hB - hA)) ≤ 2 / L * (2 * t * Real.sqrt Δ) :=
+      mul_le_mul_of_nonneg_left hsq2 (by positivity)
+    have hbound : 36 * (2 / L * Real.sqrt (2 * (R + hB) * hB)) +
+        lamPD * (hB - hA) * (2 / L * Real.sqrt (2 * (R + hB) * hB)) +
+        6 * (dPsi * (4 / 3 * (2 * N) + 1)) * (2 / L * Real.sqrt (2 * (R + (hB - hA)) * (hB - hA))) +
+        8 * (18 + lamPD * hB) * (2 / L * Real.sqrt (2 * (R + (hB - hA)) * (hB - hA))) ≤
+        t * (a + b * N) := by
+      have c1 : 0 ≤ 36 + lamPD * (hB - hA) := by positivity
+      have c2 : 0 ≤ 6 * (dPsi * (4 / 3 * (2 * (N : ℝ)) + 1)) + 8 * (18 + lamPD * hB) := by positivity
+      calc _ = (36 + lamPD * (hB - hA)) * (2 / L * Real.sqrt (2 * (R + hB) * hB)) +
+            (6 * (dPsi * (4 / 3 * (2 * N) + 1)) + 8 * (18 + lamPD * hB)) *
+              (2 / L * Real.sqrt (2 * (R + (hB - hA)) * (hB - hA))) := by ring
+        _ ≤ (36 + lamPD * (hB - hA)) * (2 / L * (2 * t * Real.sqrt hB)) +
+            (6 * (dPsi * (4 / 3 * (2 * N) + 1)) + 8 * (18 + lamPD * hB)) *
+              (2 / L * (2 * t * Real.sqrt Δ)) :=
+            add_le_add (mul_le_mul_of_nonneg_left e1 c1) (mul_le_mul_of_nonneg_left e2 c2)
+        _ = t * (a + b * N) := by simp only [a, b, Δ]; ring
+    refine le_trans hbound ?_
+    -- `a + b N ≤ γ₀ t / 2`
+    have : a + b * N ≤ γ0 * t / 2 := by
+      have hh1 : 8 / γ0 * a + 8 / γ0 * b * 2 * N ≤ 4 * t := by rw [← ht]; exact h1
+      have hbN : 0 ≤ 8 / γ0 * b * N := by positivity
+      have : 8 / γ0 * (a + b * N) ≤ 4 * t := by
+        calc 8 / γ0 * (a + b * N) = 8 / γ0 * a + 8 / γ0 * b * N := by ring
+          _ ≤ 8 / γ0 * a + 8 / γ0 * b * 2 * N := by linarith
+          _ ≤ 4 * t := hh1
+      rw [div_mul_eq_mul_div, div_le_iff₀ hγ] at this
+      linarith
+    have ht0 : 0 ≤ t := by linarith
+    calc t * (a + b * N) ≤ t * (γ0 * t / 2) := mul_le_mul_of_nonneg_left this ht0
+      _ = γ0 * R / 2 := by simp only [R]; ring
+  -- the variance bound and the contradiction
+  refine ⟨R, le_trans htR0 hRt, fun μ => ?_⟩
+  obtain ⟨M1, hM1⟩ := pd_var_lower K hK2 hKe R μ hR1 (le_trans htL hRt) (le_trans ht2B hRt) hcov hErr
+    hPK.le (by rw [hPK]; nlinarith)
+  refine ⟨M1, fun M hM => ?_⟩
+  have hlow := hM1 M hM
+  have hc0R : 32000 * (R * Real.sqrt R) ≤ c0 * R ^ 2 / 2 := by
+    rw [hsqrtR]; simp only [R]
+    have hm1 : 0 ≤ max (max R0 1) (max L (2 * hB)) :=
+      le_trans zero_le_one (le_trans (le_max_right R0 1) (le_max_left _ _))
+    have : 256000 / c0 ≤ 4 * t := by rw [← ht]; linarith
+    rw [div_le_iff₀ hc0] at this
+    have h64 : 64000 ≤ c0 * t := by linarith
+    have ht3 : 0 ≤ t ^ 3 := by positivity
+    have := mul_le_mul_of_nonneg_right h64 ht3
+    calc 32000 * (t ^ 2 * t) = 64000 * t ^ 3 / 2 := by ring
+      _ ≤ c0 * t * t ^ 3 / 2 := by linarith
+      _ = c0 * (t ^ 2) ^ 2 / 2 := by ring
+  have : γ0 ^ 2 * R ^ 2 / (8192 * hB) = c0 * R ^ 2 := by simp only [c0]; ring
+  rw [this] at hlow
+  linarith
+
 /-- **The period-doubling Σ7 laminate is not hyperuniform.** -/
 theorem periodDoubling_not_hyperuniform : ¬ IsHyperuniformDeterministic (Sigma7Packing ωPD) := by
   rintro ⟨μf, hHU⟩

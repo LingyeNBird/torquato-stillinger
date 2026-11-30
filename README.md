@@ -141,6 +141,20 @@ Together with the earlier results, the criterion for two-letter substitution lam
 **hyperuniform ⇔ |λ₂| < 1**, witnessed by `abbbb/a` (`|λ₂| > 1`), period doubling (`|λ₂| = 1`) and
 Fibonacci / Thue–Morse / periodic (`|λ₂| < 1`). See `notes/critical_case.md`.
 
+**Exact orders.** The non-hyperuniform cases have exactly determined variance growth:
+
+| `|λ₂|` | example | Lean | variance |
+|---|---|---|---|
+| > 1 | `abbbb/a` | `nonPisot_variance_order` | `σ²(R_j) ≍ (λ₁^j |λ₂|^j)² = R^{2+2β}` |
+| = 1 | period doubling | `periodDoubling_variance_order` | `σ²(R) ≍ R²` (upper bound for all large `R`, lower bound along `R → ∞`) |
+| < 1 | Fibonacci, Thue–Morse, periodic | `*_hyperuniform` | `σ²(R) = o(R²)` |
+
+The critical upper bound (`Pisot/BVRiemann`, `PDSharp`, `PDSharpMain`) removes the `log² R` of a
+direct Abel estimate (`PDOrder`). It uses an exact supertile recursion `J_k = J_{k+1} - E_k`, the
+uniform bound `|Ψ_k| ≤ (4/3) dψ` on supertile `ψ`-sums, and a Riemann + Abel split of each `E_k`.
+The split relies on a monotone decomposition of the shifted chord difference, giving
+`|E_k| ≲ (1 + K - k) √(R 2^k)`, which sums geometrically to `O(R)`.
+
 ---
 
 ## Extension: Hyperuniformity Is Not a Local Property
