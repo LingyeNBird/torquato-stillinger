@@ -134,6 +134,4 @@ for j in range(4):
         steps.append(f"    · simp only [cf0a, cf0b, cf1a, cf1b, cf2a, cf2b, cf3a, cf3b, lamA, lamB, rhoP]\n      linear_combination ({lean_poly(-q)}) * h5")
 out.append("\n".join(steps)+"\n\nend\n\nend TorquatoStillinger\n")
 open("TorquatoStillinger/Laminate3D/Closed.lean","w").write("".join(out))
-# also dump A for later use
-import pickle; pickle.dump({k:[(ei,str(c)) for ei,c in v] for k,v in A.items()},open("/tmp/claude-1000/-home-admin-project-torquato-stillinger/40373178-59bd-4ba3-8d1a-c8a348ba4919/scratchpad/A5.pkl","wb"))
 print("ok")
