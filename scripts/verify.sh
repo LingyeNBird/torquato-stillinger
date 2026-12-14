@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Sequential, low-memory single-module verification for TorquatoStillinger.
-# Safe on memory-constrained Linux / WSL2 machines (max 2 threads, 8 GB RAM cap via lakefile.toml).
+# Safe on memory-constrained Linux / WSL2 machines (max 2 threads, 7 GB RAM cap via lakefile.toml).
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -18,6 +18,7 @@ MODULES=(
   "TorquatoStillinger.Jamming"
   "TorquatoStillinger.NonHyperuniform"
   "TorquatoStillinger.Main"
+  "TorquatoStillinger.StrongJamming"
   "TorquatoStillinger.NonPisot.Constants"
   "TorquatoStillinger.NonPisot.Substitution"
   "TorquatoStillinger.NonPisot.RowCount"
@@ -84,6 +85,7 @@ MODULES=(
   "TorquatoStillinger.Kendall.HorizLS"
   "TorquatoStillinger.Kendall.Ball3"
   "TorquatoStillinger.Kendall.Horiz3"
+  "TorquatoStillinger.Laminate3D.PlaneKendall"
   "TorquatoStillinger.Laminate3DTM.VerticalTM"
   "TorquatoStillinger.Laminate3DTM.Model"
   "TorquatoStillinger.Laminate3DTM.Bridge"
@@ -94,7 +96,6 @@ MODULES=(
   "TorquatoStillinger.Laminate3DGen.TMInstance"
   "TorquatoStillinger.Laminate3DGen.VertGen"
   "TorquatoStillinger.Laminate3DGen.FibInstance"
-  "TorquatoStillinger.Laminate3D.PlaneKendall"
   "TorquatoStillinger.Laminate3DQ2.Subst"
   "TorquatoStillinger.Laminate3DQ2.Closed"
   "TorquatoStillinger.Laminate3DQ2.Window"
@@ -102,11 +103,14 @@ MODULES=(
   "TorquatoStillinger.Laminate3DQ2.Vertical"
   "TorquatoStillinger.Laminate3DQ2.Model"
   "TorquatoStillinger.Laminate3DQ2.Main"
+  "TorquatoStillinger"
+  "Challenge"
+  "Solution"
 )
 
 echo "=== 1. Hygiene check (no sorry / admit / custom axiom / unsafe / native_decide) ==="
 if grep -rnE '^\s*(axiom\b|unsafe\b)|\bsorry\b|\badmit\b|\bnative_decide\b|\bimplemented_by\b' \
-    TorquatoStillinger/ TorquatoStillinger.lean \
+    TorquatoStillinger/ TorquatoStillinger.lean Solution.lean \
     | grep -vE '^[^:]+:[0-9]+:\s*(--|/-|##|#|.*Zero `sorry`)'; then
   echo "ERROR: Forbidden token detected!"
   exit 1

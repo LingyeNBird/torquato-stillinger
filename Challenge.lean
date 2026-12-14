@@ -41,7 +41,8 @@ identical spheres of unit diameter. The notions used are:
   box, grows more slowly than the window area `R²`.
 
 All definitions below are copied verbatim from the proof development
-(`TorquatoStillinger/Defs.lean`, `TorquatoStillinger/NonHyperuniform.lean`).
+(`TorquatoStillinger/Defs.lean`, `TorquatoStillinger/NonHyperuniform.lean`,
+`TorquatoStillinger/StrongJamming.lean`).
 -/
 
 namespace TorquatoStillinger

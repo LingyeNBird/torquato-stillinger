@@ -30,13 +30,13 @@ public import TorquatoStillinger.Laminate3DGen.FibInstance
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
 
-Verifies that all 23 core and headline theorems depend ONLY on the three standard
+Verifies that all 130 core, extension, and headline declarations depend ONLY on the three standard
 Lean 4 / Mathlib foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) —
 zero `sorryAx`, zero `Lean.ofReduceBool`, zero custom axioms.
 
 Run with:
 ```bash
-lake --old env lean -M 8192 -j 2 Audit.lean
+lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 -/
 

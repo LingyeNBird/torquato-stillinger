@@ -9,7 +9,8 @@ public import TorquatoStillinger.StrongJamming
 # Proved solution
 
 The proof development lives in `TorquatoStillinger/`; the two theorems below have exactly the
-statements of their counterparts in `Challenge.lean`.
+statements of their counterparts in `Challenge.lean`, and `not_isGloballyStrictlyJammedStrong_of_isSaturated`
+is re-exported verbatim via `public import TorquatoStillinger.StrongJamming`.
 -/
 
 namespace TorquatoStillinger

@@ -6,7 +6,7 @@ A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disprovi
 
 We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus a $C^1$ hard-sphere deformation curve corollary), while both an explicit **deterministic** instance (`ω_run`, with a well-defined uniform global density) and an **i.i.d. Bernoulli random slab ensemble** exhibit giant super-area number variance ($\Omega(R^4)$ and $\Omega(R^3)$, respectively), refuting hyperuniformity.
 
-All **8 modules** (**9,922 lines** of Lean 4) compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **25 audited theorems** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
+Across the entire repository, all **93 library modules** (**33,352 lines** of Lean 4 under `TorquatoStillinger/`, including the 9 core 2D modules of 10,017 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **130 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
 
 ---
 
@@ -48,7 +48,7 @@ For **every** sequence `ω : ℤ → Bool`, the packing `Sigma7Packing ω` satis
 
 ## Extension: A Repetitive (Non-Pisot Substitution) Counterexample
 
-`TorquatoStillinger/NonPisot/` (12 modules, ~3,450 lines, zero `sorry`) formalizes a second,
+`TorquatoStillinger/NonPisot/` (12 modules, 3,504 lines, zero `sorry`) formalizes a second,
 structurally stronger counterexample. The slab order is the fixed point `uSeq` of the
 **non-Pisot substitution** `σ : a ↦ abbbb, b ↦ a` (eigenvalues `λ₁,₂ = (1 ± √17)/2`, `|λ₂| > 1`):
 every finite pattern recurs with bounded gaps, so the twin boundaries are a regular structural
@@ -94,7 +94,7 @@ Numerical evidence for the conjectured sharp criterion (hyperuniform ⇔ `|λ₂
 
 ## Extension: Hyperuniformity Criterion (Pisot Direction)
 
-`TorquatoStillinger/Pisot/` (15 modules, ~4,000 lines, zero `sorry`) proves the converse direction
+`TorquatoStillinger/Pisot/` (33 modules, 8,822 lines covering the hyperuniformity criterion, critical case, and variance-rate modules below; zero `sorry`) proves the converse direction
 for Σ7 laminates. Write the disk count as `N - μ = A(x₂) + E(x)`, where `A` sums the row chords
 against the mean and `E` is the exact lattice-point (sawtooth) error.
 
@@ -272,37 +272,44 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 
 ```text
 .
-├── TorquatoStillinger/
-│   ├── Defs.lean … Main.lean   # core disproof (Σ7 packing, saturation, stress, jamming, Ω(R⁴)/Ω(R³))
-│   ├── NonPisot/               # 3,444 lines — non-Pisot substitution counterexample, repetitivity
+├── TorquatoStillinger/         # 93 modules, 33,352 lines total
+│   ├── Defs.lean … Main.lean, StrongJamming.lean
+│   │                           # 9 files, 10,017 lines — core 2D disproof (Σ7 packing, saturation, stress,
+│   │                           #     jamming, Ω(R⁴)/Ω(R³)) and unsatisfiability of strong global jamming
+│   ├── NonPisot/               # 12 files, 3,504 lines — non-Pisot substitution counterexample, repetitivity
 │   │   ├── Substitution, Supertile, Occurrences, CountBounds, RowCount, BlockReduce
 │   │   ├── Constants, CertBase, Certificates          # rational certificates at R = 60
 │   │   ├── Main                                       # disproof_nonPisot_substitution
 │   │   └── Repetitive, PackingRepetitive              # linear repetitivity, disproof_nonPisot_repetitive
-│   └── Pisot/                  # 8,622 lines — hyperuniformity criterion and exact orders
-│       ├── Sawtooth, VdC, HorizInt, Rows, Horizontal  # horizontal part: mean E² ≤ 8000 R^{3/2}
-│       ├── Chord, ChordCalc, Vertical, Abel, VerticalMain, Criterion, Reduction
-│       │                                              # vertical part, (B)+(U) ⇒ hyperuniform
-│       ├── Instances, Periodic, FibSubst, FibTwoSided # periodic, Thue–Morse, Fibonacci (|λ₂| < 1)
-│       ├── Local                                      # hyperuniformity is not a local property
-│       ├── PeriodDoubling, ProfileTools, PDGap, PDBound, PDVariance, PDFinal, PDMain
-│       │                                              # |λ₂| = 1: period doubling not hyperuniform
-│       ├── VarUpper, NonPisotOrder, PDOrder           # variance upper bounds; non-Pisot exact order
-│       ├── BVRiemann, PDSharp, PDSharpMain            # period doubling σ² ≍ R² (no logarithm)
-│       └── PisotRate, FibRate, PisotRateLog           # |λ₂| < 1 rates: O(R^{3/2}), Fibonacci O(R^{3/2} log² R)
-│   ├── Laminate3D/             # 3D: Pisot laminate a⁵b/ab not hyperuniform (Subst, Closed, Window, Kernel,
-│   │                           #     FixedPoint, Vertical, Planes, Model, Main); PlaneKendall
-│   ├── Laminate3DQ2/           # 3D: aaab/ab not hyperuniform (uses Kendall), namespace Q2
-│   ├── Laminate3DTM/           # 3D: Thue–Morse stacking IS hyperuniform (large sieve), namespace TM3
-│   ├── Laminate3DGen/          # 3D: any separated stacking — hyperuniform iff vertical part small
-│   └── Kendall/                # Kendall's O(ρ) bound: VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff,
-│                               #     Parseval, Box; large sieve: LargeSieve, HorizLS, Ball3, Horiz3
+│   ├── Pisot/                  # 33 files, 8,822 lines — hyperuniformity criterion, critical case & exact orders
+│   │   ├── Sawtooth, VdC, HorizInt, Rows, Horizontal  # horizontal part: mean E² ≤ 8000 R^{3/2}
+│   │   ├── Chord, ChordCalc, Vertical, Abel, VerticalMain, Criterion, Reduction
+│   │   │                                              # vertical part, (B)+(U) ⇒ hyperuniform
+│   │   ├── Instances, Periodic, FibSubst, FibTwoSided # periodic, Thue–Morse, Fibonacci (|λ₂| < 1)
+│   │   ├── Local                                      # hyperuniformity is not a local property
+│   │   ├── PeriodDoubling, ProfileTools, PDGap, PDBound, PDVariance, PDFinal, PDMain
+│   │   │                                              # |λ₂| = 1: period doubling not hyperuniform
+│   │   ├── VarUpper, NonPisotOrder, PDOrder           # variance upper bounds; non-Pisot exact order
+│   │   ├── BVRiemann, PDSharp, PDSharpMain            # period doubling σ² ≍ R² (no logarithm)
+│   │   └── PisotRate, FibRate, PisotRateLog           # |λ₂| < 1 rates: O(R^{3/2}), Fibonacci O(R^{3/2} log² R)
+│   ├── Laminate3D/             # 10 files, 2,139 lines — 3D Pisot laminate a⁵b/ab not hyperuniform
+│   │                           #     (Subst, Closed, Window, Kernel, FixedPoint, Vertical, Planes, Model, Main, PlaneKendall)
+│   ├── Laminate3DQ2/           # 7 files, 1,414 lines — 3D aaab/ab not hyperuniform (uses Kendall), namespace Q2
+│   ├── Laminate3DTM/           # 4 files, 1,558 lines — 3D Thue–Morse stacking IS hyperuniform (large sieve), namespace TM3
+│   ├── Laminate3DGen/          # 6 files, 1,583 lines — 3D any separated stacking: hyperuniform iff vertical part small
+│   └── Kendall/                # 12 files, 4,315 lines — Kendall's O(ρ) bound & large sieve
+│                               #     (VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff, Parseval, Box, LargeSieve, HorizLS, Ball3, Horiz3)
 ├── TorquatoStillinger.lean     # root library export
-├── Audit.lean                  # #print axioms audit
+├── Challenge.lean              # Palomar audited statement surface (3 theorems, Mathlib-only)
+├── Solution.lean               # Palomar proved solution matching Challenge.lean
+├── Audit.lean                  # #print axioms audit (130 declarations)
+├── comparator.json             # Palomar Comparator configuration
+├── formalization.yaml          # Palomar metadata (v0.4)
+├── proof.md                    # consolidated mathematical & formalization summary
 ├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
 ├── scripts/gen/                # sympy generators for the 3D closed-form certificates
-├── notes/                      # paper-style proofs and the work log (notes/WORKLOG.md)
-├── experiments/                # numerical checks (Python/NumPy)
+├── notes/                      # paper-style proofs and historical work log (notes/WORKLOG.md)
+├── experiments/                # numerical checks and 3D computer-assisted certificates (Python)
 ├── lakefile.toml, lake-manifest.json, lean-toolchain   # Lean 4 v4.36.0, Mathlib, -M 7168
 └── LICENSE
 ```
@@ -324,7 +331,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 91 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 130 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -340,7 +347,7 @@ This repository is laid out as a [Palomar](https://palomar-registry.org) submiss
   - `exists_strictlyJammed_saturated_not_hyperuniform`
   - `original_torquato_stillinger_conjecture_false`
   - `not_isGloballyStrictlyJammedStrong_of_isSaturated`: no saturated packing satisfies the variant of global jamming that also forces the bounded microscopic field to be constant. This is why the definition constrains only the macroscopic strain.
-- `Solution.lean`: proves both theorems from the development in `TorquatoStillinger/`.
+- `Solution.lean`: proves all three compared theorems from the development in `TorquatoStillinger/` (proving the first two directly and re-exporting `not_isGloballyStrictlyJammedStrong_of_isSaturated` via `public import TorquatoStillinger.StrongJamming`).
 - `comparator.json`: Comparator configuration. Permitted axioms: `propext`, `Quot.sound`, `Classical.choice`.
 - `formalization.yaml`: metadata (v0.4), including the AI-automation disclosure.
 

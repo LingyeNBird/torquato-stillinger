@@ -16,19 +16,24 @@ project:
     disks of radius R grows like R⁴, so it is not hyperuniform. The repository contains further
     formalized results that are not part of the compared statements.
   authors:
-    - "TODO: human author name"
+    - "Zhaoting Ye"
   license: "MIT"
   responsible_maintainers:
-    - "TODO: human maintainer name"
+    - "Zhaoting Ye"
 
 classification:
   arxiv: ["math.MG", "cond-mat.soft"]
   msc2020: ["52C15", "52C25", "52C17", "82B05"]
 
 sources:
-  - title: "Explicit counterexample to the original Torquato–Stillinger conjecture (Σ7 twin-slab disk packings), presented by this formalization. A literature search (November 2026) found no earlier rigorous counterexample: Torquato's 2018 reviews state that no rigorously known counterexample exists, and the 2021 refinement anticipates that defects such as dislocations may violate the original statement but gives no counterexample"
+  - title: "Explicit counterexample to the original Torquato–Stillinger conjecture (Σ7 twin-slab disk packings)"
+    authors:
+      - "Zhaoting Ye"
     type: original-proof
+    location: "https://github.com/LingyeNBird/torquato-stillinger"
     relationship: other
+    note: "Presented by this formalization (author ORCID 0009-0006-8457-0482). Literature searches (November–December 2026) found no earlier rigorous counterexample: Torquato's 2018 reviews state that no rigorously known counterexample exists, and the 2021 refinement anticipates that defects such as dislocations may violate the original statement but gives no counterexample."
+    license: "MIT"
   - title: "Local density fluctuations, hyperuniformity, and order metrics"
     authors:
       - "Salvatore Torquato"

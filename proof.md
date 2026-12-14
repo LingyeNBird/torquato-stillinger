@@ -591,8 +591,8 @@ verbatim into `Challenge.lean`.
 ## 11. Formalization
 
 - **Setup.** Lean 4 v4.36.0, Mathlib (pinned). The whole development uses the module system
-  (`module` / `public import` / `@[expose] public section`). There are 93 library modules, and the
-  largest file has 4004 lines.
+  (`module` / `public import` / `@[expose] public section`). There are 93 library modules (33,352
+  lines under `TorquatoStillinger/`), and the largest file (`Jamming.lean`) has 4,009 lines.
 - **Audit.** Zero `sorry`, no `native_decide`, no custom axioms. `Audit.lean` checks 130
   declarations, all depending only on `propext`, `Classical.choice` and `Quot.sound`.
 - **Palomar layout:**
@@ -682,7 +682,7 @@ verbatim into `Challenge.lean`.
   - Lead with the 2D formal disproof.
   - Keep the refined conjecture as "constraints, not refutation".
   - Present the 3D results as computer-assisted, with scripts.
-  - State novelty as "to our knowledge (search Nov 2026)".
+  - State novelty as "to our knowledge (search Nov–Dec 2026)".
 
 ---
 
@@ -697,10 +697,10 @@ verbatim into `Challenge.lean`.
 7. S. Torquato, *Structural characterization of many-particle systems on approach to hyperuniform states*, PRE 103, 052126 (2021); arXiv:2103.14989.
 8. M. J. Godfrey, M. A. Moore, *Absence of hyperuniformity in amorphous hard-sphere packings of nonvanishing complexity*, arXiv:1804.04927.
 9. E. C. Oğuz, J. E. S. Socolar, P. J. Steinhardt, S. Torquato, *Hyperuniformity and anti-hyperuniformity in one-dimensional substitution tilings*, arXiv:1806.10641.
-10. Roca González, arXiv:2310.20517 (rigorous sufficient condition for hyperuniformity of substitution tilings, d ∈ {1, 2}; title and authors: VERIFY).
-11. Maximally random jammed hypersphere packings across dimensions, arXiv:2311.06970; binary disks, arXiv:2412.10883.
-12. *Critical slowing down and hyperuniformity on approach to jamming*, arXiv:1606.05227 (authors: VERIFY).
-13. S. Torquato, Y. Jiao, sequential linear programming (SLP) algorithm for dense packings (exact paper and year: VERIFY).
+10. D. Roca (D. Roca González), *Hyperuniformity of self-similar point processes*, arXiv:2310.20517 (rigorous sufficient condition for hyperuniformity of substitution tilings, d ∈ {1, 2}).
+11. C. E. Maher, Y. Jiao, S. Torquato, *Hyperuniformity of maximally random jammed packings of hyperspheres across spatial dimensions*, arXiv:2311.06970; C. E. Maher, S. Torquato, *Hyperuniformity scaling of maximally random jammed packings of two-dimensional binary disks*, arXiv:2412.10883.
+12. S. Atkinson, G. Zhang, A. B. Hopkins, S. Torquato, *Critical slowing down and hyperuniformity on approach to jamming*, PRE 94, 012902 (2016); arXiv:1606.05227.
+13. S. Torquato, Y. Jiao, *Robust algorithm to generate a diverse class of dense disordered and ordered sphere packings via linear programming*, PRE 82, 061302 (2010); arXiv:1008.2747 (sequential linear programming / Torquato–Jiao algorithm).
 14. D. G. Kendall (lattice points in circles; mean-square error), and the van der Corput lemma (standard references).
 15. Montgomery–Vaughan / Selberg large sieve (standard references).
 16. Krawczyk operator / interval Newton (standard references); mpmath, sympy, HiGHS.
@@ -709,9 +709,9 @@ verbatim into `Challenge.lean`.
 ## Appendix A. Reproducibility
 
 - **Lean:**
-  - `bash scripts/verify.sh` (sequential, low memory);
-  - `lake --old build Challenge Solution`;
-  - `lake --old env lean -M 7168 Audit.lean`.
+  - `bash scripts/verify.sh` (sequential, low memory; builds all 93 library modules, `TorquatoStillinger`, `Challenge`, `Solution`, and runs `Audit.lean`);
+  - `lake --old build Challenge && lake --old build Solution` (sequential single-target builds);
+  - `lake --old env lean -M 7168 -j 2 Audit.lean`.
 - **3D certificates** (in `experiments/`):
   - `hiprec.py`, `certify_template.py`, `certify.py` (existence);
   - `cert_R1.py`, `cert_R2.py`, `cert_R2b.py`, `cert_R3.py`, `cert_R4.py`, `cert_R1R4b.py`;

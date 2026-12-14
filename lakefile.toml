@@ -14,7 +14,9 @@ moreLeanArgs = ["-M", "7168", "-j", "2"]
 [[lean_lib]]
 name = "Challenge"
 roots = ["Challenge"]
+moreLeanArgs = ["-M", "7168", "-j", "2"]
 
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+moreLeanArgs = ["-M", "7168", "-j", "2"]

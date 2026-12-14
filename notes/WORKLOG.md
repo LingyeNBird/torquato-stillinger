@@ -1,5 +1,7 @@
 # 工作记录
 
+> 注：本文件为截至 2026-11-30 的历史阶段工作记录（当时 `Audit.lean` 共 91 条声明）。后续新增的 `StrongJamming`、完整三维 `Laminate3D*`/`Kendall` 模块与 Palomar `Challenge`/`Solution` 提交结构（当前共 93 个库模块、130 条审计声明）请以仓库根目录的 `README.md` 与 `proof.md` 为准。
+
 最后更新：2026-11-30。全部结果都已在 Lean 中证明。`bash scripts/verify.sh` 通过，
 `Audit.lean` 共 91 条声明，只用标准公理（propext, Classical.choice, Quot.sound）。
 编译内存上限为 `-M 7168`。
