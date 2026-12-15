@@ -21,16 +21,16 @@ To our knowledge (based on literature searches through December 2026), the $\Sig
 
 \subsection{Epistemic firewall and Palomar alignment}
 
-Because this article integrates machine-checked Lean~4 proofs, rigorous non-formalized paper proofs, computer-assisted interval and symbolic certificates in $\R^3$, numerical scaling tests, and heuristic scaling laws, every formal theorem, table, and conjecture carries a primary status tag drawn from five verification tiers (summary items and composite figures aggregating multiple results display the tags of their constituent claims):
+Because this article integrates machine-checked Lean~4 proofs, rigorous non-formalized paper proofs, computer-assisted interval certificates in $\R^3$, numerical scaling tests, and heuristic scaling laws, every formal theorem, table, and conjecture carries a primary status tag drawn from five verification tiers (summary items and composite figures aggregating multiple results display the tags of their constituent claims):
 \begin{center}
 \small
 \begin{tabular}{@{}lp{11.6cm}@{}}
 \toprule
 \textbf{Tag} & \textbf{Verification standard} \\
 \midrule
-\tagLean & Machine-checked in Lean~4 (\texttt{v4.36.0} + Mathlib4), listed in \leanmod{Audit.lean} (136 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}), depending solely on \texttt{[propext, Classical.choice, Quot.sound]}. \\
+\tagLean & Machine-checked in Lean~4 (\texttt{v4.36.0} + Mathlib4), listed in \leanmod{Audit.lean} (168 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}), depending solely on \texttt{[propext, Classical.choice, Quot.sound]}. \\
 \tagMath & Rigorous mathematical proof presented in this paper (building on \tagLean\ ingredients where stated); not formalized in Lean~4. \\
-\tagCA & Rigorous computer-assisted proof combining outward-rounded interval arithmetic (\texttt{mpmath.iv}) or exact symbolic algebra (\texttt{sympy}) with a mathematical argument; not formalized in Lean~4. \\
+\tagCA & Rigorous computer-assisted proof combining outward-rounded interval arithmetic (\texttt{mpmath.iv}) with a mathematical argument; not formalized in Lean~4. \\
 \tagNum & Empirical numerical computation supporting scaling exponents or parameter scans. \\
 \tagHeur & Heuristic scaling derivation or open conjecture. \\
 \bottomrule
@@ -44,17 +44,17 @@ The Mathlib-only statement surface \leanmod{Challenge.lean} isolates exactly thr
 \item \leanid{original_torquato_stillinger_conjecture_false}, and
 \item \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated}.
 \end{itemize}
-The third compared theorem is exported directly from \leanmod{TorquatoStillinger/StrongJamming.lean} and appears among the 136 declarations audited in \leanmod{Audit.lean}; the remaining 135 audited declarations reside in \leanmod{TorquatoStillinger/} (while the first two compared theorems reside in \leanmod{Solution.lean}, witnessed by the linearly repetitive, uniform-Banach-density packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$).
+The third compared theorem is exported directly from \leanmod{TorquatoStillinger/StrongJamming.lean} and appears among the 168 declarations audited in \leanmod{Audit.lean}; the remaining 167 audited declarations reside in \leanmod{TorquatoStillinger/} (while the first two compared theorems reside in \leanmod{Solution.lean}, witnessed by the linearly repetitive, uniform-Banach-density packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$).
 For instance, the quantitative $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ variance order is proved in \leanmod{NonPisot/Main.lean} and \leanmod{Pisot/NonPisotOrder.lean}, whereas \leanmod{Challenge.lean} states its logical consequence $\neg\,\leanid{IsHyperuniformDeterministic}(X)$ alongside \leanid{HasUniformBanachDensity}, \leanid{IsDeloneRepetitive}, and \leanid{IsDecayingStrictlyJammed}.
 
 \subsection{Summary of main contributions}
 
 \begin{enumerate}[leftmargin=*,itemsep=3pt]
-\item \tagLean+\tagMath\ \textbf{Headline disproof of the original Torquato--Stillinger postulate via a linearly repetitive, uniformly dense $\Sigma 7$ packing (Sections~\ref{sec:sigma7}--\ref{sec:nonpisot}).}
+\item \tagLean\ \textbf{Headline disproof of the original Torquato--Stillinger postulate via a linearly repetitive, uniformly dense $\Sigma 7$ packing (Sections~\ref{sec:sigma7}--\ref{sec:nonpisot}).}
 We construct an uncountable family \leanid{Sigma7Packing} indexed by $\omega : \Z \to \mathrm{Bool}$ of identical unit-diameter disks stacked from $\Sigma 7$ twin-boundary triangular slabs of two densities ($\rho_A \approx 1.0146$, $\rho_B \approx 1.0574$).
 Every member is infinite, uniformly saturated ($R_{\mathrm{cov}}^2 \le 3/4 < 1$), and strictly jammed (locally, collectively, and globally, plus a $C^1$ hard-sphere deformation curve corollary), certified by an explicit $\Q(\sqrt{2})$ positive isotropic self-stress \tagLean.
-Ordering the slabs by the non-Pisot substitution $a \mapsto abbbb,\; b \mapsto a$ ($|\lambda_2| \approx 1.562 > 1$) yields our primary counterexample $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$---which directly discharges the upgraded Palomar surface \leanmod{Challenge.lean}/\leanmod{Solution.lean} \tagLean: it is linearly repetitive (constant $6250$), Delone-repetitive (\leanid{IsDeloneRepetitive}), possesses true uniform (Banach) number density $\bar\rho_{\mathrm{sub}} \approx 1.0442$ across all translated windows (\leanid{omegaSub_has_uniform_banach_density} \tagLean, with explicit convergence rate $O(M^{\beta - 1})$ \tagMath), and satisfies exact variance order $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ ($\beta \approx 0.474$) \tagLean.
-We also exhibit two complementary constructions within the same family: an elementary deterministic sequence \leanid[$\omega$\_run]{ω_run} with centered-box density $\bar\rho_{\mathrm{run}} \approx 1.0398$ and $\sigma^2(R) \ge 10^{-5} R^4$ ($R \ge 4000$)---whose separation and saturation properties are transported isometrically into Mathlib's \texttt{EuclideanSpace} $\R$ (\texttt{Fin 2}) \tagLean---and an i.i.d.\ Bernoulli random slab construction with $\Omega(R^3)$ variance (formalized via finite-window truncations \tagLean\ and lifted to a single stationary bi-infinite point process \tagMath).
+Ordering the slabs by the non-Pisot substitution $a \mapsto abbbb,\; b \mapsto a$ ($|\lambda_2| \approx 1.562 > 1$) yields our primary counterexample $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$---which directly discharges the upgraded Palomar surface \leanmod{Challenge.lean}/\leanmod{Solution.lean} \tagLean: it is linearly repetitive (constant $6250$), Delone-repetitive (\leanid{IsDeloneRepetitive}), possesses true uniform (Banach) number density $\bar\rho_{\mathrm{sub}} \approx 1.0442$ across all translated windows with sharp convergence rate $O(M^{\beta - 1})$ (\leanid{omegaSub_uniform_banach_density_rate}, \leanid{omegaSub_has_uniform_banach_density}), and satisfies exact variance order $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ ($\beta \approx 0.474$) \tagLean.
+We also exhibit two complementary constructions within the same family: an elementary deterministic sequence \leanid[$\omega$\_run]{ω_run} with centered-box density $\bar\rho_{\mathrm{run}} \approx 1.0398$ and $\sigma^2(R) \ge 10^{-5} R^4$ ($R \ge 4000$)---whose separation and saturation properties are transported isometrically into Mathlib's \texttt{EuclideanSpace} $\R$ (\texttt{Fin 2}) \tagLean---and an i.i.d.\ Bernoulli random slab construction with $\Omega(R^3)$ variance, formalized both via finite-window truncations and as a single stationary bi-infinite point process via Palm inversion (\leanmod{StationaryBernoulli.lean}) \tagLean.
 
 \item \tagLean\ \textbf{Robustness of infinite-packing strict jamming and finite-periodic DTSC approximants (Sections~\ref{sec:defs}--\ref{sec:sigma7}).}
 Donev et al.~\cite{donev2004} remarked that infinite packings are mathematically delicate.
@@ -74,9 +74,10 @@ We formalize Kendall's $O(\rho)$ crystal variance bound~\cite{kendall1948} and a
 In $\R^3$, hyperuniformity of aligned planar laminates reduces entirely to the 1D vertical part $V = o(R^{3/2})$.
 We formalize hyperuniformity for 3D Thue--Morse and Fibonacci stackings and non-hyperuniformity for the \emph{Pisot} stackings $a^5b/ab$ ($\sigma^2 \gtrsim R^{3.67}$) and $aaab/ab$ ($\sigma^2 \gtrsim R^{3.13}$), witnessing both sides of the conjectured dimension-dependent threshold $|\lambda_2| < \lambda_1^{1-d/2}$.
 
-\item \tagHeur+\tagNum+\tagCA+\tagMath\ \textbf{Dimension-uniform law and 3D $\Sigma 7$-twist FCC packings (Sections~\ref{sec:heur}--\ref{sec:3dca}, Appendix~\ref{app:3d-proof}).}
-We derive and numerically verify across $d \in \{3,4,5\}$ (using non-integer jittered radii and unequal tile lengths for Thue--Morse) the scaling law $\sigma_{\mathrm{vert}}^2(R)/R^d \sim R^{\max(d-2+2\beta,\,-1)}$ (threshold $\beta < 1 - d/2$).
-Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk interval inclusion~\cite{krawczyk1969}, interval stress/rigidity/saturation certificates extended to all $n \ge 3$ by middle-layer replication, and an exact symbolic cubic window identity (proved in full in Appendix~\ref{app:3d-proof}), we construct saturated sphere packings in $\R^3$ built from reconstructed $\Sigma 7$-twist FCC grain boundaries that are strictly jammed with respect to in-plane CSL-periodic, vertically decaying displacements and whose $a^5b/ab$ stacking exhibits $\Omega(R^{3.67})$ number variance.
+\item \tagLean+\tagHeur+\tagNum+\tagCA+\tagMath\ \textbf{Dimension-uniform law and 3D $\Sigma 7$-twist FCC packings (Sections~\ref{sec:heur}--\ref{sec:3dca}, Appendix~\ref{app:3d-proof}).}
+We derive and numerically verify across $d \in \{3,4,5\}$ (using non-integer jittered radii and unequal tile lengths for Thue--Morse) the scaling law $\sigma_{\mathrm{vert}}^2(R)/R^d \sim R^{\max(d-2+2\beta,\,-1)}$ (threshold $\beta < 1 - d/2$) \tagHeur+\tagNum.
+Using sequential linear programming~\cite{torquato2010slp}, Krawczyk interval inclusion~\cite{krawczyk1969}, and interval stress/rigidity/saturation certificates extended to all $n \ge 3$ by middle-layer replication \tagCA+\tagMath, we construct saturated sphere packings in $\R^3$ built from reconstructed $\Sigma 7$-twist FCC grain boundaries that are strictly jammed with respect to in-plane CSL-periodic, vertically decaying displacements.
+Finally, we machine-check in Lean~4 (\leanmod{Laminate3DGeneric/}, Appendix~\ref{app:3d-proof}) \tagLean\ the generic-block $a^5b/ab$ non-hyperuniformity theorem for arbitrary block heights, arbitrary multi-orbit internal plane lists, and arbitrary shifted 2D rectangular crystals, specializing directly to the 2D $\Sigma 7$ CSL lattice and certified $\Sigma 7$-twist FCC block parameters to establish $\Omega(R^{3.67})$ non-hyperuniformity in $\R^3$.
 \end{enumerate}
 
 \begin{figure}[t]
@@ -90,7 +91,7 @@ Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk in
 ]
   % Top row
   \node[leanbox, text width=3.8cm] (core) at (0, 3.6)
-    {\textbf{Core 2D $\Sigma 7$ Family}\\(10 files, 11{,}188 LOC)\\Packing, Sat., Stress, Jamming};
+    {\textbf{Core 2D $\Sigma 7$ Family}\\(11 files, 14{,}425 LOC)\\Packing, Jamming, Stat.\ Bern.};
 
   \node[palbox, text width=3.8cm] (palomar) at (5.0, 3.6)
     {\textbf{Palomar Surface}\\\leanmod{Challenge.lean} / \leanmod{Solution.lean}\\3 compared theorems ($X_{\mathrm{sub}}$)};
@@ -100,20 +101,20 @@ Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk in
 
   % Middle row
   \node[leanbox, text width=3.8cm] (nonpisot) at (0, 1.35)
-    {\textbf{Non-Pisot 2D}\\\leanmod{NonPisot/} (13 files, 4{,}174 LOC)\\$abbbb/a$, Repet., Banach Dens.};
+    {\textbf{Non-Pisot 2D}\\\leanmod{NonPisot/} (13 files, 4{,}230 LOC)\\$abbbb/a$, Repet., $O(M^{\beta-1})$};
 
   \node[leanbox, text width=3.8cm] (pisot) at (5.0, 1.35)
     {\textbf{Pisot \& Critical 2D}\\\leanmod{Pisot/} (33 files, 8{,}822 LOC)\\$|\lambda_2|<1$, PD $|\lambda_2|=1$, Local Indist.};
 
   \node[leanbox, text width=3.9cm] (lam3d) at (10.05, 1.35)
-    {\textbf{3D Planar Laminates}\\\leanmod{Laminate3D*} (27 files, 6{,}694 LOC)\\TM/Fib (HU) vs.\ $a^5b, a^3b$ (NHU)};
+    {\textbf{3D Planar \& Generic Laminates}\\\leanmod{Laminate3D*} (33 files, 9{,}500 LOC)\\TM/Fib (HU), $a^5b/a^3b$, $\Sigma 7$-FCC NHU};
 
   % Bottom row
   \node[palbox, text width=6.1cm] (audit) at (2.4, -1.05)
-    {\textbf{Kernel Axiom Audit (\leanmod{Audit.lean})} \tagLean\\95 library modules (35{,}193 LOC) $\cdot$ 136 declarations $\cdot$ zero \texttt{sorry}};
+    {\textbf{Kernel Axiom Audit (\leanmod{Audit.lean})} \tagLean\\102 library modules (41{,}292 LOC) $\cdot$ 168 declarations $\cdot$ zero \texttt{sorry}};
 
   \node[cabox, text width=6.15cm] (ca3d) at (9.4, -1.05)
-    {\textbf{3D $\Sigma 7$-Twist FCC Packings} \tagCA+\tagMath\\Krawczyk + R1--R4 certs + symbolic $D_K$\\Saturated, CSL-jammed, $\Omega(R^{3.67})$};
+    {\textbf{3D $\Sigma 7$-Twist FCC Jamming} \tagCA+\tagMath\\Krawczyk + R1--R4 certs ($n_k \ge 3$)\\Saturated, CSL-jammed ($a^5b/ab$ NHU \tagLean)};
 
   \draw[arr] (core) -- (palomar);
   \draw[arr] (core) -- (nonpisot);
@@ -127,6 +128,6 @@ Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk in
   \draw[arr] ([xshift=-0.9cm]lam3d.south) -- ++(0,-0.62) -| ([xshift=2.2cm]audit.north);
   \draw[arr, dashed, draw=caAmber] ([xshift=0.4cm]lam3d.south) -- ([xshift=1.05cm]ca3d.north);
 \end{tikzpicture}
-\caption{Logical dependency map of the repository and paper. Solid blue nodes are machine-checked in Lean~4 \tagLean; the dashed amber node combines outward-rounded interval arithmetic and exact symbolic algebra \tagCA\ with the paper proof in Appendix~\ref{app:3d-proof} \tagMath.}
+\caption{Logical dependency map of the repository and paper. Solid blue nodes are machine-checked in Lean~4 \tagLean\ (including stationary Bernoulli and generic-block 3D $a^5b/ab$ non-hyperuniformity in Appendix~\ref{app:3d-proof}); the dashed amber node certifies 3D $\Sigma 7$-twist FCC existence, saturation, and CSL-periodic jamming via outward-rounded interval arithmetic \tagCA\ and middle-layer replication \tagMath.}
 \label{fig:architecture}
 \end{figure}

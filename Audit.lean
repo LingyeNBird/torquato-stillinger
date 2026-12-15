@@ -26,6 +26,7 @@ public import TorquatoStillinger.Kendall.Horiz3
 public import TorquatoStillinger.Laminate3DTM.Main
 public import TorquatoStillinger.Laminate3DGen.TMInstance
 public import TorquatoStillinger.Laminate3DGen.FibInstance
+public import TorquatoStillinger.Laminate3DGeneric.Main
 
 @[expose] public section
 
@@ -33,7 +34,7 @@ public import TorquatoStillinger.Laminate3DGen.FibInstance
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
 
-Verifies that all 136 core, extension, and headline declarations depend ONLY on the three standard
+Verifies that all 168 core, extension, and headline declarations depend ONLY on the three standard
 Lean 4 / Mathlib foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) —
 zero `sorryAx`, zero `Lean.ofReduceBool`, zero custom axioms.
 
@@ -220,3 +221,23 @@ lake --old env lean -M 7168 -j 2 Audit.lean
 #print axioms TorquatoStillinger.Gen3.vert_gen
 #print axioms TorquatoStillinger.Gen3.fib3D_hyperuniform
 #print axioms TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated
+
+-- Three dimensions: generic block-parameter laminate & 3D Σ7-twist FCC non-hyperuniformity (Thm. 5.4(3), App. B)
+#print axioms TorquatoStillinger.Generic3D.len_mom_closed
+#print axioms TorquatoStillinger.Generic3D.window_diff_generic_formula
+#print axioms TorquatoStillinger.Generic3D.window_diff_generic
+#print axioms TorquatoStillinger.Generic3D.C_lead_ne_zero
+#print axioms TorquatoStillinger.Generic3D.DK_asymptotic
+#print axioms TorquatoStillinger.Generic3D.integral_G_eq_Hpw
+#print axioms TorquatoStillinger.Generic3D.occurrence_window_generic
+#print axioms TorquatoStillinger.Generic3D.window_pair_generic
+#print axioms TorquatoStillinger.Generic3D.vert_box_lower_generic
+#print axioms TorquatoStillinger.Generic3D.shifted_crystal_bound_lin
+#print axioms TorquatoStillinger.Generic3D.ballCount3_eq_planes
+#print axioms TorquatoStillinger.Generic3D.inner_lower_generic
+#print axioms TorquatoStillinger.Generic3D.boxVar3_lower_generic
+#print axioms TorquatoStillinger.Generic3D.generic3D_not_hyperuniform
+#print axioms TorquatoStillinger.Generic3D.sigma7CSL_latInj
+#print axioms TorquatoStillinger.Generic3D.sigma7CSL_covolume
+#print axioms TorquatoStillinger.Generic3D.sigma7Twist3D_not_hyperuniform
+#print axioms TorquatoStillinger.Generic3D.sigma7Twist3D_csl_not_hyperuniform

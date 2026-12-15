@@ -26,6 +26,7 @@ public import TorquatoStillinger.Kendall.Horiz3
 public import TorquatoStillinger.Laminate3DTM.Main
 public import TorquatoStillinger.Laminate3DGen.TMInstance
 public import TorquatoStillinger.Laminate3DGen.FibInstance
+public import TorquatoStillinger.Laminate3DGeneric.Main
 
 @[expose] public section
 

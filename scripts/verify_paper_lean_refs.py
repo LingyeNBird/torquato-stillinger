@@ -24,7 +24,7 @@ LIB_DIR = ROOT / "TorquatoStillinger"
 
 DECL_RE = re.compile(
     r"^(?:@\[[^\]]+\]\s+)*(?:private\s+|protected\s+|noncomputable\s+|unsafe\s+|partial\s+)*"
-    r"(?:theorem|lemma|def|abbrev|structure|inductive|class|axiom)\s+"
+    r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|axiom)\s+"
     r"([A-Za-z0-9_.'\u0370-\u03ff\u1f00-\u1fff]+)"
 )
 NS_RE = re.compile(r"^namespace\s+([A-Za-z0-9_.]+)")

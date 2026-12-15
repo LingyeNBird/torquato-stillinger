@@ -143,7 +143,7 @@ $ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.62$ / $\phantom{-}1.60$ & 
 
   % d=3
   \fill[red!75!black] (3, -0.163) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
-  \node[right=4pt, font=\scriptsize] at (3, -0.163) {$a^5 b/ab$ \tagLean+\tagCA+\tagMath};
+  \node[right=4pt, font=\scriptsize] at (3, -0.163) {$a^5 b/ab$ \tagLean};
 
   \fill[red!75!black] (3, -0.436) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
   \node[right=4pt, font=\scriptsize] at (3, -0.42) {$a^3 b/ab$ \tagLean};
@@ -158,22 +158,23 @@ $ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.62$ / $\phantom{-}1.60$ & 
   \draw[numTeal, thick, fill=numTeal!35] (5, -1.0) ++(-2.5pt,-2.5pt) rectangle ++(5pt,5pt);
   \node[below=4pt, font=\scriptsize, text=numTeal] at (4.92, -1.0) {Fib \tagNum};
 \end{tikzpicture}
-\caption{Dimension-dependent hyperuniformity phase diagram for two-letter substitution laminates in the $(d, \beta)$ plane, where $\beta = \ln|\lambda_2|/\ln\lambda_1$. The boundary $\beta = 1 - d/2$ separates hyperuniform (lower-left) from non-hyperuniform (upper-right) stackings. Solid squares/circles denote Lean-verified witnesses \tagLean\ (with the 3D $a^5 b/ab$ point also realized by the \tagCA+\tagMath\ $\Sigma 7$-twist FCC packing of Section~\ref{sec:3dca}); hollow/tinted markers denote numerical checks \tagNum. Thue--Morse ($\beta = -\infty$) is hyperuniform in every dimension.}
+\caption{Dimension-dependent hyperuniformity phase diagram for two-letter substitution laminates in the $(d, \beta)$ plane, where $\beta = \ln|\lambda_2|/\ln\lambda_1$. The boundary $\beta = 1 - d/2$ separates hyperuniform (lower-left) from non-hyperuniform (upper-right) stackings. Solid squares/circles denote Lean-verified witnesses \tagLean\ (including the generic-block 3D $a^5 b/ab$ non-hyperuniformity theorem specialized to the $\Sigma 7$-twist FCC block parameters of Section~\ref{sec:3dca}, whose jamming/saturation certificates are \tagCA+\tagMath); hollow/tinted markers denote numerical checks \tagNum. Thue--Morse ($\beta = -\infty$) is hyperuniform in every dimension.}
 \label{fig:phase}
 \end{figure}
 
-\subsection[3D CSL-periodic jammed $\Sigma 7$-twist FCC packings]{Three-dimensional $\Sigma 7$-twist FCC packings \tagCA+\tagMath}\label{sec:3dca}
+\subsection[3D CSL-periodic jammed $\Sigma 7$-twist FCC packings]{Three-dimensional $\Sigma 7$-twist FCC packings \tagCA+\tagMath+\tagLean}\label{sec:3dca}
 
 To realize a saturated, non-hyperuniform jammed sphere packing in $\R^3$, naive lifts of the 2D construction fail: extruding the planar $\Sigma 7$ packing allows interlayer sliding; FCC Barlow ($\Sigma 3$) twin stackings have identical layer density and remain hyperuniform; and an unrelaxed FCC $\{111\}$ $\Sigma 7$-twist bicrystal (in-plane rotation $\cos\theta = 13/14$, CSL cell Gram matrix $\bigl(\begin{smallmatrix} 7 & 3.5 \\ 3.5 & 7 \end{smallmatrix}\bigr)$, 7 spheres per layer) has inter-grain gap $\sqrt{1 - 1/21} \approx 0.9759 > h = \sqrt{2/3}$, leaving only 3 cross contacts per cell and local rattlers.
 
 Applying the Torquato--Jiao sequential linear programming (SLP) compression algorithm~\cite{torquato2010slp} to a slightly perturbed $(3, n)$ bicrystal---3 unrotated FCC $\{111\}$ layers ($G_1$) joined to $n$ rotated layers ($G_2$)---triggers a spontaneous interface reconstruction: $G_1$ buckles by $\approx 0.1$ while $G_2$ remains an \emph{exact} rotated FCC slab.
 Across $n \in \{3,\dots,7\}$, the reconstructed block $(3, n)$ exhibits a constant interface excess volume $E \approx 0.8857146$ per CSL cell (area $7\sqrt{3}/2$), contact count $171 + 42(n-3)$, and height $H_n \approx 5.191190 + (n - 3)\sqrt{2/3}$.
 
-We certify the entire infinite family via outward-rounded interval arithmetic (\texttt{mpmath.iv}) and exact computer algebra (\texttt{sympy}) in \leanmod{experiments/} (\leanmod{certify.py}, \leanmod{cert_R1.py}--\leanmod{cert_R4.py}, \leanmod{cert_R2b.py}, \leanmod{symbolic_window.py}).
+We certify the existence, non-overlap, stress, rigidity, and saturation of the infinite family via outward-rounded interval arithmetic (\texttt{mpmath.iv}) in \leanmod{experiments/} (\leanmod{certify.py}, \leanmod{cert_R1.py}--\leanmod{cert_R4.py}, \leanmod{cert_R2b.py}), while the generic-block 3D $a^5b/ab$ non-hyperuniformity theorem (part~(3) below and Appendix~\ref{app:3d-proof}) is machine-checked directly in Lean~4 (\leanmod{TorquatoStillinger/Laminate3DGeneric/}).
 In $\R^3$, we adopt the \emph{in-plane CSL-periodic, vertically decaying} global jamming convention (matching convention~(ii) of Section~\ref{sec:defs} and Theorem~\ref{thm:periodic-dtsc}(2) in 2D): a first-order unjamming motion is a pair $(\varepsilon, d)$ with symmetric $\varepsilon \in \R^{3\times 3}$, $\tr\varepsilon \le 0$, in-plane CSL-periodic displacements $d_i \to 0$ as $|z_i| \to \infty$ (or $z$-periodic for finite periodic stackings), and $r_{ij} \cdot (d_j - d_i + \varepsilon r_{ij}) \ge 0$ on all contacts; CSL-periodic strict jamming requires $\varepsilon = 0$ and $d \equiv 0$ (respectively $d \equiv c$ constant for $z$-periodic stackings).
 We emphasize explicitly the scope of this jamming predicate: it covers arbitrary finite collections of \emph{CSL-periodic orbits}, but does \emph{not} cover arbitrary non-periodic finite subsets of individual spheres (standard non-periodic collective jamming) or general non-CSL-periodic Bloch-wave modes.
 
-\begin{theorem}[3D $\Sigma 7$-twist FCC family and $a^5b/ab$ non-hyperuniformity \tagCA+\tagMath]\label{thm:3d-ca}
+\begin{theorem}[3D $\Sigma 7$-twist FCC packings and $a^5b/ab$ non-HU \tagCA+\tagMath+\tagLean]\label{thm:3d-ca}
+\mbox{}
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Exact existence and gluing \tagCA:} Treating $G_2$ as a rigid exact FCC slab reduces the $(3, 3)$ interface equations to a square $66 \times 66$ nonlinear system certified by a Krawczyk operator~\cite{krawczyk1969} inside an interval box of radius $10^{-60}$.
 Inserting exact FCC layers extends exact tangent configurations to every finite periodic or bi-infinite block sequence $(n_k)$ with all $n_k \ge 3$.
@@ -189,22 +190,24 @@ Inserting exact FCC layers extends exact tangent configurations to every finite 
   \end{itemize}
   Combining the positive isotropic block virials with the window work-boundary identity $\sum_W y\,(r \cdot v) = B_{a,b}(d) + (\sum p_k)\tr\varepsilon$ and sending $a \to -\infty,\; b \to +\infty$ forces $\tr\varepsilon = 0$ and all contact rows zero; overlapping rigid windows then force $d = c + w z$, and $d \to 0$ (or $z$-periodicity) forces $c = w = 0$ (resp.\ $w = 0$).
   Hence every finite periodic or bi-infinite stacking with $n_k \ge 3$ is exact, saturated, rattler-free, and strictly jammed with respect to in-plane CSL-periodic, vertically decaying (resp.\ $z$-periodic) displacements.
-\item \textbf{Non-hyperuniformity of the $a^5b/ab$ stacking \tagCA+\tagMath:} Let $\Lambda$ be the bi-infinite $a^5b/ab$ stacking of two block types $a, b$ with arbitrary positive heights $\ell_a, \ell_b > 0$ and $m_a, m_b$ horizontal CSL-translate planes per block (for $a = (3, 5)$ and $b = (3, 6)$, this yields a pure-point-spectrum stacking by~\cite{barge2002,hollander2003,clark2003} because the two-letter Pisot contracting subspace has codimension~$1$).
+\item \textbf{Non-hyperuniformity of the $a^5b/ab$ stacking \tagLean:}
+\emph{(\leanid{Generic3D.window_diff_generic}, \leanid{Generic3D.generic3D_not_hyperuniform}, \leanid{Generic3D.sigma7Twist3D_not_hyperuniform}.)}
+Let $\Lambda$ be the bi-infinite $a^5b/ab$ stacking of two block types $a, b$ with arbitrary positive heights $\ell_a, \ell_b > 0$ and $m_a, m_b$ horizontal crystal-translate planes per block (allowing repeated elevations for multiple orbits per layer, and arbitrary per-plane horizontal shifts over any 2D rectangular crystal; for $a = (3, 5)$ and $b = (3, 6)$, this yields a pure-point-spectrum stacking by~\cite{barge2002,hollander2003,clark2003} because the two-letter Pisot contracting subspace has codimension~$1$).
 Let $L_K(x)$ denote the total vertical height of the level-$K$ supertile $\sigma^K(x)$ ($x \in \{a, b\}$).
 At radius $R_K := (4 L_K(a) + L_K(b))/2$, let $D_K$ denote the aligned cubic window integral difference between the two equal-length vertical windows $W_1, W_2$ of length $L_K(a)$ (defined explicitly in Appendix~\ref{app:3d-proof}, so that $\int_{W_2} V(y)\,dy - \int_{W_1} V(y)\,dy = \kappa D_K$ where $V(y)$ is the horizontally averaged vertical count deviation).
-Then $D_K$ satisfies the exact symbolic identity in $\Q(\sqrt{5})[\ell, m]$ ($X = \lambda_1^K$, $Y = \lambda_2^K$, verified in \leanmod{experiments/symbolic_window.py}):
+Then $D_K$ satisfies the exact polynomial identity in $\Q(\sqrt{5})[\ell, m]$ ($X = \lambda_1^K$, $Y = \lambda_2^K$, formalized in \leanid{Generic3D.window_diff_generic} and independently cross-checked in \leanmod{experiments/symbolic_window.py}):
 \begin{align}
   D_K &= C X^3 Y + c_{22} X^2 Y^2 + c_{21} X^2 Y + c_{13} X Y^3 + c_{12} X Y^2, \label{eq:symbolic-DK} \\
   C &= \frac{17 + 8\sqrt{5}}{20}\bigl(\ell_a + (\sqrt{5}-2)\ell_b\bigr)^2 (\ell_a m_b - \ell_b m_a), \notag
 \end{align}
 with the $X^4$ and $X^3$ modes vanishing identically.
-For $a = (3, 5)$ ($m_a = 56$, $\ell_a \approx 6.8242$) and $b = (3, 6)$ ($m_b = 63$, $\ell_b \approx 7.6407$), $\ell_a m_b - \ell_b m_a \approx 2.0455 \ne 0$ and $C \approx 265.617 > 0$.
-As proved in full in Appendix~\ref{app:3d-proof}, Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (L_K(a)\,L_{K+3}(a))) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while per-plane Kendall bounds (Theorem~\ref{thm:kendall}) limit the horizontal error to $O(R_K^3)$, establishing non-hyperuniformity in $\R^3$.
+Whenever $\ell_a m_b \ne \ell_b m_a$, $C \ne 0$ (\leanid{Generic3D.C_lead_ne_zero}) and Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (L_K(a)\,L_{K+3}(a))) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while shift-uniform per-plane Kendall bounds (\leanid{Generic3D.shifted_crystal_bound_lin}) limit the total horizontal error to $O(R_K^3)$, establishing $\neg$\,\leanid{Generic3D.IsHyperuniform3}$(\Lambda)$ (\leanid{Generic3D.generic3D_not_hyperuniform}, Appendix~\ref{app:3d-proof}).
+Specializing to the 2D $\Sigma 7$ CSL hexagonal lattice ($\Gamma = \{(0,0), (\sqrt{7}/2, \sqrt{21}/2)\} + \sqrt{7}\Z \times \sqrt{21}\Z$, covolume $7\sqrt{3}/2$, \leanid{Generic3D.sigma7CSL_latInj}, \leanid{Generic3D.sigma7CSL_covolume}) with $m_a = 56$, $m_b = 63$, and the Krawczyk-certified height bounds $\ell_a \in [6.82, 6.83]$, $\ell_b \in [7.64, 7.65]$ (where $\ell_a m_b - \ell_b m_a \ge 1.26 > 0$; specifically $\ell_a \approx 6.8242$, $\ell_b \approx 7.6407$, $C \approx 265.617 > 0$) establishes non-hyperuniformity of the 3D $\Sigma 7$-twist FCC $a^5b/ab$ stacking directly in Lean~4 (\leanid{Generic3D.sigma7Twist3D_not_hyperuniform}, \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform}).
 \end{enumerate}
 \end{theorem}
 
 \begin{remark}[Scope caveats before claiming an unqualified 3D counterexample]\label{rem:3d-caveats}
-Theorem~\ref{thm:3d-ca} provides a strong computer-assisted 3D analogue of our planar $\Sigma 7$ disproof, but two substantive gaps remain before claiming an unqualified counterexample to the Torquato--Stillinger postulate in $\R^3$:
+Theorem~\ref{thm:3d-ca} provides a strong 3D analogue of our planar $\Sigma 7$ disproof whose non-hyperuniformity half (part~(3) and Appendix~\ref{app:3d-proof}) is now machine-checked in Lean~4, but two substantive gaps remain before claiming an unqualified Lean-verified counterexample to the Torquato--Stillinger postulate in $\R^3$:
 (i)~our 3D jamming proof restricts displacements $d$ to be in-plane CSL-periodic, leaving open non-periodic finite-cluster collective jamming and general Bloch-wave stability; and
-(ii)~the geometric existence, stress, rigidity, saturation, and symbolic $D_K$ identities rely on \texttt{mpmath.iv}/\texttt{sympy} certificates and a paper proof (Appendix~\ref{app:3d-proof}) rather than a machine-checked Lean~4 kernel proof.
+(ii)~the geometric existence, non-overlap, stress, rigidity, and saturation certificates in parts~(1)--(2) rely on \texttt{mpmath.iv} interval certificates and middle-layer replication rather than a machine-checked Lean~4 kernel proof.
 \end{remark}

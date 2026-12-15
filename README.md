@@ -4,9 +4,9 @@ A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disprovi
 
 > *"Any strictly jammed, saturated infinite packing of identical spheres in $\mathbb{R}^d$ is hyperuniform."*
 
-We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus torus/decaying-displacement strict jamming and a $C^1$ hard-sphere deformation curve corollary), while our primary linearly repetitive substitution packing (`omegaSub`, with true **uniform Banach density** and exact $\sigma^2(R_j) \asymp R_j^{2+2\beta}$), an explicit **deterministic** warmup (`ω_run`, with centered-box density $\approx 1.0398$ and $\Omega(R^4)$ variance), and an **i.i.d. Bernoulli random slab ensemble** ($\Omega(R^3)$ variance) all refute hyperuniformity.
+We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus torus/decaying-displacement strict jamming and a $C^1$ hard-sphere deformation curve corollary), while our primary linearly repetitive substitution packing (`omegaSub`, with true **uniform Banach density** at explicit rate $O(M^{\beta-1})$ and exact $\sigma^2(R_j) \asymp R_j^{2+2\beta}$), an explicit **deterministic** warmup (`ω_run`, with centered-box density $\approx 1.0398$ and $\Omega(R^4)$ variance), and an **i.i.d. Bernoulli random slab ensemble** (formalized both via finite-window truncations and as a single **stationary bi-infinite point process** via Palm inversion, $\Omega(R^3)$ variance) all refute hyperuniformity.
 
-Across the entire repository, all **95 library modules** (**35,193 lines** of Lean 4 under `TorquatoStillinger/`, including the 10 core 2D modules of 11,188 lines and 13 `NonPisot/` modules of 4,174 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **136 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
+Across the entire repository, all **102 library modules** (**41,292 lines** of Lean 4 under `TorquatoStillinger/`, including the 11 core 2D modules of 14,425 lines, 13 `NonPisot/` modules of 4,230 lines, and 6 `Laminate3DGeneric/` modules of 2,806 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **168 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
 
 ---
 
@@ -38,11 +38,9 @@ For **every** sequence `ω : ℤ → Bool`, the packing `Sigma7Packing ω` satis
      $$\frac{1}{(2M)^2}\int_{[-M, M]^2} \bigl(N(x, R) - \mu\bigr)^2\,dx \ge \frac{1}{100000}\,R^4.$$
    - Directly transported to Mathlib's `EuclideanSpace ℝ (Fin 2)` in `disproof_original_torquato_stillinger_euclidean`.
 
-2. **i.i.d. Bernoulli Random Slab Ensemble (giant $\Omega(R^3)$ number variance)**:
-   Sampling `ξ : Fin (2 * numBlocksForR R) → Bool` uniformly at random together with an independent uniform horizontal phase $x_0 \in [0, L)$:
-   - **Every realization** `Sigma7Packing (extendSeq M ξ)` is infinite, non-overlapping, uniformly saturated, and strictly jammed (`disproof_original_torquato_stillinger_random`).
-   - By the Law of Total Variance (`bernoulliEnsembleVar_ge_marginal`), exact horizontal-phase chord-length averaging (`horizAvgBallCount_eq_sum_chords`), uniform single-block flip sensitivity $\ge R/4$ (`horizAvgBallCount_flip_ge`), and the Boolean hypercube martingale-difference variance bound (`boolCube_var_ge`), for all $R \ge 10^8$:
-     $$\operatorname{Var}\bigl(N(B_R)\bigr) \ge \frac{1}{1000}\,R^3 \implies \lim_{R \to \infty}\frac{\operatorname{Var}(N(B_R))}{R^2} = +\infty.$$
+2. **i.i.d. Bernoulli Random Slab Ensemble & Stationary Bi-Infinite Point Process (giant $\Omega(R^3)$ number variance)**:
+   - *Finite-window truncation* (`NonHyperuniform.lean`, `disproof_original_torquato_stillinger_random`): sampling `ξ : Fin (2 * numBlocksForR R) → Bool` uniformly at random together with an independent uniform horizontal phase $x_0 \in [0, L)$, **every realization** `Sigma7Packing (extendSeq M ξ)` is infinite, non-overlapping, uniformly saturated, and strictly jammed, while for all $R \ge 10^8$, $\operatorname{Var}(N(B_R)) \ge R^3 / 1000$.
+   - *Single stationary bi-infinite point process via Palm inversion* (`StationaryBernoulli.lean`, `disproof_stationary_bernoulli`): drawing the straddling block $\omega_0$ with length-biased weights $h_A/(h_A+h_B),\, h_B/(h_A+h_B)$, $(\omega_n)_{n \ne 0}$ i.i.d. $\mathrm{Bernoulli}(1/2)$, $y_0 \sim \mathrm{Unif}[0, h(\omega_0))$, and $x_0 \sim \mathrm{Unif}[0, L)$ defines a single fixed translation-invariant probability measure (`statMeasure_isProbabilityMeasure`, `statMeasure_shift_measurePreserving`, `statPacking_shift`) of exact intensity $\bar\rho_{\mathrm{run}} = 30/(L(h_A + h_B))$ (`statBallCount_mean`) whose every realization is strictly jammed and uniformly saturated (`statPacking_universal`), with $\operatorname{Var}(N_\Phi(B(x, R))) \ge R^3 / 1000$ for all $R \ge 10^8$ (`stationary_bernoulli_var_ge_cubic`, `stationary_bernoulli_not_hyperuniform`).
 
 ---
 
@@ -249,6 +247,8 @@ Together with `lam3D_not_hyperuniform` (`a⁵b/ab`) and `Q2.lam3D_not_hyperunifo
 sides of the conjectured three-dimensional threshold `|λ₂| < λ₁^{-1/2}` now have formalized
 examples.
 
+**Generic-block 3D `a⁵b/ab` non-hyperuniformity & 3D Σ7-twist FCC specialization** (`Laminate3DGeneric/`, namespace `Generic3D`, 6 modules, 2,806 lines). Generalizes `Laminate3D/` to arbitrary block heights `ℓ_a, ℓ_b > 0`, arbitrary finite lists of internal plane elevations `0 ≤ τ < ℓ_x` (allowing multiple orbits at identical height), arbitrary per-plane horizontal shifts `s_{x,r} ∈ ℝ²`, and arbitrary 2D rectangular crystals `bs + T₁ℤ × T₂ℤ`. Using an exact four-term cancellation of the cubic and quadratic moments (`Generic3D.window_diff_generic_formula`), exact polynomial closed forms in `ℚ(√5)[ℓ, m₀, m₁][X, Y]` (`Generic3D.len_mom_closed`, `Generic3D.window_diff_generic`, generated by `scripts/gen/gen_generic3d.py`), and a shift-uniform Kendall bound (`Generic3D.shifted_crystal_bound_lin`), `Generic3D.generic3D_not_hyperuniform` proves `¬ IsHyperuniform3 (lam3D C)` whenever `ℓ_a m_b ≠ ℓ_b m_a`. Specializing to the 2D Σ7 CSL hexagonal lattice (`bs = {(0,0), (√7/2, √21/2)}`, `T₁ = √7`, `T₂ = √21`, covolume `7√3/2`; `Generic3D.sigma7CSL_latInj`, `Generic3D.sigma7CSL_covolume`) with `m_a = 56`, `m_b = 63`, and Krawczyk-certified height intervals `ℓ_a ∈ [6.82, 6.83]`, `ℓ_b ∈ [7.64, 7.65]` yields `Generic3D.sigma7Twist3D_not_hyperuniform` and `Generic3D.sigma7Twist3D_csl_not_hyperuniform`.
+
 ---
 
 ## Extension: Hyperuniformity Is Not a Local Property
@@ -272,15 +272,15 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 
 ```text
 .
-├── TorquatoStillinger/         # 95 modules, 35,193 lines total
-│   ├── Defs.lean … Main.lean, StrongJamming.lean, PeriodicJamming.lean
-│   │                           # 10 files, 11,188 lines — core 2D disproof (Σ7 packing, saturation, stress,
-│   │                           #     global/torus/decaying jamming, Ω(R⁴)/Ω(R³)) and strong-jamming obstruction
-│   ├── NonPisot/               # 13 files, 4,174 lines — non-Pisot counterexample, repetitivity, Banach density
+├── TorquatoStillinger/         # 102 modules, 41,292 lines total
+│   ├── Defs.lean … Main.lean, StrongJamming.lean, PeriodicJamming.lean, StationaryBernoulli.lean
+│   │                           # 11 files, 14,425 lines — core 2D disproof (Σ7 packing, saturation, stress,
+│   │                           #     global/torus/decaying jamming, Ω(R⁴)/Ω(R³), stationary Bernoulli) & strong-jamming obstruction
+│   ├── NonPisot/               # 13 files, 4,230 lines — non-Pisot counterexample, repetitivity, O(M^{β-1}) Banach density
 │   │   ├── Substitution, Supertile, Occurrences, CountBounds, RowCount, BlockReduce
 │   │   ├── Constants, CertBase, Certificates          # rational certificates at R = 60
 │   │   ├── Main                                       # disproof_nonPisot_substitution
-│   │   └── Repetitive, PackingRepetitive, BanachDensity # linear/Delone repetitivity, uniform Banach density
+│   │   └── Repetitive, PackingRepetitive, BanachDensity # linear/Delone repetitivity, O(M^{β-1}) uniform Banach density
 │   ├── Pisot/                  # 33 files, 8,822 lines — hyperuniformity criterion, critical case & exact orders
 │   │   ├── Sawtooth, VdC, HorizInt, Rows, Horizontal  # horizontal part: mean E² ≤ 8000 R^{3/2}
 │   │   ├── Chord, ChordCalc, Vertical, Abel, VerticalMain, Criterion, Reduction
@@ -297,12 +297,13 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 │   ├── Laminate3DQ2/           # 7 files, 1,414 lines — 3D aaab/ab not hyperuniform (uses Kendall), namespace Q2
 │   ├── Laminate3DTM/           # 4 files, 1,558 lines — 3D Thue–Morse stacking IS hyperuniform (large sieve), namespace TM3
 │   ├── Laminate3DGen/          # 6 files, 1,583 lines — 3D any separated stacking: hyperuniform iff vertical part small
+│   ├── Laminate3DGeneric/      # 6 files, 2,806 lines — generic-block 3D a⁵b/ab non-HU & Σ7-twist FCC specialization (Generic3D)
 │   └── Kendall/                # 12 files, 4,315 lines — Kendall's O(ρ) bound & large sieve
 │                               #     (VdCGen, DiskFT, Slices, Unfold, Crystal, Coeff, Parseval, Box, LargeSieve, HorizLS, Ball3, Horiz3)
 ├── TorquatoStillinger.lean     # root library export
 ├── Challenge.lean              # Palomar audited statement surface (3 theorems, Mathlib-only)
 ├── Solution.lean               # Palomar proved solution matching Challenge.lean
-├── Audit.lean                  # #print axioms audit (136 declarations)
+├── Audit.lean                  # #print axioms audit (168 declarations)
 ├── comparator.json             # Palomar Comparator configuration
 ├── formalization.yaml          # Palomar metadata (v0.4)
 ├── proof.md                    # consolidated mathematical & formalization summary
@@ -331,7 +332,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 136 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 168 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

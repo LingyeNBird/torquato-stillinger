@@ -1,7 +1,7 @@
 \section{Complete Lean~4 Axiom-Audit Ledger \tagLean}\label{app:ledger}
 
 Every declaration listed in Table~\ref{tab:palomar-surface} and Table~\ref{tab:audit-ledger} resides under namespace \texttt{TorquatoStillinger} (prefix omitted in Table~\ref{tab:audit-ledger} for readability) and compiles in Lean~4 (\texttt{v4.36.0} + Mathlib4) with zero \texttt{sorry}, zero \texttt{native\_decide}, and sole foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
-Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 136 library declarations in Table~\ref{tab:audit-ledger} (witnessed by $X_{\mathrm{sub}}$ via \leanid{disproof_nonPisot_banach_repetitive}).
+Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 168 library declarations in Table~\ref{tab:audit-ledger} (witnessed by $X_{\mathrm{sub}}$ via \leanid{disproof_nonPisot_banach_repetitive}).
 
 \begin{table}[h]
 \centering
@@ -22,8 +22,8 @@ Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in 
 {\small
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
-\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{8.8cm} @{}}
-\caption{Grouped ledger of all 136 declarations checked by \texttt{\#print axioms} in \leanmod{Audit.lean} \tagLean. Every identifier is verified statically against the Lean sources by \leanmod{scripts/verify_paper_lean_refs.py}.}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{8.6cm} @{}}
+\caption{Grouped ledger of all 168 declarations checked by \texttt{\#print axioms} in \leanmod{Audit.lean} \tagLean. Every identifier is verified statically against the Lean sources by \leanmod{scripts/verify_paper_lean_refs.py}.}
 \label{tab:audit-ledger}\\
 \toprule
 \textbf{Thematic group (count)} & \textbf{Modules} & \textbf{Audited declarations (under \texttt{TorquatoStillinger.*})} \\
@@ -63,13 +63,17 @@ Core 2D headline theorems (4) &
 \leanmod{Main} &
 \leanid{sigma7_family_strictlyJammed_and_saturated}, \leanid{disproof_original_torquato_stillinger_deterministic}, \leanid{disproof_original_torquato_stillinger_euclidean}, \leanid{disproof_original_torquato_stillinger_random} \\[4pt]
 
+Stationary bi-infinite Bernoulli process (12) &
+\leanmod{StationaryBernoulli} &
+\leanid{statMeasure_isProbabilityMeasure}, \leanid{statPacking_universal}, \leanid{iidSeqMeasure_shift_measurePreserving}, \leanid{statMeasure_shift_measurePreserving}, \leanid{statPacking_shift}, \leanid{statMeasure_map_ballCount}, \leanid{statBallCount_mean}, \leanid{horizAvgBallCountAt_flip_ge}, \leanid{stationary_bernoulli_var_ge_cubic}, \leanid{stationary_bernoulli_var_eq_shift}, \leanid{stationary_bernoulli_not_hyperuniform}, \leanid{disproof_stationary_bernoulli} \\[4pt]
+
 Non-Pisot $abbbb/a$ counterexample (11) &
 \leanmod{NonPisot/*} &
 \leanid{wsum_psi_substN}, \leanid{strict_prefix_bound}, \leanid{ballCount_rows}, \leanid{block_reduction}, \leanid{word_abel}, \leanid{certPlus}, \leanid{certMinus}, \leanid{count_on_window}, \leanid{omegaSub_variance_lower_bound}, \leanid{omegaSub_not_hyperuniform}, \leanid{disproof_nonPisot_substitution} \\[4pt]
 
-Repetitivity \& uniform Banach density (8) &
+Repetitivity \& uniform Banach density (10) &
 \leanmod{NonPisot/} \leanmod{Repetitive}, \leanmod{PackingRepetitive}, \leanmod{BanachDensity} &
-\leanid{omegaSub_legal}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}, \leanid{disproof_nonPisot_repetitive}, \leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive} \\[4pt]
+\leanid{omegaSub_legal}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}, \leanid{disproof_nonPisot_repetitive}, \leanid{betaSub_bounds}, \leanid{omegaSub_uniform_banach_density_rate}, \leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive} \\[4pt]
 
 Pisot criterion, instances \& locality (15) &
 \leanmod{Pisot/VdC}--\leanmod{Local} &
@@ -113,6 +117,10 @@ Large sieve 2D \& 3D (4) &
 
 3D general criterion \& Fibonacci HU (5) &
 \leanmod{Laminate3DGen/*} &
-\leanid{Gen3.boxVar3_le}, \leanid{Gen3.isHyperuniform3_of_vertical}, \leanid{Gen3.lam3D_TM_hyperuniform'}, \leanid{Gen3.vert_gen}, \leanid{Gen3.fib3D_hyperuniform} \\
+\leanid{Gen3.boxVar3_le}, \leanid{Gen3.isHyperuniform3_of_vertical}, \leanid{Gen3.lam3D_TM_hyperuniform'}, \leanid{Gen3.vert_gen}, \leanid{Gen3.fib3D_hyperuniform} \\[4pt]
+
+3D generic-block \& $\Sigma 7$-twist non-HU (18) &
+\leanmod{Laminate3DGeneric/*} &
+\leanid{Generic3D.len_mom_closed}, \leanid{Generic3D.window_diff_generic_formula}, \leanid{Generic3D.window_diff_generic}, \leanid{Generic3D.C_lead_ne_zero}, \leanid{Generic3D.DK_asymptotic}, \leanid{Generic3D.integral_G_eq_Hpw}, \leanid{Generic3D.occurrence_window_generic}, \leanid{Generic3D.window_pair_generic}, \leanid{Generic3D.vert_box_lower_generic}, \leanid{Generic3D.shifted_crystal_bound_lin}, \leanid{Generic3D.ballCount3_eq_planes}, \leanid{Generic3D.inner_lower_generic}, \leanid{Generic3D.boxVar3_lower_generic}, \leanid{Generic3D.generic3D_not_hyperuniform}, \leanid{Generic3D.sigma7CSL_latInj}, \leanid{Generic3D.sigma7CSL_covolume}, \leanid{Generic3D.sigma7Twist3D_not_hyperuniform}, \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform} \\
 \end{longtable}
 }
