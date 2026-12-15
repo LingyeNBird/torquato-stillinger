@@ -30,7 +30,7 @@ def build(sig, k, start="a", custom_ell=None):
     z = np.concatenate([[0.0], np.cumsum([ell[letters.index(c)] for c in w])])
     return z, beta
 
-def var_jittered(z, R, d, ny=4000, seed=1):
+def var_jittered(z, R, d, ny=20000, seed=1):
     H = z[-1]
     rho = len(z) / H
     rng = np.random.default_rng(seed)
@@ -45,7 +45,7 @@ def var_jittered(z, R, d, ny=4000, seed=1):
             lo, hi = np.searchsorted(z, [y - Rj, y + Rj])
             t = z[lo:hi] - y
             vals.append((np.clip(Rj * Rj - t * t, 0, None) ** p).sum() - mean)
-        vavg += np.var(vals)
+        vavg += np.var(vals) / (Rj ** d)
     return vavg / 5.0
 
 subs = {
@@ -61,7 +61,8 @@ for d in [3, 4, 5]:
     print(f"d={d}: fitted exponent of Var/R^d (non-integer jittered radii) vs predicted max(d-2+2*beta, -1)")
     for name, (s, k, ell) in subs.items():
         z, beta = build(s, k, custom_ell=ell)
-        v = [var_jittered(z, R, d) / R ** d for R in Rs if 4 * R < z[-1]]
-        slope = np.polyfit(np.log(Rs[:len(v)]), np.log(v), 1)[0]
+        R_means = [R + math.pi / 10.0 + 2.37 * 0.19 for R in Rs if 4 * (R + math.pi / 10.0 + 2.37 * 0.19) < z[-1]]
+        v = [var_jittered(z, R, d) for R in Rs[:len(R_means)]]
+        slope = np.polyfit(np.log(R_means), np.log(v), 1)[0]
         pred = -1.0 if math.isinf(beta) else max(d - 2 + 2 * beta, -1.0)
         print(f"   {name:26s} beta={beta:7.3f}  fit {slope:+6.2f}  predicted {pred:+6.2f}", flush=True)

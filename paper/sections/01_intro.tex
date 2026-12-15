@@ -11,7 +11,7 @@ A packing is \emph{saturated} if no additional sphere of the same diameter can b
 Motivated by the interplay between long-range structural rigidity and density fluctuations, Torquato and Stillinger~\cite{torquato2003} postulated---in a statement subsequently restated and popularized in~\cite{torquato2010rmp,zachary2011,torquato2018physrep}---that \emph{every strictly jammed, saturated infinite packing of identical spheres in $\R^d$ is hyperuniform}.
 No dimension restriction was imposed in~\cite{torquato2003}, and explicit examples in both $d = 2$ (the triangular lattice) and $d = 3$ (the face-centered cubic lattice) were discussed.
 Subsequent reviews~\cite{torquato2010rmp,torquato2018physrep,torquato2018jcp} restated the postulate as an open conjecture and noted that no rigorous counterexample was known.
-In later discussions, Torquato~\cite{torquato2018physrep,torquato2021} refined the postulate to restrict attention to \emph{defect-free} strictly jammed packings, remarking that saturation alone might not exclude structural defects such as vacancies, dislocations, or grain boundaries; however, ``defect-free'' was left mathematically undefined and no rigorous counterexample to the original postulate was constructed.
+Later, Torquato~\cite{torquato2021} proposed modifying the postulate to restrict attention to \emph{defect-free} strictly jammed packings, noting that saturation alone may not exclude all defect types (for example, dislocations in strictly jammed crystal states); however, ``defect-free'' was left mathematically undefined and no rigorous counterexample to the original postulate was constructed.
 
 Related work has explored several adjacent regimes.
 Godfrey and Moore~\cite{godfrey2018} gave a general statistical-mechanical argument linking extensive configurational complexity $\Sigma(\rho)$ of amorphous hard-sphere packings to non-hyperuniformity ($S(\mathbf{k} \to \mathbf{0}) > 0$), confirming their relation explicitly on an exactly solvable quasi-one-dimensional narrow-channel hard-disk model; their argument is physical rather than a rigorous proof for infinite packings in $\R^d$.
@@ -66,8 +66,8 @@ We prove a general hyperuniformity criterion from bounded discrepancy and unifor
 We note via the counterexample $a \mapsto aba,\; b \mapsto bab$ ($\lambda_2 = 1$, fixed point $(ab)^\Z$) and Adamczewski's discrepancy theorem~\cite{adamczewski2003} that $|\lambda_2| = 1$ does not automatically destroy hyperuniformity, and we formulate the general two-letter dichotomy under non-degeneracy hypotheses as Conjecture~\ref{conj:2d-dichotomy} \tagHeur.
 
 \item \tagLean\ \textbf{Patch-support locality obstruction for Torquato's refined conjecture (Section~\ref{sec:local}).}
-In \leanid{local_indistinguishability}, for every radius $\rho \ge 0$ we construct a periodic (hyperuniform) $\Sigma 7$ polytype $X_1 = \leanid{Sigma7Packing}(\omega_1)$ sharing the exact same \emph{set} of $\rho$-box patches as the non-hyperuniform repetitive packing $X_{\mathrm{sub}}$.
-Thus any bounded-radius notion of ``defect-free'' depending solely on patch support (ignoring patch frequencies) that accepts periodic $\Sigma 7$ polytypes must also accept $X_{\mathrm{sub}}$; any rescue of the refined conjecture~\cite{torquato2018physrep,torquato2021} must either forbid $\Sigma 7$ twin boundaries altogether, depend on patch frequencies, or impose a genuinely global structural hypothesis.
+In \leanid{local_indistinguishability}, for every radius $\rho \ge 0$ we construct a $\rho$-dependent periodic (hyperuniform) $\Sigma 7$ polytype $X_1 = \leanid{Sigma7Packing}(\omega_1)$ sharing the exact same \emph{set} of $\rho$-box patches as the non-hyperuniform repetitive packing $X_{\mathrm{sub}}$.
+Thus any bounded-radius notion of ``defect-free'' depending solely on patch support (ignoring patch frequencies) that accepts all periodic $\Sigma 7$ polytypes (or even the long-period polytypes $X_1$ of Theorem~\ref{thm:local}) must also accept $X_{\mathrm{sub}}$; any rescue of the refined conjecture~\cite{torquato2021} must either forbid some local $\Sigma 7$ twin-boundary arrangements (rejecting even periodic polytypes $X_1$), depend on patch frequencies, or impose a genuinely global structural hypothesis.
 
 \item \tagLean\ \textbf{Analytic tools and 3D planar laminates (Sections~\ref{sec:analytic}--\ref{sec:3dlean}).}
 We formalize Kendall's $O(\rho)$ crystal variance bound~\cite{kendall1948} and a discrete large sieve~\cite{montgomery1973} proving that horizontal lattice-point fluctuations contribute at most $O(R)$ in 2D and $O(R^2)$ in 3D for \emph{arbitrary} separated stackings.
@@ -127,6 +127,6 @@ Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk in
   \draw[arr] ([xshift=-0.9cm]lam3d.south) -- ++(0,-0.62) -| ([xshift=2.2cm]audit.north);
   \draw[arr, dashed, draw=caAmber] ([xshift=0.4cm]lam3d.south) -- ([xshift=1.05cm]ca3d.north);
 \end{tikzpicture}
-\caption{Logical dependency map of the repository and paper. Solid blue nodes are machine-checked in Lean~4 \tagLean; the dashed amber node is proved by outward-rounded interval arithmetic and exact symbolic algebra \tagCA.}
+\caption{Logical dependency map of the repository and paper. Solid blue nodes are machine-checked in Lean~4 \tagLean; the dashed amber node combines outward-rounded interval arithmetic and exact symbolic algebra \tagCA\ with the paper proof in Appendix~\ref{app:3d-proof} \tagMath.}
 \label{fig:architecture}
 \end{figure}

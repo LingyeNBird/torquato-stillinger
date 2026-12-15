@@ -73,23 +73,23 @@ For $d \ge 4$, any nonsingular two-letter integer substitution has $|\lambda_1 \
 
 Table~\ref{tab:dim-num} tests~\eqref{eq:dim-law} numerically across $d \in \{3, 4, 5\}$ using non-integer jittered radii around $R \in \{30, 100, 300, 1000, 3000\}$ (updated in \leanmod{experiments/vert_d.py}).
 Two subtle numerical pitfalls must be avoided for Thue--Morse ($a \mapsto ab,\; b \mapsto ba$, $\beta = -\infty$): first, its Perron--Frobenius left eigenvector has equal entries $(1, 1)$, so assigning PF lengths to unit-mass endpoints collapses the point set to the integer lattice $\Z$; second, testing exact integer radii $R \in \Z$ on a unit lattice causes a spurious Euler--Maclaurin endpoint cancellation at $d = 5$ (since $\sin(2\pi R m) = 0$ for $2R \in \Z$, dropping the variance from $R^4$ to $R^2$).
-Using genuinely unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ for Thue--Morse together with non-integer jittered radii eliminates both artifacts and confirms the universal surface-area floor $-1$ across $d \in \{3, 4, 5\}$ (an integer lattice $\Z$ tested at the same non-integer radii likewise gives $-1.01$ in all three dimensions).
+Using genuinely unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ for Thue--Morse together with non-integer jittered radii eliminates both artifacts and confirms the universal surface-area floor $-1$ across $d \in \{3, 4, 5\}$ (an integer lattice $\Z$ tested at the same non-integer radii likewise gives $-1.00$ in all three dimensions).
 Figure~\ref{fig:phase} displays the resulting phase diagram.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Empirical scaling exponents of $\sigma^2_{\mathrm{vert}}(R)/R^d$ \tagNum\ (non-integer jittered radii around $R \in \{30, 100, 300, 1000, 3000\}$, $20{,}000$ sample centers per radius, \leanmod{experiments/vert_d.py}) compared with the heuristic prediction $\max(d - 2 + 2\beta,\,-1)$ \tagHeur. For Thue--Morse ($\beta = -\infty$), unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ are used so the sequence does not collapse to the lattice $\Z$; both unequal-length TM and the lattice $\Z$ follow the surface-area floor $-1.00$. For Fibonacci at $d = 3$, the slight excess ($-0.86$ vs.\ $-1.00$) reflects the logarithmic factor at the surface-area floor.}
+\caption{Empirical scaling exponents of $\sigma^2_{\mathrm{vert}}(R)/R^d$ \tagNum\ (5 non-integer jittered radii $R_j$ per nominal $R \in \{30, 100, 300, 1000, 3000\}$, $4{,}000$ sample centers each for $20{,}000$ total centers per nominal radius, normalized by $R_j^d$ and fitted against $\ln \bar R_j$, \leanmod{experiments/vert_d.py}) compared with the heuristic prediction $\max(d - 2 + 2\beta,\,-1)$ \tagHeur. For Thue--Morse ($\beta = -\infty$), unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ are used so the sequence does not collapse to the lattice $\Z$; both unequal-length TM and the lattice $\Z$ follow the surface-area floor $-1.00$. For Fibonacci at $d = 3$, the slight excess ($-0.86$ vs.\ $-1.00$) reflects the logarithmic factor at the surface-area floor.}
 \label{tab:dim-num}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Substitution} & $\beta$ & $d=3$ (fit / pred.) & $d=4$ (fit / pred.) & $d=5$ (fit / pred.) \\
 \midrule
-Thue--Morse ($ab/ba$, $\ell=(1,\sqrt{2})$) & $-\infty$ & $-0.99$ / $-1.00$ & $-1.04$ / $-1.00$ & $-1.05$ / $-1.00$ \\
-Fibonacci ($ab/a$) & $-1.000$ & $-0.86$ / $-1.00$ & $\phantom{-}0.01$ / $\phantom{-}0.00$ & $\phantom{-}0.98$ / $\phantom{-}1.00$ \\
-$a^3 b / ab$ & $-0.436$ & $\phantom{-}0.05$ / $\phantom{-}0.13$ & $\phantom{-}1.10$ / $\phantom{-}1.13$ & $\phantom{-}2.15$ / $\phantom{-}2.13$ \\
-$a^5 b / ab$ & $-0.163$ & $\phantom{-}0.67$ / $\phantom{-}0.67$ & $\phantom{-}1.65$ / $\phantom{-}1.67$ & $\phantom{-}2.64$ / $\phantom{-}2.67$ \\
-$ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.61$ / $\phantom{-}1.60$ & $\phantom{-}2.61$ / $\phantom{-}2.60$ & $\phantom{-}3.60$ / $\phantom{-}3.60$ \\
+Thue--Morse ($ab/ba$, $\ell=(1,\sqrt{2})$) & $-\infty$ & $-0.98$ / $-1.00$ & $-1.03$ / $-1.00$ & $-1.04$ / $-1.00$ \\
+Fibonacci ($ab/a$) & $-1.000$ & $-0.86$ / $-1.00$ & $\phantom{-}0.02$ / $\phantom{-}0.00$ & $\phantom{-}1.00$ / $\phantom{-}1.00$ \\
+$a^3 b / ab$ & $-0.436$ & $\phantom{-}0.06$ / $\phantom{-}0.13$ & $\phantom{-}1.12$ / $\phantom{-}1.13$ & $\phantom{-}2.17$ / $\phantom{-}2.13$ \\
+$a^5 b / ab$ & $-0.163$ & $\phantom{-}0.68$ / $\phantom{-}0.67$ & $\phantom{-}1.66$ / $\phantom{-}1.67$ & $\phantom{-}2.66$ / $\phantom{-}2.67$ \\
+$ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.62$ / $\phantom{-}1.60$ & $\phantom{-}2.63$ / $\phantom{-}2.60$ & $\phantom{-}3.62$ / $\phantom{-}3.60$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -143,7 +143,7 @@ $ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.61$ / $\phantom{-}1.60$ & 
 
   % d=3
   \fill[red!75!black] (3, -0.163) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
-  \node[right=4pt, font=\scriptsize] at (3, -0.163) {$a^5 b/ab$ \tagLean+\tagCA};
+  \node[right=4pt, font=\scriptsize] at (3, -0.163) {$a^5 b/ab$ \tagLean+\tagCA+\tagMath};
 
   \fill[red!75!black] (3, -0.436) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
   \node[right=4pt, font=\scriptsize] at (3, -0.42) {$a^3 b/ab$ \tagLean};
@@ -158,7 +158,7 @@ $ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.61$ / $\phantom{-}1.60$ & 
   \draw[numTeal, thick, fill=numTeal!35] (5, -1.0) ++(-2.5pt,-2.5pt) rectangle ++(5pt,5pt);
   \node[below=4pt, font=\scriptsize, text=numTeal] at (4.92, -1.0) {Fib \tagNum};
 \end{tikzpicture}
-\caption{Dimension-dependent hyperuniformity phase diagram for two-letter substitution laminates in the $(d, \beta)$ plane, where $\beta = \ln|\lambda_2|/\ln\lambda_1$. The boundary $\beta = 1 - d/2$ separates hyperuniform (lower-left) from non-hyperuniform (upper-right) stackings. Solid squares/circles denote Lean-verified witnesses \tagLean; hollow/tinted markers denote numerical checks \tagNum. Thue--Morse ($\beta = -\infty$) is hyperuniform in every dimension.}
+\caption{Dimension-dependent hyperuniformity phase diagram for two-letter substitution laminates in the $(d, \beta)$ plane, where $\beta = \ln|\lambda_2|/\ln\lambda_1$. The boundary $\beta = 1 - d/2$ separates hyperuniform (lower-left) from non-hyperuniform (upper-right) stackings. Solid squares/circles denote Lean-verified witnesses \tagLean\ (with the 3D $a^5 b/ab$ point also realized by the \tagCA+\tagMath\ $\Sigma 7$-twist FCC packing of Section~\ref{sec:3dca}); hollow/tinted markers denote numerical checks \tagNum. Thue--Morse ($\beta = -\infty$) is hyperuniform in every dimension.}
 \label{fig:phase}
 \end{figure}
 
@@ -190,7 +190,8 @@ Inserting exact FCC layers extends exact tangent configurations to every finite 
   Combining the positive isotropic block virials with the window work-boundary identity $\sum_W y\,(r \cdot v) = B_{a,b}(d) + (\sum p_k)\tr\varepsilon$ and sending $a \to -\infty,\; b \to +\infty$ forces $\tr\varepsilon = 0$ and all contact rows zero; overlapping rigid windows then force $d = c + w z$, and $d \to 0$ (or $z$-periodicity) forces $c = w = 0$ (resp.\ $w = 0$).
   Hence every finite periodic or bi-infinite stacking with $n_k \ge 3$ is exact, saturated, rattler-free, and strictly jammed with respect to in-plane CSL-periodic, vertically decaying (resp.\ $z$-periodic) displacements.
 \item \textbf{Non-hyperuniformity of the $a^5b/ab$ stacking \tagCA+\tagMath:} Let $\Lambda$ be the bi-infinite $a^5b/ab$ stacking of two block types $a, b$ with arbitrary positive heights $\ell_a, \ell_b > 0$ and $m_a, m_b$ horizontal CSL-translate planes per block (for $a = (3, 5)$ and $b = (3, 6)$, this yields a pure-point-spectrum stacking by~\cite{barge2002,hollander2003,clark2003} because the two-letter Pisot contracting subspace has codimension~$1$).
-At radius $R_K := (4|\sigma^K a| + |\sigma^K b|)/2$, let $D_K$ denote the aligned cubic window integral difference between the two equal-length vertical windows $W_1, W_2$ of length $|\sigma^K a|$ (defined explicitly in Appendix~\ref{app:3d-proof}, so that $\int_{W_2} V(y)\,dy - \int_{W_1} V(y)\,dy = \kappa D_K$ where $V(y)$ is the horizontally averaged vertical count deviation).
+Let $L_K(x)$ denote the total vertical height of the level-$K$ supertile $\sigma^K(x)$ ($x \in \{a, b\}$).
+At radius $R_K := (4 L_K(a) + L_K(b))/2$, let $D_K$ denote the aligned cubic window integral difference between the two equal-length vertical windows $W_1, W_2$ of length $L_K(a)$ (defined explicitly in Appendix~\ref{app:3d-proof}, so that $\int_{W_2} V(y)\,dy - \int_{W_1} V(y)\,dy = \kappa D_K$ where $V(y)$ is the horizontally averaged vertical count deviation).
 Then $D_K$ satisfies the exact symbolic identity in $\Q(\sqrt{5})[\ell, m]$ ($X = \lambda_1^K$, $Y = \lambda_2^K$, verified in \leanmod{experiments/symbolic_window.py}):
 \begin{align}
   D_K &= C X^3 Y + c_{22} X^2 Y^2 + c_{21} X^2 Y + c_{13} X Y^3 + c_{12} X Y^2, \label{eq:symbolic-DK} \\
@@ -198,7 +199,7 @@ Then $D_K$ satisfies the exact symbolic identity in $\Q(\sqrt{5})[\ell, m]$ ($X 
 \end{align}
 with the $X^4$ and $X^3$ modes vanishing identically.
 For $a = (3, 5)$ ($m_a = 56$, $\ell_a \approx 6.8242$) and $b = (3, 6)$ ($m_b = 63$, $\ell_b \approx 7.6407$), $\ell_a m_b - \ell_b m_a \approx 2.0455 \ne 0$ and $C \approx 265.617 > 0$.
-As proved in full in Appendix~\ref{app:3d-proof}, Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (|\sigma^K a|\,|\sigma^{K+3} a|)) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while per-plane Kendall bounds (Theorem~\ref{thm:kendall}) limit the horizontal error to $O(R_K^3)$, establishing non-hyperuniformity in $\R^3$.
+As proved in full in Appendix~\ref{app:3d-proof}, Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (L_K(a)\,L_{K+3}(a))) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while per-plane Kendall bounds (Theorem~\ref{thm:kendall}) limit the horizontal error to $O(R_K^3)$, establishing non-hyperuniformity in $\R^3$.
 \end{enumerate}
 \end{theorem}
 

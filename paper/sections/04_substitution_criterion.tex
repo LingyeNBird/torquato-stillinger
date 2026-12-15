@@ -2,7 +2,7 @@
 
 As noted in Remark~\ref{rem:omega-run-caveat}, the elementary warmup \leanid[$\omega$\_run]{ω_run} of Section~\ref{sec:sigma7} contains arbitrarily long homogeneous slabs of pure Block~A and pure Block~B and therefore lacks uniform Banach density.
 We now present our \emph{primary counterexample} to the original Torquato--Stillinger postulate: a linearly repetitive, Delone-repetitive non-Pisot substitution packing $X_{\mathrm{sub}}$ whose local patterns recur at bounded gaps everywhere and whose number density converges uniformly across all translated windows.
-We then analyze the Pisot ($|\lambda_2| < 1$) and critical ($|\lambda_2| = 1$) regimes, discuss the non-degeneracy conditions needed for a general two-letter dichotomy, and establish a patch-support locality obstruction for Torquato's refined ``defect-free'' conjecture~\cite{torquato2018physrep,torquato2021}.
+We then analyze the Pisot ($|\lambda_2| < 1$) and critical ($|\lambda_2| = 1$) regimes, discuss the non-degeneracy conditions needed for a general two-letter dichotomy, and establish a patch-support locality obstruction for Torquato's refined ``defect-free'' conjecture~\cite{torquato2021}.
 
 \subsection{Primary counterexample: a linearly repetitive, uniformly dense non-Pisot packing}\label{sec:nonpisot}
 
@@ -23,12 +23,12 @@ The packing $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$ is i
 Consequently, $X_{\mathrm{sub}}$ is Delone-repetitive: for every $R \ge 0$ there exists $\rho > 0$ such that every $R$-box patch of $X_{\mathrm{sub}}$ reappears as an exact translate within $\ell_\infty$-distance $\rho$ of every point of $\R^2$ (\leanid{omegaSub_packing_repetitive}).
 By standard symbolic dynamics~\cite{durand2000,lagarias2003} (cited from the literature, not formalized in Lean), linear repetitivity implies that the hull of \leanid{omegaSub} is minimal and uniquely ergodic.
 \item \textbf{Super-area variance order (all-$R$ upper bound, subsequence lower bound):}
-At the canonical mean $C(R) = \bar\lambda \pi R^2 / L$ (where $\bar\lambda = (12\lambda_1 + 72)/(\lambda_1 h_A + 4 h_B)$), there exists $C > 0$ such that for \emph{every} $j \in \N$ and \emph{every} radius $1 \le R \le 60\lambda_1^j$, $\sigma^2_M(X_{\mathrm{sub}}; R, C(R)) \le C(\lambda_1^j |\lambda_2|^j)^2$ for all sufficiently large $M$ (\leanid{nonPisot_variance_upper}); in particular, $\sigma^2_M(X_{\mathrm{sub}}; R, C(R)) = O(R^{2+2\beta})$ holds for \emph{all} $R \ge 1$ and all sufficiently large $M$.
+At the canonical mean $\mu_{\mathrm{sub}}(R) = \bar\lambda \pi R^2 / L$ (where $\bar\lambda = (12\lambda_1 + 72)/(\lambda_1 h_A + 4 h_B)$), there exists $C > 0$ such that for \emph{every} $j \in \N$ and \emph{every} radius $1 \le R \le 60\lambda_1^j$, $\sigma^2_M(X_{\mathrm{sub}}; R, \mu_{\mathrm{sub}}(R)) \le C(\lambda_1^j |\lambda_2|^j)^2$ for all sufficiently large $M$ (\leanid{nonPisot_variance_upper}); in particular, $\sigma^2_M(X_{\mathrm{sub}}; R, \mu_{\mathrm{sub}}(R)) = O(R^{2+2\beta})$ holds for \emph{all} $R \ge 1$ and all sufficiently large $M$.
 Along the geometric subsequence $R_j := 60\,\lambda_1^j$ (even $j \ge 20$), for \emph{every} candidate mean $\mu \in \R$ and all sufficiently large $M$,
 \begin{equation}\label{eq:nonpisot-lb}
   \sigma^2_M(X_{\mathrm{sub}}; R_j, \mu) \ge \frac{1}{50{,}000}\left(\frac{18\,\lambda_2^j \lambda_1^j}{L}\right)^2 \asymp R_j^{2 + 2\beta} \approx R_j^{2.948},
 \end{equation}
-yielding exact two-sided order $\sigma^2_M(X_{\mathrm{sub}}; R_j, C(R_j)) \asymp R_j^{2+2\beta}$ (\leanid{nonPisot_variance_order}) and $\neg\,\leanid{IsHyperuniformDeterministic}(X_{\mathrm{sub}})$.
+yielding exact two-sided order $\sigma^2_M(X_{\mathrm{sub}}; R_j, \mu_{\mathrm{sub}}(R_j)) \asymp R_j^{2+2\beta}$ (\leanid{nonPisot_variance_order}) and $\neg\,\leanid{IsHyperuniformDeterministic}(X_{\mathrm{sub}})$.
 \end{enumerate}
 \end{theorem}
 
@@ -152,8 +152,8 @@ Table~\ref{tab:2d-regimes} highlights a sharp dimensional contrast: according to
 
 \subsection{Local indistinguishability and Torquato's refined conjecture}\label{sec:local}
 
-Torquato~\cite{torquato2018physrep,torquato2021} proposed refining the original postulate by restricting to \emph{defect-free} strictly jammed packings, without giving a mathematical definition of ``defect-free''.
-We do \emph{not} claim to refute that refined conjecture; rather, our results place sharp structural constraints on any local formalization of it that admits periodic twin-boundary polytypes.
+Torquato~\cite{torquato2021} proposed refining the original postulate by restricting to \emph{defect-free} strictly jammed packings, without giving a mathematical definition of ``defect-free''.
+We do \emph{not} claim to refute that refined conjecture; rather, our results place sharp structural constraints on any local formalization of it that admits all periodic twin-boundary polytypes.
 Say that $\leanid{PatchesIn}(\rho, X, X')$ holds if every $\rho$-box patch of $X$ occurs as an exact translate in $X'$.
 
 \begin{theorem}[Local indistinguishability \tagLean]\label{thm:local}
@@ -174,12 +174,12 @@ Because every block is a rigid vertical translate determined by its letter with 
 \end{proof}
 
 Two important caveats govern the interpretation of Theorem~\ref{thm:local}:
-first, the periodic polytype $X_1$ itself contains $\Sigma 7$ twin grain boundaries, so a local rule that excludes \emph{every} grain boundary as a ``defect'' (consistent with Torquato's informal remarks~\cite{torquato2018physrep,torquato2021}) rejects both $X_1$ and $X_{\mathrm{sub}}$ and is unconstrained by Theorem~\ref{thm:local};
+first, the periodic polytype $X_1$ depends on $\rho$ (having period $q \ge 6250\,n$) and contains all local $\Sigma 7$ twin-boundary arrangements occurring in $X_{\mathrm{sub}}$; thus a local rule that excludes all grain boundaries---or even merely forbids specific local twin-boundary arrangements such as adjacent $BB$ slabs (accepting the periodic polytype $(AB)^\Z$ while rejecting both $X_1$ and $X_{\mathrm{sub}}$)---is unconstrained by Theorem~\ref{thm:local};
 second, $X_1$ and $X_{\mathrm{sub}}$ share the same \emph{set} (support) of $\rho$-patches, not the same patch \emph{frequencies}, so a bounded-radius statistical criterion sensitive to patch frequencies can distinguish them.
 Within these precise boundaries, our results organize the landscape into four tiers:
 \begin{itemize}[leftmargin=*,itemsep=1.5pt]
 \item \textbf{Tier 1 \tagLean+\tagMath:} Strictly jammed $+$ saturated $\not\Rightarrow$ hyperuniform (Theorems~\ref{thm:euclidean}, \ref{thm:random}, Proposition~\ref{prop:stationary-bernoulli}).
 \item \textbf{Tier 2 \tagLean:} Strictly jammed (including horizontally periodic, vertically decaying strict jamming) $+$ saturated $+$ linearly/Delone repetitive $+$ uniform Banach density $\not\Rightarrow$ hyperuniform (Theorem~\ref{thm:nonpisot}, Proposition~\ref{prop:sub-banach-density}, \leanid{disproof_nonPisot_banach_repetitive}).
-\item \textbf{Tier 3 \tagLean:} Any definition of ``defect-free'' that depends solely on the \emph{set} of $\rho$-patches (forgetting patch frequencies) and classifies periodic $\Sigma 7$ polytypes $X_1$ as defect-free must also classify the non-hyperuniform packing $X_{\mathrm{sub}}$ as defect-free (Theorem~\ref{thm:local}).
-\item \textbf{Tier 4 \tagLean:} To preserve periodic $\Sigma 7$ polytypes while ruling out $X_{\mathrm{sub}}$, a rescue must invoke either patch frequencies or a \emph{global} structural hypothesis. Within the $\Sigma 7$ family, bounded displacement from a periodic structure together with a uniform mean (condition $(B)+(U)$) \emph{does} imply hyperuniformity (Theorem~\ref{thm:pisot}(2)), suggesting \emph{bounded displacement + unique ergodicity} as a concrete, testable candidate for a global ``defect-free'' condition.
+\item \textbf{Tier 3 \tagLean:} Any definition of ``defect-free'' that depends solely on the \emph{set} of $\rho$-patches (forgetting patch frequencies) and classifies all periodic $\Sigma 7$ polytypes (or even the $\rho$-dependent long-period polytypes $X_1$ of Theorem~\ref{thm:local}) as defect-free must also classify the non-hyperuniform packing $X_{\mathrm{sub}}$ as defect-free (Theorem~\ref{thm:local}).
+\item \textbf{Tier 4 \tagLean:} To preserve all periodic $\Sigma 7$ polytypes (in particular, the family of long-period polytypes $X_1$) while ruling out $X_{\mathrm{sub}}$, a rescue must invoke either patch frequencies or a \emph{global} structural hypothesis. Within the $\Sigma 7$ family, bounded displacement from a periodic structure together with a uniform mean (condition $(B)+(U)$) \emph{does} imply hyperuniformity (Theorem~\ref{thm:pisot}(2)), suggesting \emph{bounded displacement + unique ergodicity} as a concrete, testable candidate for a global ``defect-free'' condition.
 \end{itemize}

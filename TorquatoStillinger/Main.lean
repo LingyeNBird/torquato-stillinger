@@ -32,15 +32,15 @@ from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities
 
 2. **`disproof_original_torquato_stillinger_deterministic`**:
    The explicit deterministic packing `Sigma7Packing ω_run` is infinite, valid, uniformly
-   saturated, strictly jammed, and possesses a well-defined uniform global number density
+   saturated, strictly jammed, and possesses a well-defined centered-box number density
    `rhoBarRun = 30 / (L * (hA + hB))`, yet has giant `Ω(R⁴)` spatial number variance for all
    `R ≥ 4000` and all candidate means `μ : ℝ`, hence `¬ IsHyperuniformDeterministic`.
 
 3. **`disproof_original_torquato_stillinger_euclidean`**:
    Explicit isometric transport of `Sigma7Packing ω_run` into Mathlib's standard
    `EuclideanSpace ℝ (Fin 2)` via `vec2ToEuc`, establishing non-overlap (`1 ≤ dist p q`),
-   uniform saturation (`∃ r < 1, ∀ x, ∃ p ∈ E, dist x p ≤ r`), strict jamming, uniform
-   global density, and non-hyperuniformity directly in `EuclideanSpace ℝ (Fin 2)`.
+   uniform saturation (`∃ r < 1, ∀ x, ∃ p ∈ E, dist x p ≤ r`), strict jamming, centered-box
+   density, and non-hyperuniformity directly in `EuclideanSpace ℝ (Fin 2)`.
 
 4. **`disproof_original_torquato_stillinger_random`**:
    In the i.i.d. Bernoulli random slab ensemble (`extendSeq M ξ`, `ξ : Fin (2 * M) → Bool`
@@ -76,7 +76,7 @@ There exists an explicit infinite packing `X ⊆ ℝ²` of identical unit-diamet
 1. infinite and non-overlapping (`IsSpherePacking X`),
 2. uniformly saturated (`IsUniformlySaturated X`, hence `IsSaturated X`),
 3. strictly jammed (`IsStrictlyJammed X`: locally, collectively, and globally strictly jammed),
-4. endowed with a well-defined uniform global number density `rhoBarRun`,
+4. endowed with a well-defined centered-box number density `rhoBarRun`,
 5. yet exhibits giant `Ω(R⁴)` spatial number fluctuations (`∀ R ≥ 4000, ∀ μ, ...`),
    and therefore is **not hyperuniform** (`¬ IsHyperuniformDeterministic X`). -/
 theorem disproof_original_torquato_stillinger_deterministic :
@@ -123,7 +123,7 @@ Directly in Mathlib's `EuclideanSpace ℝ (Fin 2)` with its standard metric `dis
 `E := vec2ToEuc '' Sigma7Packing ω_run` is an infinite unit-diameter sphere packing
 (`∀ p ∈ E, ∀ q ∈ E, p ≠ q → 1 ≤ dist p q`) that is uniformly saturated
 (`∃ r < 1, ∀ x, ∃ p ∈ E, dist x p ≤ r`), strictly jammed (in `Vec2` via `vec2ToEuc`),
-has uniform global density `rhoBarRun`, and fails hyperuniformity (`¬ IsHyperuniformDeterministic`). -/
+has centered-box density `rhoBarRun`, and fails hyperuniformity (`¬ IsHyperuniformDeterministic`). -/
 theorem disproof_original_torquato_stillinger_euclidean :
     ∃ (X : Set Vec2),
       let E : Set (EuclideanSpace ℝ (Fin 2)) := vec2ToEuc '' X

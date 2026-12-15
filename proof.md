@@ -591,9 +591,9 @@ verbatim into `Challenge.lean`.
 ## 11. Formalization
 
 - **Setup.** Lean 4 v4.36.0, Mathlib (pinned). The whole development uses the module system
-  (`module` / `public import` / `@[expose] public section`). There are 93 library modules (33,352
+  (`module` / `public import` / `@[expose] public section`). There are 95 library modules (35,193
   lines under `TorquatoStillinger/`), and the largest file (`Jamming.lean`) has 4,009 lines.
-- **Audit.** Zero `sorry`, no `native_decide`, no custom axioms. `Audit.lean` checks 130
+- **Audit.** Zero `sorry`, no `native_decide`, no custom axioms. `Audit.lean` checks 136
   declarations, all depending only on `propext`, `Classical.choice` and `Quot.sound`.
 - **Palomar layout:**
   - `Challenge.lean` imports Mathlib only and copies the definitions verbatim. It states three
@@ -627,7 +627,8 @@ verbatim into `Challenge.lean`.
    - Generalize `Model` to lattice-translate planes with bounded multiplicity.
 2. **Formal 3D jamming.** This needs Krawczyk-type existence in Lean and large exact rational
    computations, which is hard without `native_decide`.
-3. **2D strict jamming in the decaying-displacement sense.** Unify the 2D and 3D conventions.
+3. **2D strict jamming in the decaying-displacement sense.** (Done in `PeriodicJamming.lean`,
+   alongside exact finite-periodic torus DTSC strict jamming.)
 4. **The general sharp 2D criterion** for all two-letter substitutions, in Lean.
 5. **Refined conjecture.**
    - Test the candidate global definition "bounded displacement from a periodic structure +
@@ -709,7 +710,7 @@ verbatim into `Challenge.lean`.
 ## Appendix A. Reproducibility
 
 - **Lean:**
-  - `bash scripts/verify.sh` (sequential, low memory; builds all 93 library modules, `TorquatoStillinger`, `Challenge`, `Solution`, and runs `Audit.lean`);
+  - `bash scripts/verify.sh` (sequential, low memory; builds all 95 library modules, `TorquatoStillinger`, `Challenge`, `Solution`, and runs `Audit.lean`);
   - `lake --old build Challenge && lake --old build Solution` (sequential single-target builds);
   - `lake --old env lean -M 7168 -j 2 Audit.lean`.
 - **3D certificates** (in `experiments/`):

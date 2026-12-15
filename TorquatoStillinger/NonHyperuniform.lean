@@ -23,7 +23,7 @@ independent, maximally strong ways (both deterministic and random-ensemble):
    An explicit infinite binary sequence `ω_run : ℤ → Bool` of alternating growing runs of
    Block A (`H = 6`, density `ρ_A ≈ 1.0146`) and Block B (`H = 9`, density `ρ_B ≈ 1.0574`),
    which:
-   * has a well-defined uniform global number density `ρ̄ = 30 / (L (h_A + h_B)) ≈ 1.0403`,
+   * has a well-defined centered-box number density `ρ̄ = 30 / (L (h_A + h_B)) ≈ 1.0398`,
    * yet for **every** large radius `R ≥ 4000` and **every** candidate mean `μ : ℝ`,
      its spatial number variance over `[-M, M]²` satisfies
      `(1 / (2 M)²) ∫_{[-M, M]²} (N(x, R) - μ)² dx ≥ c · R⁴` for all sufficiently large `M`!
@@ -1219,11 +1219,11 @@ theorem omega_run_not_hyperuniform : ¬ IsHyperuniformDeterministic (Sigma7Packi
     rw [this]; nlinarith only [hR2]
   linarith only [hle, hge, hR4_big]
 
-/-- Well-defined global number density of `Sigma7Packing ω_run`:
-`ρ̄ = 30 / (L (h_A + h_B)) = 30 / (√3 (11 + 4√2)) ≈ 1.040299`. -/
+/-- Well-defined centered-box number density of `Sigma7Packing ω_run`:
+`ρ̄ = 30 / (L (h_A + h_B)) = 30 / (√3 (11 + 4√2)) ≈ 1.0398`. -/
 noncomputable def rhoBarRun : ℝ := 30 / (L * (hA + hB))
 
-/-- `Sigma7Packing ω_run` has a well-defined finite uniform global number density `rhoBarRun`
+/-- `Sigma7Packing ω_run` has a well-defined finite centered-box number density `rhoBarRun`
 over centered squares `[-M, M]²` as `M → ∞`. -/
 theorem omega_run_has_uniform_density :
     Filter.Tendsto
