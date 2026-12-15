@@ -2,6 +2,7 @@ module
 
 public import TorquatoStillinger.NonPisot.PackingRepetitive
 public import TorquatoStillinger.PeriodicJamming
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 @[expose] public section
 
@@ -193,16 +194,44 @@ private lemma two_thirds_pow_small (δ : ℝ) (hδ : 0 < δ) : ∃ J₀ : ℕ, (
   rw [h6, hinv, mul_one, mul_one] at h5
   exact h5
 
-/-! ### Main theorem: uniform Banach density of `Sigma7Packing omegaSub` -/
+/-! ### Sharp `O(M^{β - 1})` uniform Banach density rate and main theorem -/
+
+/-- Spectral discrepancy exponent `β = ln |λ₂| / ln λ₁ ≈ 0.4738` of the non-Pisot
+substitution `a ↦ abbbb, b ↦ a`. -/
+def betaSub : ℝ := Real.log (-lam2) / Real.log lam1
+
+lemma betaSub_bounds : 0 < betaSub ∧ betaSub < 1 / 2 := by
+  have hl1_gt1 : 1 < lam1 := by unfold lam1; linarith [s17_tight.1]
+  have hnl2_gt1 : 1 < -lam2 := by linarith [lam2_lt_neg_one]
+  have hlog1_pos : 0 < Real.log lam1 := Real.log_pos hl1_gt1
+  have hlog2_pos : 0 < Real.log (-lam2) := Real.log_pos hnl2_gt1
+  have hsq_lt : (-lam2) ^ 2 < lam1 := by
+    unfold lam1 lam2
+    have h17 := s17_sq
+    have hs17 : (4 : ℝ) < s17 := by linarith [s17_tight.1]
+    nlinarith only [h17, hs17]
+  have hlog_sq : 2 * Real.log (-lam2) < Real.log lam1 := by
+    have h1 : Real.log ((-lam2) ^ 2) < Real.log lam1 :=
+      Real.log_lt_log (by positivity) hsq_lt
+    rwa [Real.log_pow, Nat.cast_ofNat] at h1
+  refine ⟨div_pos hlog2_pos hlog1_pos, ?_⟩
+  unfold betaSub
+  rw [div_lt_div_iff₀ hlog1_pos (by norm_num : (0 : ℝ) < 2)]
+  linarith only [hlog_sq]
 
 set_option maxHeartbeats 800000 in
-/-- **Uniform Banach density of `Sigma7Packing omegaSub`.**
-The number density inside `[x.1 - M, x.1 + M] × [x.2 - M, x.2 + M]` converges to
-`rhoBarSub = lamBar / L` as `M → ∞`, **uniformly over all window centres `x ∈ ℝ²`**. -/
-theorem omegaSub_has_uniform_banach_density :
-    HasUniformBanachDensity (Sigma7Packing omegaSub) rhoBarSub := by
+/-- Core box-sandwich density error bound: given any `M ≥ 30` and `δ > 0` with
+`32 * banach_Q0 * δ ≤ 1 / 2` such that every `k`-block window with `k < 2M / hA + 4`
+has discrepancy `≤ 32 * banach_Q0 * δ * M`, the density error on `x + [-M, M]²` is at most
+`8 * banach_Q0 * δ + 600 / M`, uniformly in `x : Vec2`. -/
+private lemma omegaSub_box_density_error_of_delta (M δ : ℝ) (hM30 : 30 ≤ M)
+    (hδ_pos : 0 < δ) (hδ_1 : 32 * banach_Q0 * δ ≤ 1 / 2)
+    (hdisc_all : ∀ (n_lo : ℤ) (k : ℕ), (k : ℝ) < 2 * M / hA + 4 →
+      |∑ l ∈ Finset.range k, psi (omegaSub (n_lo + (l : ℤ)))| ≤ 32 * banach_Q0 * δ * M)
+    (x : Vec2) :
+    |((Sigma7Packing omegaSub ∩ (Set.Icc (x.1 - M) (x.1 + M) ×ˢ Set.Icc (x.2 - M) (x.2 + M))).ncard : ℝ) /
+      (2 * M) ^ 2 - rhoBarSub| ≤ 8 * banach_Q0 * δ + 600 / M := by
   classical
-  intro ε hε
   have hQ0 : 0 < banach_Q0 := banach_Q0_pos
   have hlb := lamBar_pos_and_lt_five
   obtain ⟨hhA4, hhA46, hhB6, hhB65⟩ := block_height_bounds
@@ -210,42 +239,7 @@ theorem omegaSub_has_uniform_banach_density :
   have hL3 : L < 3 := by unfold L; linarith [s7_bounds.2]
   have hLpos : 0 < L := L_pos
   have hhApos : 0 < hA := hA_pos
-  have hl1_pos : 0 < lam1 := lam1_pos
-  have hl1_lt3 : lam1 < 3 := by unfold lam1; linarith [s17_tight.2]
-  have hnl2_pos : 0 < -lam2 := by linarith [lam2_neg]
-  have hnl2_lt2 : -lam2 < 2 := by unfold lam2; linarith [s17_tight.2]
-  have hratio_le : (-lam2) / lam1 ≤ 2 / 3 := by
-    rw [div_le_iff₀ hl1_pos]
-    unfold lam1 lam2
-    linarith [s17_tight.2]
-  -- Choose decay parameter `δ` and threshold `J₀`, `M₀`
-  set δ : ℝ := min (1 / (64 * banach_Q0)) (ε / (16 * banach_Q0))
-  have hδ_pos : 0 < δ := lt_min (by positivity) (by positivity)
-  have hδ_1 : 32 * banach_Q0 * δ ≤ 1 / 2 := by
-    have h1 : δ ≤ 1 / (64 * banach_Q0) := min_le_left _ _
-    have h2 : 64 * banach_Q0 * δ ≤ 1 := by
-      have := (le_div_iff₀ (by positivity : (0 : ℝ) < 64 * banach_Q0)).mp h1
-      linarith
-    linarith
-  have hδ_ε : 8 * banach_Q0 * δ ≤ ε / 2 := by
-    have h1 : δ ≤ ε / (16 * banach_Q0) := min_le_right _ _
-    have h2 : 16 * banach_Q0 * δ ≤ ε := by
-      have := (le_div_iff₀ (by positivity : (0 : ℝ) < 16 * banach_Q0)).mp h1
-      linarith
-    linarith
-  obtain ⟨J₀, hJ₀⟩ := two_thirds_pow_small δ hδ_pos
-  set M₀ : ℝ := max 30 (max (hA * (5 : ℝ) ^ (J₀ + 1)) (1200 / ε))
-  refine ⟨M₀, fun M hM x => ?_⟩
-  have hM30 : 30 ≤ M := le_trans (le_max_left _ _) hM
-  have hM5 : hA * (5 : ℝ) ^ (J₀ + 1) ≤ M :=
-    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hM
-  have hMε : 1200 / ε ≤ M :=
-    le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hM
   have hMpos : 0 < M := by linarith
-  have h600_le : 600 / M ≤ ε / 2 := by
-    rw [div_le_iff₀ hMpos]
-    have h1 : 1200 ≤ M * ε := (div_le_iff₀ hε).mp hMε
-    linarith
   -- Step 1: Locate vertical bounding blocks `n_lo, n_hi` for `[x.2 - M, x.2 + M]`
   obtain ⟨n_lo, hnlo1, hnlo2⟩ := exists_block_of_y omegaSub (x.2 - M)
   obtain ⟨n_hi, hnhi1, hnhi2⟩ := exists_block_of_y omegaSub (x.2 + M)
@@ -269,7 +263,6 @@ theorem omegaSub_has_uniform_banach_density :
     have s_hi : blockBaseY omegaSub (n_hi + 1) ≤ blockBaseY omegaSub n_hi + hB := by
       rw [blockBaseY_succ]; linarith [blockHeight_le_hB (omegaSub n_hi)]
     unfold H_out; linarith
-  -- Bound on block count `k < B_M := 2 * M / hA + 4`
   set B_M : ℝ := 2 * M / hA + 4
   have hk_lt_BM : (k : ℝ) < B_M := by
     have h1 := blockBaseY_add_nat_ge omegaSub n_lo k
@@ -278,83 +271,9 @@ theorem omegaSub_has_uniform_banach_density :
     have h3 : (k : ℝ) * hA < 2 * M + 4 * hA := by linarith
     have h4 : B_M * hA = 2 * M + 4 * hA := by unfold B_M; field_simp [ne_of_gt hhApos]
     nlinarith
-  -- Step 2: Choose substitution scale `J` with `bLen J < B_M ≤ bLen (J + 1)`
-  have hex_J : ∃ N : ℕ, B_M ≤ (bLen N : ℝ) := by
-    obtain ⟨N, hN⟩ := exists_nat_gt B_M
-    exact ⟨N, le_trans (le_of_lt hN) (by exact_mod_cast bLen_ge N)⟩
-  set J1 : ℕ := Nat.find hex_J
-  have hJ1_spec : B_M ≤ (bLen J1 : ℝ) := Nat.find_spec hex_J
-  have hJ1_ne0 : J1 ≠ 0 := by
-    intro h0
-    rw [h0] at hJ1_spec
-    have hb0 : (bLen 0 : ℝ) = 1 := by simp [bLen, substN]
-    rw [hb0] at hJ1_spec
-    have : (0 : ℝ) < 2 * M / hA := by positivity
-    unfold B_M at hJ1_spec; linarith
-  set J : ℕ := J1 - 1
-  have hJ_succ : J + 1 = J1 := by omega
-  have hJ_lo : (bLen J : ℝ) < B_M := by
-    by_contra hge; push Not at hge
-    exact Nat.find_min hex_J (show J < J1 by omega) hge
-  have hJ_hi : B_M ≤ (bLen (J + 1) : ℝ) := by rwa [hJ_succ]
-  have hk_le_bLen : k ≤ bLen (J + 1) := by
-    have : (k : ℝ) ≤ (bLen (J + 1) : ℝ) := le_of_lt (lt_of_lt_of_le hk_lt_BM hJ_hi)
-    exact_mod_cast this
-  -- Deduce `J₀ ≤ J` from `5^(J₀+1) < B_M ≤ bLen (J+1) ≤ 5^(J+1)`
-  have hJ_ge : J₀ ≤ J := by
-    have h5_lt : (5 : ℝ) ^ (J₀ + 1) < B_M := by
-      have h1 : (5 : ℝ) ^ (J₀ + 1) ≤ M / hA := (le_div_iff₀ hhApos).mpr (by linarith)
-      unfold B_M
-      have h2 : 2 * M / hA = 2 * (M / hA) := by ring
-      have : (0 : ℝ) < M / hA := by positivity
-      linarith
-    have h5_le : (bLen (J + 1) : ℝ) ≤ (5 : ℝ) ^ (J + 1) := by
-      exact_mod_cast banach_bLen_le_five_pow (J + 1)
-    have hpow_lt : (5 : ℝ) ^ (J₀ + 1) < (5 : ℝ) ^ (J + 1) :=
-      lt_of_lt_of_le h5_lt (le_trans hJ_hi h5_le)
-    have hpow_nat : 5 ^ (J₀ + 1) < 5 ^ (J + 1) := by exact_mod_cast hpow_lt
-    by_contra hlt; push Not at hlt
-    have : 5 ^ (J + 1) ≤ 5 ^ (J₀ + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  -- Bound `|∑ l < k, psi (omegaSub (n_lo + l))| ≤ 32 * banach_Q0 * δ * M`
   have hdisc_bound : |∑ l ∈ Finset.range k, psi (omegaSub (n_lo + (l : ℤ)))| ≤
-      32 * banach_Q0 * δ * M := by
-    have hw := banach_omegaSub_window_bound (J + 1) n_lo k hk_le_bLen
-    have hlam1_J : lam1 ^ J ≤ 2 * M := by
-      have h1 : lam1 ^ J ≤ lam1 * (bLen J : ℝ) := (banach_lam1_pow_le_len J).2
-      have h2 : lam1 * (bLen J : ℝ) ≤ lam1 * B_M :=
-        mul_le_mul_of_nonneg_left (le_of_lt hJ_lo) hl1_pos.le
-      have h3 : B_M ≤ M / 2 + 4 := by
-        unfold B_M
-        have : 2 * M / hA ≤ M / 2 := by
-          rw [div_le_iff₀ hhApos]; nlinarith
-        linarith
-      have h4 : lam1 * B_M ≤ 2 * M := by
-        have hBM0 : 0 ≤ B_M := by unfold B_M; positivity
-        nlinarith
-      linarith
-    have hrat_J : ((-lam2) / lam1) ^ J ≤ δ := by
-      calc ((-lam2) / lam1) ^ J
-          ≤ (2 / 3 : ℝ) ^ J := pow_le_pow_left₀ (by positivity) hratio_le J
-        _ ≤ (2 / 3 : ℝ) ^ J₀ := pow_le_pow_of_le_one (by norm_num) (by norm_num) hJ_ge
-        _ ≤ δ := hJ₀
-    have hpow_split : (-lam2) ^ (J + 1 + 2) = (-lam2) ^ 3 * ((-lam2) / lam1) ^ J * lam1 ^ J := by
-      rw [div_pow, show J + 1 + 2 = J + 3 by omega, pow_add]
-      field_simp [ne_of_gt (pow_pos hl1_pos J)]
-    have hcube : (-lam2) ^ 3 ≤ 8 := by
-      calc (-lam2) ^ 3 ≤ (2 : ℝ) ^ 3 := pow_le_pow_left₀ hnl2_pos.le hnl2_lt2.le 3
-        _ = 8 := by norm_num
-    have hpow_le : (-lam2) ^ (J + 1 + 2) ≤ 16 * δ * M := by
-      rw [hpow_split]
-      have h1 : (-lam2) ^ 3 * ((-lam2) / lam1) ^ J ≤ 8 * δ :=
-        mul_le_mul hcube hrat_J (pow_nonneg (by positivity) J) (by norm_num)
-      have h2 : (-lam2) ^ 3 * ((-lam2) / lam1) ^ J * lam1 ^ J ≤ (8 * δ) * (2 * M) :=
-        mul_le_mul h1 hlam1_J (pow_nonneg hl1_pos.le J) (by positivity)
-      linarith
-    have hmul : 2 * ((-lam2) ^ (J + 1 + 2) * banach_Q0) ≤ 32 * banach_Q0 * δ * M := by
-      nlinarith
-    linarith
-  -- Step 3: Row counts `R_in` and `R_out`
+      32 * banach_Q0 * δ * M := hdisc_all n_lo k hk_lt_BM
+  -- Step 2: Row counts `R_in` and `R_out`
   set R_out : ℕ := ∑ n ∈ Finset.Ico n_lo (n_hi + 1), (2 * blockH (omegaSub n) : ℕ)
   set R_in : ℕ := ∑ n ∈ Finset.Ico (n_lo + 1) n_hi, (2 * blockH (omegaSub n) : ℕ)
   have hRout_eq : (R_out : ℝ) - lamBar * H_out =
@@ -402,7 +321,7 @@ theorem omegaSub_has_uniform_banach_density :
   have hRin_lo : lamBar * (2 * M) - 32 * banach_Q0 * δ * M - 36 ≤ (R_in : ℝ) := by
     have : (R_out : ℝ) ≤ (R_in : ℝ) + 36 := by exact_mod_cast hR_diff.2
     linarith only [hRout_lo, this]
-  -- Step 4: Horizontal integer ranges and `makeBox` sandwich
+  -- Step 3: Horizontal integer ranges and `makeBox` sandwich
   set m_in_lo : ℤ := ⌈(x.1 - M + 15) / L⌉
   set m_in_hi : ℤ := ⌊(x.1 + M - 15) / L⌋
   set m_out_lo : ℤ := ⌊(x.1 - M - 15) / L⌋
@@ -418,7 +337,8 @@ theorem omegaSub_has_uniform_banach_density :
     have hnn : (0 : ℝ) ≤ (m_in_hi : ℝ) - (m_in_lo : ℝ) := by
       have : 20 ≤ 2 * M / L := by rw [le_div_iff₀ hLpos]; linarith
       linarith
-    have hnnZ : 0 ≤ m_in_hi - m_in_lo := by exact_mod_cast (show (0 : ℝ) ≤ ((m_in_hi - m_in_lo : ℤ) : ℝ) by push_cast; exact hnn)
+    have hnnZ : 0 ≤ m_in_hi - m_in_lo := by
+      exact_mod_cast (show (0 : ℝ) ≤ ((m_in_hi - m_in_lo : ℤ) : ℝ) by push_cast; exact hnn)
     rw [Int.card_Ico]
     have hcast : (((m_in_hi - m_in_lo).toNat : ℕ) : ℝ) = ((m_in_hi - m_in_lo : ℤ) : ℝ) := by
       exact_mod_cast Int.toNat_of_nonneg hnnZ
@@ -544,7 +464,7 @@ theorem omegaSub_has_uniform_banach_density :
       Set.ncard_le_ncard hsub_out hfin_out
     rw [Set.ncard_image_of_injective _ (sitePos_injective omegaSub), Set.ncard_coe_finset] at h1
     exact_mod_cast h1
-  -- Step 5: Assemble lower and upper density bounds and divide by `(2 * M)^2`
+  -- Step 4: Assemble lower and upper density bounds and divide by `(2 * M)^2`
   have hSin_card : (S_in.card : ℝ) = ((Finset.Ico m_in_lo m_in_hi).card : ℝ) * (R_in : ℝ) := by
     have := hcard_box (n_lo + 1) n_hi m_in_lo m_in_hi
     exact_mod_cast this
@@ -570,66 +490,202 @@ theorem omegaSub_has_uniform_banach_density :
       (Target.ncard : ℝ) ≤ (2 * M / L + 18) * (lamBar * (2 * M) + 32 * banach_Q0 * δ * M + 70) := by
     have h1 := mul_le_mul hm_out_card_le hRout_hi (Nat.cast_nonneg R_out) (by positivity)
     linarith only [h1, hSout_card, hncard_hi]
-  -- Show `|Target.ncard / (2*M)^2 - rhoBarSub| ≤ 8 * banach_Q0 * δ + 600 / M ≤ ε`
-  have hlower : rhoBarSub - ε ≤ (Target.ncard : ℝ) / (2 * M) ^ 2 := by
+  have hlower : rhoBarSub - (8 * banach_Q0 * δ + 600 / M) ≤ (Target.ncard : ℝ) / (2 * M) ^ 2 := by
     rw [le_div_iff₀ h2M2_pos]
-    have hgoal_expand :
-        (rhoBarSub - 8 * banach_Q0 * δ - 600 / M) * (2 * M) ^ 2 ≤
-        (2 * M / L - 17) * (lamBar * (2 * M) - 32 * banach_Q0 * δ * M - 36) := by
-      have e1 : (rhoBarSub - 8 * banach_Q0 * δ - 600 / M) * (2 * M) ^ 2 =
-          (4 * lamBar / L) * M ^ 2 - 32 * banach_Q0 * δ * M ^ 2 - 2400 * M := by
-        unfold rhoBarSub; field_simp [ne_of_gt hLpos, ne_of_gt hMpos]; ring
-      have e2 : (2 * M / L - 17) * (lamBar * (2 * M) - 32 * banach_Q0 * δ * M - 36) =
-          (4 * lamBar / L) * M ^ 2 - (64 * banach_Q0 * δ / L) * M ^ 2 -
-          (34 * lamBar + 72 / L - 544 * banach_Q0 * δ) * M + 612 := by
-        field_simp [ne_of_gt hLpos]; ring
-      rw [e1, e2]
-      have hQδ_nn : 0 ≤ banach_Q0 * δ := mul_nonneg hQ0.le hδ_pos.le
-      have hterm1 : (64 * banach_Q0 * δ / L) * M ^ 2 ≤ 32 * banach_Q0 * δ * M ^ 2 := by
-        have hdiv : 64 * banach_Q0 * δ / L ≤ 32 * banach_Q0 * δ := by
-          rw [div_le_iff₀ hLpos]; nlinarith only [hQδ_nn, hL2]
-        exact mul_le_mul_of_nonneg_right hdiv (sq_nonneg M)
-      have h72 : 72 / L ≤ 36 := by rw [div_le_iff₀ hLpos]; linarith only [hL2]
-      have hterm_M : (34 * lamBar + 72 / L - 544 * banach_Q0 * δ) * M ≤ 2400 * M := by
-        have hcoef : 34 * lamBar + 72 / L - 544 * banach_Q0 * δ ≤ 2400 := by
-          linarith only [hlb.2, h72, hQδ_nn]
-        nlinarith only [hcoef, hMpos]
-      linarith only [hterm1, hterm_M]
-    have hε_le : (rhoBarSub - ε) * (2 * M) ^ 2 ≤
-        (rhoBarSub - 8 * banach_Q0 * δ - 600 / M) * (2 * M) ^ 2 :=
-      mul_le_mul_of_nonneg_right (by linarith only [hδ_ε, h600_le]) h2M2_pos.le
-    linarith only [hε_le, hgoal_expand, hlo_prod]
-  have hupper : (Target.ncard : ℝ) / (2 * M) ^ 2 ≤ rhoBarSub + ε := by
+    have e1 : (rhoBarSub - (8 * banach_Q0 * δ + 600 / M)) * (2 * M) ^ 2 =
+        (4 * lamBar / L) * M ^ 2 - 32 * banach_Q0 * δ * M ^ 2 - 2400 * M := by
+      unfold rhoBarSub; field_simp [ne_of_gt hLpos, ne_of_gt hMpos]; ring
+    have e2 : (2 * M / L - 17) * (lamBar * (2 * M) - 32 * banach_Q0 * δ * M - 36) =
+        (4 * lamBar / L) * M ^ 2 - (64 * banach_Q0 * δ / L) * M ^ 2 -
+        (34 * lamBar + 72 / L - 544 * banach_Q0 * δ) * M + 612 := by
+      field_simp [ne_of_gt hLpos]; ring
+    have hQδ_nn : 0 ≤ banach_Q0 * δ := mul_nonneg hQ0.le hδ_pos.le
+    have hterm1 : (64 * banach_Q0 * δ / L) * M ^ 2 ≤ 32 * banach_Q0 * δ * M ^ 2 := by
+      have hdiv : 64 * banach_Q0 * δ / L ≤ 32 * banach_Q0 * δ := by
+        rw [div_le_iff₀ hLpos]; nlinarith only [hQδ_nn, hL2]
+      exact mul_le_mul_of_nonneg_right hdiv (sq_nonneg M)
+    have h72 : 72 / L ≤ 36 := by rw [div_le_iff₀ hLpos]; linarith only [hL2]
+    have hterm_M : (34 * lamBar + 72 / L - 544 * banach_Q0 * δ) * M ≤ 2400 * M := by
+      have hcoef : 34 * lamBar + 72 / L - 544 * banach_Q0 * δ ≤ 2400 := by
+        linarith only [hlb.2, h72, hQδ_nn]
+      nlinarith only [hcoef, hMpos]
+    linarith only [e1, e2, hterm1, hterm_M, hlo_prod]
+  have hupper : (Target.ncard : ℝ) / (2 * M) ^ 2 ≤ rhoBarSub + (8 * banach_Q0 * δ + 600 / M) := by
     rw [div_le_iff₀ h2M2_pos]
-    have hgoal_expand :
-        (2 * M / L + 18) * (lamBar * (2 * M) + 32 * banach_Q0 * δ * M + 70) ≤
-        (rhoBarSub + 8 * banach_Q0 * δ + 600 / M) * (2 * M) ^ 2 := by
-      have e1 : (rhoBarSub + 8 * banach_Q0 * δ + 600 / M) * (2 * M) ^ 2 =
-          (4 * lamBar / L) * M ^ 2 + 32 * banach_Q0 * δ * M ^ 2 + 2400 * M := by
-        unfold rhoBarSub; field_simp [ne_of_gt hLpos, ne_of_gt hMpos]; ring
-      have e2 : (2 * M / L + 18) * (lamBar * (2 * M) + 32 * banach_Q0 * δ * M + 70) =
-          (4 * lamBar / L) * M ^ 2 + (64 * banach_Q0 * δ / L) * M ^ 2 +
-          (36 * lamBar + 140 / L + 576 * banach_Q0 * δ) * M + 1260 := by
-        field_simp [ne_of_gt hLpos]; ring
-      rw [e1, e2]
-      have hQδ_nn : 0 ≤ banach_Q0 * δ := mul_nonneg hQ0.le hδ_pos.le
-      have hterm1 : (64 * banach_Q0 * δ / L) * M ^ 2 ≤ 32 * banach_Q0 * δ * M ^ 2 := by
-        have hdiv : 64 * banach_Q0 * δ / L ≤ 32 * banach_Q0 * δ := by
-          rw [div_le_iff₀ hLpos]; nlinarith only [hQδ_nn, hL2]
-        exact mul_le_mul_of_nonneg_right hdiv (sq_nonneg M)
-      have h140 : 140 / L ≤ 70 := by rw [div_le_iff₀ hLpos]; linarith only [hL2]
-      have h576 : 576 * banach_Q0 * δ ≤ 18 := by linarith only [hδ_1]
-      have hterm_M : (36 * lamBar + 140 / L + 576 * banach_Q0 * δ) * M + 1260 ≤ 2400 * M := by
-        have hcoef : 36 * lamBar + 140 / L + 576 * banach_Q0 * δ ≤ 300 := by
-          linarith only [hlb.2, h140, h576]
-        nlinarith only [hcoef, hM30]
-      linarith only [hterm1, hterm_M]
-    have hε_le : (rhoBarSub + 8 * banach_Q0 * δ + 600 / M) * (2 * M) ^ 2 ≤
-        (rhoBarSub + ε) * (2 * M) ^ 2 :=
-      mul_le_mul_of_nonneg_right (by linarith only [hδ_ε, h600_le]) h2M2_pos.le
-    linarith only [hε_le, hgoal_expand, hhi_prod]
+    have e1 : (rhoBarSub + (8 * banach_Q0 * δ + 600 / M)) * (2 * M) ^ 2 =
+        (4 * lamBar / L) * M ^ 2 + 32 * banach_Q0 * δ * M ^ 2 + 2400 * M := by
+      unfold rhoBarSub; field_simp [ne_of_gt hLpos, ne_of_gt hMpos]; ring
+    have e2 : (2 * M / L + 18) * (lamBar * (2 * M) + 32 * banach_Q0 * δ * M + 70) =
+        (4 * lamBar / L) * M ^ 2 + (64 * banach_Q0 * δ / L) * M ^ 2 +
+        (36 * lamBar + 140 / L + 576 * banach_Q0 * δ) * M + 1260 := by
+      field_simp [ne_of_gt hLpos]; ring
+    have hQδ_nn : 0 ≤ banach_Q0 * δ := mul_nonneg hQ0.le hδ_pos.le
+    have hterm1 : (64 * banach_Q0 * δ / L) * M ^ 2 ≤ 32 * banach_Q0 * δ * M ^ 2 := by
+      have hdiv : 64 * banach_Q0 * δ / L ≤ 32 * banach_Q0 * δ := by
+        rw [div_le_iff₀ hLpos]; nlinarith only [hQδ_nn, hL2]
+      exact mul_le_mul_of_nonneg_right hdiv (sq_nonneg M)
+    have h140 : 140 / L ≤ 70 := by rw [div_le_iff₀ hLpos]; linarith only [hL2]
+    have h576 : 576 * banach_Q0 * δ ≤ 18 := by linarith only [hδ_1]
+    have hterm_M : (36 * lamBar + 140 / L + 576 * banach_Q0 * δ) * M + 1260 ≤ 2400 * M := by
+      have hcoef : 36 * lamBar + 140 / L + 576 * banach_Q0 * δ ≤ 300 := by
+        linarith only [hlb.2, h140, h576]
+      nlinarith only [hcoef, hM30]
+    linarith only [e1, e2, hterm1, hterm_M, hhi_prod]
   rw [abs_le]
   exact ⟨by linarith only [hlower], by linarith only [hupper]⟩
+
+/-- **Sharp `O(M^{β - 1})` uniform Banach density convergence rate for `Sigma7Packing omegaSub`.**
+Keeping the exact power-law scaling `|λ₂|^J = (λ₁^J)^β ≤ (2 M)^β` yields the quantitative rate
+`|N(x + [-M, M]²) / (2 M)² - rhoBarSub| ≤ C · M^{β - 1}` (`β - 1 ≈ -0.5262`), uniformly in `x ∈ ℝ²`. -/
+theorem omegaSub_uniform_banach_density_rate :
+    ∃ C : ℝ, 0 < C ∧ ∃ M₀ : ℝ, 0 < M₀ ∧ ∀ M : ℝ, M₀ ≤ M → ∀ x : Vec2,
+      |((Sigma7Packing omegaSub ∩ (Set.Icc (x.1 - M) (x.1 + M) ×ˢ Set.Icc (x.2 - M) (x.2 + M))).ncard : ℝ) /
+        (2 * M) ^ 2 - rhoBarSub| ≤ C * M ^ (betaSub - 1) := by
+  have hQ0 : 0 < banach_Q0 := banach_Q0_pos
+  have hβ := betaSub_bounds
+  obtain ⟨hhA4, _, _, _⟩ := block_height_bounds
+  have hhApos : 0 < hA := hA_pos
+  have hl1_pos : 0 < lam1 := lam1_pos
+  have hl1_gt1 : 1 < lam1 := by unfold lam1; linarith [s17_tight.1]
+  have hl1_lt3 : lam1 < 3 := by unfold lam1; linarith [s17_tight.2]
+  have hnl2_pos : 0 < -lam2 := by linarith [lam2_neg]
+  have hnl2_lt2 : -lam2 < 2 := by unfold lam2; linarith [s17_tight.2]
+  refine ⟨8 * banach_Q0 + 600, by positivity, max 30 ((64 * banach_Q0) ^ 2), by positivity, ?_⟩
+  intro M hM x
+  have hM30 : 30 ≤ M := le_trans (le_max_left _ _) hM
+  have hMsq : (64 * banach_Q0) ^ 2 ≤ M := le_trans (le_max_right _ _) hM
+  have hMpos : 0 < M := by linarith
+  have hM1 : 1 ≤ M := by linarith
+  set δ : ℝ := M ^ (betaSub - 1)
+  have hδ_pos : 0 < δ := Real.rpow_pos_of_pos hMpos _
+  -- Since `betaSub < 1/2`, `M^(betaSub - 1) ≤ M^(-1/2) = 1 / √M ≤ 1 / (64 * banach_Q0)`
+  have hδ_le_inv_sqrt : δ ≤ (Real.sqrt M)⁻¹ := by
+    have h1 : M ^ (betaSub - 1) ≤ M ^ (-(1 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le hM1 (by linarith [hβ.2])
+    have h2 : M ^ (-(1 / 2 : ℝ)) = (Real.sqrt M)⁻¹ := by
+      rw [Real.rpow_neg hMpos.le, Real.sqrt_eq_rpow]
+    linarith only [h1, h2]
+  have hsqrt_ge : 64 * banach_Q0 ≤ Real.sqrt M := by
+    have h1 := Real.sqrt_le_sqrt hMsq
+    rwa [Real.sqrt_sq (by positivity)] at h1
+  have hδ_1 : 32 * banach_Q0 * δ ≤ 1 / 2 := by
+    have hsqrt_pos : 0 < Real.sqrt M := Real.sqrt_pos.mpr hMpos
+    have hinv_le : (Real.sqrt M)⁻¹ ≤ (64 * banach_Q0)⁻¹ :=
+      inv_anti₀ (by positivity) hsqrt_ge
+    have h1 : δ ≤ (64 * banach_Q0)⁻¹ := le_trans hδ_le_inv_sqrt hinv_le
+    have h2 : 32 * banach_Q0 * δ ≤ 32 * banach_Q0 * (64 * banach_Q0)⁻¹ :=
+      mul_le_mul_of_nonneg_left h1 (by positivity)
+    have h3 : 32 * banach_Q0 * (64 * banach_Q0)⁻¹ = 1 / 2 := by
+      field_simp [ne_of_gt hQ0]; ring
+    linarith only [h2, h3]
+  -- Window discrepancy bound via `(-lam2)^J = (lam1^J)^betaSub ≤ (2 M)^betaSub ≤ 2 M^betaSub`
+  have hdisc_all : ∀ (n_lo : ℤ) (k : ℕ), (k : ℝ) < 2 * M / hA + 4 →
+      |∑ l ∈ Finset.range k, psi (omegaSub (n_lo + (l : ℤ)))| ≤ 32 * banach_Q0 * δ * M := by
+    intro n_lo k hk_lt_BM
+    set B_M : ℝ := 2 * M / hA + 4
+    have hex_J : ∃ N : ℕ, B_M ≤ (bLen N : ℝ) := by
+      obtain ⟨N, hN⟩ := exists_nat_gt B_M
+      exact ⟨N, le_trans (le_of_lt hN) (by exact_mod_cast bLen_ge N)⟩
+    set J1 : ℕ := Nat.find hex_J
+    have hJ1_spec : B_M ≤ (bLen J1 : ℝ) := Nat.find_spec hex_J
+    have hJ1_ne0 : J1 ≠ 0 := by
+      intro h0; rw [h0] at hJ1_spec
+      have hb0 : (bLen 0 : ℝ) = 1 := by simp [bLen, substN]
+      rw [hb0] at hJ1_spec
+      have : (0 : ℝ) < 2 * M / hA := by positivity
+      unfold B_M at hJ1_spec; linarith
+    set J : ℕ := J1 - 1
+    have hJ_succ : J + 1 = J1 := by omega
+    have hJ_lo : (bLen J : ℝ) < B_M := by
+      by_contra hge; push Not at hge
+      exact Nat.find_min hex_J (show J < J1 by omega) hge
+    have hJ_hi : B_M ≤ (bLen (J + 1) : ℝ) := by rwa [hJ_succ]
+    have hk_le_bLen : k ≤ bLen (J + 1) := by
+      have : (k : ℝ) ≤ (bLen (J + 1) : ℝ) := le_of_lt (lt_of_lt_of_le hk_lt_BM hJ_hi)
+      exact_mod_cast this
+    have hw := banach_omegaSub_window_bound (J + 1) n_lo k hk_le_bLen
+    have hlam1_J : lam1 ^ J ≤ 2 * M := by
+      have h1 : lam1 ^ J ≤ lam1 * (bLen J : ℝ) := (banach_lam1_pow_le_len J).2
+      have h2 : lam1 * (bLen J : ℝ) ≤ lam1 * B_M :=
+        mul_le_mul_of_nonneg_left (le_of_lt hJ_lo) hl1_pos.le
+      have h3 : B_M ≤ M / 2 + 4 := by
+        unfold B_M
+        have : 2 * M / hA ≤ M / 2 := by rw [div_le_iff₀ hhApos]; nlinarith
+        linarith
+      have h4 : lam1 * B_M ≤ 2 * M := by
+        have hBM0 : 0 ≤ B_M := by unfold B_M; positivity
+        nlinarith
+      linarith
+    have hnl2_J_eq : (-lam2) ^ J = (lam1 ^ J) ^ betaSub := by
+      have hlog1_ne : Real.log lam1 ≠ 0 := ne_of_gt (Real.log_pos hl1_gt1)
+      rw [← Real.rpow_natCast (-lam2) J, Real.rpow_def_of_pos hnl2_pos,
+          Real.rpow_def_of_pos (pow_pos hl1_pos J), Real.log_pow]
+      congr 1; unfold betaSub; field_simp [hlog1_ne]
+    have hnl2_J_le : (-lam2) ^ J ≤ 2 * M ^ betaSub := by
+      rw [hnl2_J_eq]
+      have h1 : (lam1 ^ J) ^ betaSub ≤ (2 * M) ^ betaSub :=
+        Real.rpow_le_rpow (pow_nonneg hl1_pos.le J) hlam1_J hβ.1.le
+      have h2 : (2 * M) ^ betaSub = (2 : ℝ) ^ betaSub * M ^ betaSub :=
+        Real.mul_rpow (by norm_num) hMpos.le
+      have h3 : (2 : ℝ) ^ betaSub ≤ 2 := by
+        calc (2 : ℝ) ^ betaSub ≤ (2 : ℝ) ^ (1 : ℝ) :=
+              Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith [hβ.2])
+          _ = 2 := Real.rpow_one 2
+      have h4 : (2 : ℝ) ^ betaSub * M ^ betaSub ≤ 2 * M ^ betaSub :=
+        mul_le_mul_of_nonneg_right h3 (Real.rpow_pos_of_pos hMpos _).le
+      linarith only [h1, h2, h4]
+    have hδM : δ * M = M ^ betaSub := by
+      unfold δ
+      rw [Real.rpow_sub hMpos, Real.rpow_one, div_mul_cancel₀ _ (ne_of_gt hMpos)]
+    have hcube : (-lam2) ^ 3 ≤ 8 := by
+      calc (-lam2) ^ 3 ≤ (2 : ℝ) ^ 3 := pow_le_pow_left₀ hnl2_pos.le hnl2_lt2.le 3
+        _ = 8 := by norm_num
+    have hpow_le : (-lam2) ^ (J + 1 + 2) ≤ 16 * δ * M := by
+      have hsplit : (-lam2) ^ (J + 1 + 2) = (-lam2) ^ 3 * (-lam2) ^ J := by
+        rw [show J + 1 + 2 = 3 + J by omega, pow_add]
+      rw [hsplit]
+      have h1 := mul_le_mul hcube hnl2_J_le (pow_nonneg hnl2_pos.le J) (by norm_num)
+      linarith only [h1, hδM]
+    nlinarith only [hw, hpow_le, hQ0]
+  have herr := omegaSub_box_density_error_of_delta M δ hM30 hδ_pos hδ_1 hdisc_all x
+  have hinv_le_δ : 1 / M ≤ δ := by
+    have h1 : 1 / M = M ^ (-1 : ℝ) := by rw [Real.rpow_neg_one, one_div]
+    rw [h1]
+    exact Real.rpow_le_rpow_of_exponent_le hM1 (by linarith [hβ.1])
+  have h600 : 600 / M ≤ 600 * δ := by
+    have : 600 / M = 600 * (1 / M) := by ring
+    rw [this]; exact mul_le_mul_of_nonneg_left hinv_le_δ (by norm_num)
+  linarith only [herr, h600]
+
+/-- **Uniform Banach density of `Sigma7Packing omegaSub`.**
+The number density inside `[x.1 - M, x.1 + M] × [x.2 - M, x.2 + M]` converges to
+`rhoBarSub = lamBar / L` as `M → ∞`, **uniformly over all window centres `x ∈ ℝ²`**. -/
+theorem omegaSub_has_uniform_banach_density :
+    HasUniformBanachDensity (Sigma7Packing omegaSub) rhoBarSub := by
+  intro ε hε
+  obtain ⟨C, hC, M₁, hM₁, hrate⟩ := omegaSub_uniform_banach_density_rate
+  have hβ := betaSub_bounds
+  refine ⟨max M₁ (max 1 ((C / ε) ^ 2)), fun M hM x => ?_⟩
+  have hM_ge1 : M₁ ≤ M := le_trans (le_max_left _ _) hM
+  have hM_1 : 1 ≤ M := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hM
+  have hM_sq : (C / ε) ^ 2 ≤ M := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hM
+  have hMpos : 0 < M := by linarith
+  have h1 := hrate M hM_ge1 x
+  have hpow : M ^ (betaSub - 1) ≤ (Real.sqrt M)⁻¹ := by
+    have ha : M ^ (betaSub - 1) ≤ M ^ (-(1 / 2 : ℝ)) :=
+      Real.rpow_le_rpow_of_exponent_le hM_1 (by linarith [hβ.2])
+    have hb : M ^ (-(1 / 2 : ℝ)) = (Real.sqrt M)⁻¹ := by
+      rw [Real.rpow_neg hMpos.le, Real.sqrt_eq_rpow]
+    linarith only [ha, hb]
+  have hsqrt : C / ε ≤ Real.sqrt M := by
+    have := Real.sqrt_le_sqrt hM_sq
+    rwa [Real.sqrt_sq (by positivity)] at this
+  have h2 : C * (Real.sqrt M)⁻¹ ≤ ε := by
+    have hsqrt_pos : 0 < Real.sqrt M := Real.sqrt_pos.mpr hMpos
+    rw [mul_inv_le_iff₀ hsqrt_pos]
+    have := (div_le_iff₀ hε).mp hsqrt
+    linarith only [this]
+  exact le_trans h1 (le_trans (mul_le_mul_of_nonneg_left hpow hC.le) h2)
 
 /-- Centered-box density convergence of `Sigma7Packing omegaSub`, as an immediate corollary of
 uniform Banach density. -/

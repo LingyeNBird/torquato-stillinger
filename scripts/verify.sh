@@ -20,6 +20,7 @@ MODULES=(
   "TorquatoStillinger.NonHyperuniform"
   "TorquatoStillinger.Main"
   "TorquatoStillinger.StrongJamming"
+  "TorquatoStillinger.StationaryBernoulli"
   "TorquatoStillinger.NonPisot.Constants"
   "TorquatoStillinger.NonPisot.Substitution"
   "TorquatoStillinger.NonPisot.RowCount"

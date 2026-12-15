@@ -3,6 +3,7 @@ module
 public import TorquatoStillinger.Main
 public import TorquatoStillinger.StrongJamming
 public import TorquatoStillinger.PeriodicJamming
+public import TorquatoStillinger.StationaryBernoulli
 public import TorquatoStillinger.NonPisot.Main
 public import TorquatoStillinger.NonPisot.PackingRepetitive
 public import TorquatoStillinger.NonPisot.BanachDensity
@@ -79,6 +80,20 @@ lake --old env lean -M 7168 -j 2 Audit.lean
 #print axioms TorquatoStillinger.disproof_original_torquato_stillinger_euclidean
 #print axioms TorquatoStillinger.disproof_original_torquato_stillinger_random
 
+-- Stationary Bi-Infinite i.i.d. Bernoulli Point Process (Palm Inversion, Proposition 3.6)
+#print axioms TorquatoStillinger.statMeasure_isProbabilityMeasure
+#print axioms TorquatoStillinger.statPacking_universal
+#print axioms TorquatoStillinger.iidSeqMeasure_shift_measurePreserving
+#print axioms TorquatoStillinger.statMeasure_shift_measurePreserving
+#print axioms TorquatoStillinger.statPacking_shift
+#print axioms TorquatoStillinger.statMeasure_map_ballCount
+#print axioms TorquatoStillinger.statBallCount_mean
+#print axioms TorquatoStillinger.horizAvgBallCountAt_flip_ge
+#print axioms TorquatoStillinger.stationary_bernoulli_var_ge_cubic
+#print axioms TorquatoStillinger.stationary_bernoulli_var_eq_shift
+#print axioms TorquatoStillinger.stationary_bernoulli_not_hyperuniform
+#print axioms TorquatoStillinger.disproof_stationary_bernoulli
+
 -- Non-Pisot substitution counterexample (repetitive slab order, a ↦ abbbb, b ↦ a)
 #print axioms TorquatoStillinger.wsum_psi_substN
 #print axioms TorquatoStillinger.strict_prefix_bound
@@ -97,6 +112,8 @@ lake --old env lean -M 7168 -j 2 Audit.lean
 #print axioms TorquatoStillinger.omegaSub_linearly_repetitive
 #print axioms TorquatoStillinger.omegaSub_packing_repetitive
 #print axioms TorquatoStillinger.disproof_nonPisot_repetitive
+#print axioms TorquatoStillinger.betaSub_bounds
+#print axioms TorquatoStillinger.omegaSub_uniform_banach_density_rate
 #print axioms TorquatoStillinger.omegaSub_has_uniform_banach_density
 #print axioms TorquatoStillinger.omegaSub_has_centered_box_density
 #print axioms TorquatoStillinger.omegaSub_isDeloneRepetitive
