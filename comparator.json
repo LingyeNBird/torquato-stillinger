@@ -2,9 +2,9 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform",
-    "TorquatoStillinger.original_torquato_stillinger_conjecture_false",
-    "TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated"
+    "TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform",
+    "TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false",
+    "TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

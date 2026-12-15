@@ -1,20 +1,20 @@
 \section{Complete Lean~4 Axiom-Audit Ledger \tagLean}\label{app:ledger}
 
-Every declaration listed in Table~\ref{tab:palomar-surface} and Table~\ref{tab:audit-ledger} resides under namespace \texttt{TorquatoStillinger} (prefix omitted in Table~\ref{tab:audit-ledger} for readability) and compiles in Lean~4 (\texttt{v4.36.0} + Mathlib4) with zero \texttt{sorry}, zero \texttt{native\_decide}, and sole foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
-Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 168 library declarations in Table~\ref{tab:audit-ledger} (witnessed by $X_{\mathrm{sub}}$ via \leanid{disproof_nonPisot_banach_repetitive}).
+Every library declaration in Table~\ref{tab:audit-ledger} resides under namespace \texttt{TorquatoStillinger} (prefix omitted in the table for readability), while the three Palomar compared theorems in Table~\ref{tab:palomar-surface} reside under namespace \texttt{TorquatoStillinger.Challenge} in \leanmod{Challenge.lean}/\leanmod{Solution.lean}; all compile in Lean~4 (\texttt{v4.36.0} + Mathlib4) with zero \texttt{sorry}, zero \texttt{native\_decide}, and sole foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+In \leanmod{Solution.lean}, the first two compared theorems of Table~\ref{tab:palomar-surface} are immediate corollaries of the 168 library declarations in Table~\ref{tab:audit-ledger} (witnessed by $X_{\mathrm{sub}}$ via \leanid{disproof_nonPisot_banach_repetitive}), and the third transfers \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} from \leanmod{StrongJamming.lean} (which is audited in \leanmod{Audit.lean}).
 
 \begin{table}[h]
 \centering
 \small
 \caption{The three Palomar compared theorems audited by Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} \tagLean.}
 \label{tab:palomar-surface}
-\begin{tabular}{@{} >{\raggedright\arraybackslash}p{8.2cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.2cm} @{}}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{8.8cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.0cm} @{}}
 \toprule
-\textbf{Compared theorem (\texttt{TorquatoStillinger.*})} & \textbf{Proved in} & \textbf{Paper reference} \\
+\textbf{Compared theorem} & \textbf{Proved in} & \textbf{Paper reference} \\
 \midrule
-\leanid{exists_strictlyJammed_saturated_not_hyperuniform} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Prop.~\ref{prop:sub-banach-density} \\
-\leanid{original_torquato_stillinger_conjecture_false} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:nonpisot} \\
-\leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} & \leanmod{StrongJamming.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:strong-jamming} \\
+\leanid{TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Prop.~\ref{prop:sub-banach-density} \\
+\leanid{TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:nonpisot} \\
+\leanid{TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated} & \leanmod{Solution.lean} (via \leanmod{StrongJamming.lean}) & Sec.~\ref{sec:defs}, Thm.~\ref{thm:strong-jamming} \\
 \bottomrule
 \end{tabular}
 \end{table}

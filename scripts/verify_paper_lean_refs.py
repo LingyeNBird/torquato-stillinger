@@ -54,13 +54,14 @@ def strip_tex_comments(text: str) -> str:
     return "\n".join(cleaned)
 
 
-def index_lean_declarations() -> dict[str, list[str]]:
-    """Statically parse declarations from TorquatoStillinger/, Challenge.lean, Solution.lean."""
+def index_lean_declarations() -> tuple[dict[str, list[str]], set[str]]:
+    """Statically parse declarations and namespaces from TorquatoStillinger/, Challenge.lean, Solution.lean."""
     lean_files = sorted(LIB_DIR.rglob("*.lean")) + [
         ROOT / "Challenge.lean",
         ROOT / "Solution.lean",
     ]
     index: dict[str, list[str]] = {}
+    namespaces: set[str] = set()
     for path in lean_files:
         rel = str(path.relative_to(ROOT))
         ns_stack: list[str] = []
@@ -69,6 +70,7 @@ def index_lean_declarations() -> dict[str, list[str]]:
             m_ns = NS_RE.match(line)
             if m_ns:
                 ns_stack.append(m_ns.group(1))
+                namespaces.add(".".join(ns_stack))
                 continue
             m_end = END_RE.match(line)
             if m_end and ns_stack and ns_stack[-1] == m_end.group(1):
@@ -79,7 +81,7 @@ def index_lean_declarations() -> dict[str, list[str]]:
                 name = m_decl.group(1)
                 full = ".".join(ns_stack + [name]) if ns_stack else name
                 index.setdefault(full, []).append(rel)
-    return index
+    return index, namespaces
 
 
 def parse_audit_declarations() -> list[str]:
@@ -109,7 +111,7 @@ def resolve_identifier(ident: str, decl_index: dict[str, list[str]]) -> str | No
 
 
 def main() -> int:
-    decl_index = index_lean_declarations()
+    decl_index, namespaces = index_lean_declarations()
     audit_decls = parse_audit_declarations()
     comparator_decls = parse_comparator_theorems()
 
@@ -147,8 +149,8 @@ def main() -> int:
                     cited_resolved.add(resolved)
             for m in EXPLICIT_TS_RE.finditer(line):
                 ident = f"TorquatoStillinger.{m.group(1).rstrip('.')}"
-                # Skip module-like file names if any
-                if ident.endswith(".lean"):
+                # Skip module-like file names and declared namespaces
+                if ident.endswith(".lean") or ident in namespaces:
                     continue
                 total_refs += 1
                 resolved = resolve_identifier(ident, decl_index)

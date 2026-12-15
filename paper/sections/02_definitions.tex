@@ -103,15 +103,18 @@ Three natural non-vacuous formulations of global strict jamming avoid this obstr
 
 \subsection{Palomar compared statements}
 
-The three theorems verified by Palomar Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} are:
+The three theorems verified by Palomar Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} (under namespace \texttt{TorquatoStillinger.Challenge}) are:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-\item \leanid{TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform}: existence of an infinite, non-overlapping, uniformly saturated, saturated, strictly jammed packing $X \subseteq \R^2$ that additionally satisfies horizontally periodic, vertically decaying strict jamming ($\exists T_1 > 0,\;\leanid{IsDecayingStrictlyJammed}(X, T_1)$), possesses a positive \emph{uniform Banach density} ($\exists \rho > 0,\;\leanid{HasUniformBanachDensity}(X, \rho)$), is \emph{Delone repetitive} (\leanid{IsDeloneRepetitive}$(X)$), and satisfies $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
-\item \leanid{TorquatoStillinger.original_torquato_stillinger_conjecture_false}: direct negation
+\item {\small\leanid{TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform}}:\\
+existence of an infinite, non-overlapping, uniformly saturated, saturated, strictly jammed packing $X \subseteq \R^2$ that additionally satisfies horizontally periodic, vertically decaying strict jamming ($\exists T_1 > 0,\;\leanid{IsDecayingStrictlyJammed}(X, T_1)$), possesses a positive \emph{uniform Banach density} ($\exists \rho > 0,\;\leanid{HasUniformBanachDensity}(X, \rho)$), is \emph{Delone repetitive} (\leanid{IsDeloneRepetitive}$(X)$), and satisfies $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
+\item {\small\leanid{TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false}}: direct negation
 \begin{align*}
   \neg\,\Bigl(\forall X \subseteq \R^2,\; &X.\mathrm{Infinite} \to \leanid{IsSpherePacking}(X) \to \leanid{IsSaturated}(X) \\
   &\to \leanid{IsStrictlyJammed}(X) \to \leanid{IsHyperuniformDeterministic}(X)\Bigr).
 \end{align*}
-\item \leanid{TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated}: Theorem~\ref{thm:strong-jamming} above.
+\item {\small\leanid{TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated}}:\\
+Theorem~\ref{thm:strong-jamming} above, discharged in \leanmod{Solution.lean} from\\
+{\small\leanid{TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated}}.
 \end{enumerate}
 The witness discharging (1) and (2) in \leanmod{Solution.lean} is our primary linearly repetitive, Delone-repetitive non-Pisot substitution packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ (via \leanid{disproof_nonPisot_banach_repetitive} in \leanmod{TorquatoStillinger/NonPisot/BanachDensity.lean}), whose explicit uniform Banach density $\bar\rho_{\mathrm{sub}} = \leanid{rhoBarSub} \approx 1.0442$ at rate $O(M^{\beta-1})$ and exact super-area variance order $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ are proved in \leanmod{NonPisot/BanachDensity.lean} and \leanmod{Pisot/NonPisotOrder.lean} (outside \leanmod{Challenge.lean}).
 Because the original Torquato--Stillinger postulate~\cite{torquato2003} makes no dimension restriction, refuting it in $\R^2$ refutes the postulate as stated.

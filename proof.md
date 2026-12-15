@@ -276,8 +276,9 @@ into `Challenge.lean`.
 - **[Lean] Headline theorems:**
   - `disproof_original_torquato_stillinger_deterministic`, `_euclidean` (transport to
     `EuclideanSpace ℝ (Fin 2)`), `_random`;
-  - Palomar statements: `exists_strictlyJammed_saturated_not_hyperuniform`,
-    `original_torquato_stillinger_conjecture_false`.
+  - Palomar statements (`TorquatoStillinger.Challenge.*`):
+    `TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform`,
+    `TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false`.
 
 ---
 
@@ -646,13 +647,14 @@ into `Challenge.lean`.
   audit list of 168 named declarations, all depending only on `propext`, `Classical.choice` and
   `Quot.sound`.
 - **Palomar layout:**
-  - `Challenge.lean` imports Mathlib only and copies the definitions verbatim. It states three
-    theorems:
-    1. `exists_strictlyJammed_saturated_not_hyperuniform`;
-    2. `original_torquato_stillinger_conjecture_false`;
-    3. `not_isGloballyStrictlyJammedStrong_of_isSaturated`.
-  - `Solution.lean` proves them, and `comparator.json` / `formalization.yaml` hold the
-    configuration and metadata.
+  - `Challenge.lean` imports Mathlib only and copies the definitions verbatim inside namespace
+    `TorquatoStillinger.Challenge`. It states three theorems:
+    1. `TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform`;
+    2. `TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false`;
+    3. `TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated`.
+  - `Solution.lean` mirrors `Challenge.lean`'s public imports and definitions verbatim and proves all
+    three theorems via private imports from `TorquatoStillinger/`, and `comparator.json` /
+    `formalization.yaml` hold the configuration and metadata.
 - **Proof engineering notes worth a paragraph:**
   - rational and ℚ(√2) closed forms for stresses;
   - `decide +kernel` for combinatorics of words;

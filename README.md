@@ -381,11 +381,11 @@ depends on axioms: [propext, Classical.choice, Quot.sound]
 
 This repository is laid out as a [Palomar](https://palomar-registry.org) submission:
 
-- `Challenge.lean`: the audited statement surface. It imports Mathlib only, copies the definitions verbatim, and states three theorems with `sorry`:
-  - `exists_strictlyJammed_saturated_not_hyperuniform`
-  - `original_torquato_stillinger_conjecture_false`
-  - `not_isGloballyStrictlyJammedStrong_of_isSaturated`: no saturated packing satisfies the variant of global jamming that also forces the bounded microscopic field to be constant. This is why the definition constrains only the macroscopic strain.
-- `Solution.lean`: proves all three compared theorems from the development in `TorquatoStillinger/` (proving the first two directly and re-exporting `not_isGloballyStrictlyJammedStrong_of_isSaturated` via `public import TorquatoStillinger.StrongJamming`).
+- `Challenge.lean`: the audited statement surface (namespace `TorquatoStillinger.Challenge`). It imports Mathlib only, copies the core definitions verbatim, and states three theorems with `sorry`:
+  - `TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform`
+  - `TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false`
+  - `TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated`: no saturated packing satisfies the variant of global jamming that also forces the bounded microscopic field to be constant. This is why the definition constrains only the macroscopic strain.
+- `Solution.lean`: reproduces `Challenge.lean`'s public imports and public definitions verbatim (ensuring identical kernel elaboration under `lake comparator`) and proves all three compared theorems using private imports from `TorquatoStillinger/` (`Main`, `StrongJamming`, and `NonPisot.BanachDensity`).
 - `comparator.json`: Comparator configuration. Permitted axioms: `propext`, `Quot.sound`, `Classical.choice`.
 - `formalization.yaml`: metadata (v0.4), including the AI-automation disclosure.
 

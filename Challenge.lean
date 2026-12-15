@@ -53,7 +53,7 @@ All definitions below are copied verbatim from the proof development
 `TorquatoStillinger/NonPisot/BanachDensity.lean`).
 -/
 
-namespace TorquatoStillinger
+namespace TorquatoStillinger.Challenge
 
 /-- Two-dimensional Euclidean vectors represented as pairs `(x, y) ∈ ℝ × ℝ`. -/
 abbrev Vec2 := ℝ × ℝ
@@ -246,4 +246,4 @@ theorem not_isGloballyStrictlyJammedStrong_of_isSaturated (X : Set Vec2) (hX : I
     ¬ IsGloballyStrictlyJammedStrong X := by
   sorry
 
-end TorquatoStillinger
+end TorquatoStillinger.Challenge

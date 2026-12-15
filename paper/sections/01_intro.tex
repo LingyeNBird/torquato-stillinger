@@ -38,13 +38,13 @@ Because this article integrates machine-checked Lean~4 proofs, rigorous non-form
 \end{center}
 
 In addition, our Lean repository is structured for independent audit via the Palomar Registry (\leanmod{Challenge.lean}, \leanmod{Solution.lean}, \leanmod{comparator.json}, \leanmod{formalization.yaml}).
-The Mathlib-only statement surface \leanmod{Challenge.lean} isolates exactly three compared theorems under namespace \texttt{TorquatoStillinger}:
+The Mathlib-only statement surface \leanmod{Challenge.lean} isolates exactly three compared theorems under namespace \texttt{TorquatoStillinger.Challenge}:
 \begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
-\item \leanid{exists_strictlyJammed_saturated_not_hyperuniform},
-\item \leanid{original_torquato_stillinger_conjecture_false}, and
-\item \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated}.
+\item {\small\leanid{TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform}},
+\item {\small\leanid{TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false}}, and
+\item {\small\leanid{TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated}}.
 \end{itemize}
-The third compared theorem is exported directly from \leanmod{TorquatoStillinger/StrongJamming.lean} and appears among the 168 declarations audited in \leanmod{Audit.lean}; the remaining 167 audited declarations reside in \leanmod{TorquatoStillinger/} (while the first two compared theorems reside in \leanmod{Solution.lean}, witnessed by the linearly repetitive, uniform-Banach-density packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$).
+All three compared theorems are proved in \leanmod{Solution.lean} via private imports from the library \leanmod{TorquatoStillinger/}: the first two are witnessed by the linearly repetitive, uniform-Banach-density packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ (via \leanid{disproof_nonPisot_banach_repetitive}), while the third transfers {\small\leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated}} from \leanmod{StrongJamming.lean} (one of the 168 library declarations audited in \leanmod{Audit.lean}).
 For instance, the quantitative $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ variance order is proved in \leanmod{NonPisot/Main.lean} and \leanmod{Pisot/NonPisotOrder.lean}, whereas \leanmod{Challenge.lean} states its logical consequence $\neg\,\leanid{IsHyperuniformDeterministic}(X)$ alongside \leanid{HasUniformBanachDensity}, \leanid{IsDeloneRepetitive}, and \leanid{IsDecayingStrictlyJammed}.
 
 \subsection{Summary of main contributions}

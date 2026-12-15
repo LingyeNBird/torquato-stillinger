@@ -210,22 +210,22 @@ review:
     independent human peer review has been performed.
 
 alignment:
-  namespace: "TorquatoStillinger"
+  namespace: "TorquatoStillinger.Challenge"
   statements:
     - source: "Torquato–Stillinger (2003), conjecture on strictly jammed saturated packings"
-      lean: "TorquatoStillinger.original_torquato_stillinger_conjecture_false"
+      lean: "TorquatoStillinger.Challenge.original_torquato_stillinger_conjecture_false"
       module: "Solution"
       status: "proved"
       note: "Negation of the conjecture, restricted to ℝ² (which suffices to refute the general-d statement)."
     - source: "Explicit counterexample (this work)"
-      lean: "TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform"
+      lean: "TorquatoStillinger.Challenge.exists_strictlyJammed_saturated_not_hyperuniform"
       module: "Solution"
       status: "proved"
       note: "Witness: linearly repetitive, Delone-repetitive, uniform-Banach-density non-Pisot substitution packing Sigma7Packing omegaSub (TorquatoStillinger/NonPisot/BanachDensity.lean)."
     - source: "Choice of the global strict-jamming definition (this work)"
-      lean: "TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated"
-      module: "TorquatoStillinger.StrongJamming"
+      lean: "TorquatoStillinger.Challenge.not_isGloballyStrictlyJammedStrong_of_isSaturated"
+      module: "Solution"
       status: "proved"
-      note: "No saturated set satisfies the variant that also forces the bounded microscopic field u to be constant, so the predicate constrains only the macroscopic strain (defined in TorquatoStillinger.StrongJamming and re-exported by Solution)."
+      note: "No saturated set satisfies the variant that also forces the bounded microscopic field u to be constant, so the predicate constrains only the macroscopic strain (proved in Solution from TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated in TorquatoStillinger/StrongJamming.lean)."
 
 acknowledgements: "Built on Lean 4 and Mathlib."
