@@ -6,7 +6,7 @@ A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disprovi
 
 We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus a $C^1$ hard-sphere deformation curve corollary), while both an explicit **deterministic** instance (`ω_run`, with a well-defined uniform global density) and an **i.i.d. Bernoulli random slab ensemble** exhibit giant super-area number variance ($\Omega(R^4)$ and $\Omega(R^3)$, respectively), refuting hyperuniformity.
 
-Across the entire repository, all **93 library modules** (**33,352 lines** of Lean 4 under `TorquatoStillinger/`, including the 9 core 2D modules of 10,017 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **130 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
+Across the entire repository, all **95 library modules** (**35,193 lines** of Lean 4 under `TorquatoStillinger/`, including the 10 core 2D modules of 11,188 lines and 13 `NonPisot/` modules of 4,174 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **136 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
 
 ---
 
@@ -272,15 +272,15 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 
 ```text
 .
-├── TorquatoStillinger/         # 93 modules, 33,352 lines total
-│   ├── Defs.lean … Main.lean, StrongJamming.lean
-│   │                           # 9 files, 10,017 lines — core 2D disproof (Σ7 packing, saturation, stress,
-│   │                           #     jamming, Ω(R⁴)/Ω(R³)) and unsatisfiability of strong global jamming
-│   ├── NonPisot/               # 12 files, 3,504 lines — non-Pisot substitution counterexample, repetitivity
+├── TorquatoStillinger/         # 95 modules, 35,193 lines total
+│   ├── Defs.lean … Main.lean, StrongJamming.lean, PeriodicJamming.lean
+│   │                           # 10 files, 11,188 lines — core 2D disproof (Σ7 packing, saturation, stress,
+│   │                           #     global/torus/decaying jamming, Ω(R⁴)/Ω(R³)) and strong-jamming obstruction
+│   ├── NonPisot/               # 13 files, 4,174 lines — non-Pisot counterexample, repetitivity, Banach density
 │   │   ├── Substitution, Supertile, Occurrences, CountBounds, RowCount, BlockReduce
 │   │   ├── Constants, CertBase, Certificates          # rational certificates at R = 60
 │   │   ├── Main                                       # disproof_nonPisot_substitution
-│   │   └── Repetitive, PackingRepetitive              # linear repetitivity, disproof_nonPisot_repetitive
+│   │   └── Repetitive, PackingRepetitive, BanachDensity # linear/Delone repetitivity, uniform Banach density
 │   ├── Pisot/                  # 33 files, 8,822 lines — hyperuniformity criterion, critical case & exact orders
 │   │   ├── Sawtooth, VdC, HorizInt, Rows, Horizontal  # horizontal part: mean E² ≤ 8000 R^{3/2}
 │   │   ├── Chord, ChordCalc, Vertical, Abel, VerticalMain, Criterion, Reduction
@@ -302,7 +302,7 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 ├── TorquatoStillinger.lean     # root library export
 ├── Challenge.lean              # Palomar audited statement surface (3 theorems, Mathlib-only)
 ├── Solution.lean               # Palomar proved solution matching Challenge.lean
-├── Audit.lean                  # #print axioms audit (130 declarations)
+├── Audit.lean                  # #print axioms audit (136 declarations)
 ├── comparator.json             # Palomar Comparator configuration
 ├── formalization.yaml          # Palomar metadata (v0.4)
 ├── proof.md                    # consolidated mathematical & formalization summary
@@ -331,7 +331,7 @@ lake --old build TorquatoStillinger.Main
 lake --old env lean -M 7168 -j 2 Audit.lean
 ```
 
-All 130 declarations in [`Audit.lean`](Audit.lean) print solely:
+All 136 declarations in [`Audit.lean`](Audit.lean) print solely:
 
 ```text
 depends on axioms: [propext, Classical.choice, Quot.sound]

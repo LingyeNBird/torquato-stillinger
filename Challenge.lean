@@ -21,9 +21,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # The original Torquato–Stillinger conjecture is false (in dimension 2)
 
-Torquato & Stillinger (*Phys. Rev. E* **68**, 041113, 2003) conjectured:
-
-> "Any strictly jammed, saturated infinite packing of identical spheres is hyperuniform."
+Torquato & Stillinger (*Phys. Rev. E* **68**, 041113, 2003) conjectured that every strictly jammed,
+saturated infinite packing of identical spheres is hyperuniform.
 
 This file is the audited statement surface. Points of the plane are `Vec2 = ℝ × ℝ` with the
 explicit Euclidean squared distance `distSq`. Sphere centres form a set `X : Set Vec2` of
@@ -37,12 +36,21 @@ identical spheres of unit diameter. The notions used are:
   - Global strict jamming (Donev–Torquato–Stillinger–Connelly): every first-order motion
     `v(p) = A p + u(p)`, with `tr A ≤ 0` and `u` bounded, that preserves all contacts has
     `A + Aᵀ = 0`.
+  - Horizontally periodic, vertically decaying strict jamming (`IsDecayingStrictlyJammed`):
+    every contact-preserving first-order motion `A p + u(p)` with `tr A ≤ 0`, `u` horizontally
+    periodic with period `T₁`, and `u(p) → 0` as `|p.2| → ∞` forces BOTH `A + Aᵀ = 0` AND
+    `u ≡ 0` on `X`.
+* *uniform Banach density* (`HasUniformBanachDensity`): the density in `[x.1 - M, x.1 + M] ×
+  [x.2 - M, x.2 + M]` converges to `ρ > 0` as `M → ∞`, uniformly over all window centres `x ∈ ℝ²`.
+* *Delone repetitivity* (`IsDeloneRepetitive`): every `R`-box patch reappears as an exact translate
+  within a bounded distance `ρ(R)` of every point of `ℝ²`.
 * *hyperuniform*: the number variance in disks of radius `R`, averaged over centres in a large
   box, grows more slowly than the window area `R²`.
 
 All definitions below are copied verbatim from the proof development
 (`TorquatoStillinger/Defs.lean`, `TorquatoStillinger/NonHyperuniform.lean`,
-`TorquatoStillinger/StrongJamming.lean`).
+`TorquatoStillinger/StrongJamming.lean`, `TorquatoStillinger/PeriodicJamming.lean`,
+`TorquatoStillinger/NonPisot/BanachDensity.lean`).
 -/
 
 namespace TorquatoStillinger
@@ -137,6 +145,34 @@ def IsGloballyStrictlyJammed (X : Set Vec2) : Prop :=
 def IsStrictlyJammed (X : Set Vec2) : Prop :=
   IsLocallyJammed X ∧ IsCollectivelyJammed X ∧ IsGloballyStrictlyJammed X
 
+/-- **Horizontally periodic, vertically decaying strict jamming**:
+under any macroscopic non-volume-increasing linear strain `A` (`tr(A) ≤ 0`) and any microscopic
+displacement field `u` that is horizontally `T₁`-periodic on `X` and decays to `0` as `|p.2| → ∞`,
+every contact-preserving first-order motion `v(p) = A p + u(p)` forces `A` skew-symmetric **and**
+`u ≡ 0` on `X`. -/
+def IsDecayingStrictlyJammed (X : Set Vec2) (T₁ : ℝ) : Prop :=
+  ∀ (A : Mat2) (u : Vec2 → Vec2),
+    A.trace ≤ 0 →
+    (∀ p ∈ X, u (p.1 + T₁, p.2) = u p) →
+    (∀ ε : ℝ, 0 < ε → ∃ Y : ℝ, ∀ p ∈ X, Y ≤ |p.2| → normSq (u p) ≤ ε) →
+    IsInfinitesimalFlex X (fun p => vadd (A.mulVec p) (u p)) →
+    A.isSkewSymm ∧ ∀ p ∈ X, u p = (0, 0)
+
+/-- **Uniform Banach density** of a point set `X ⊆ ℝ²`: the point density inside `2M × 2M`
+squares converges to `ρ` as `M → ∞` **uniformly over all window centres `x ∈ ℝ²`**. -/
+def HasUniformBanachDensity (X : Set Vec2) (ρ : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ M₀ : ℝ, ∀ M : ℝ, M₀ ≤ M → ∀ x : Vec2,
+    |((X ∩ (Set.Icc (x.1 - M) (x.1 + M) ×ˢ Set.Icc (x.2 - M) (x.2 + M))).ncard : ℝ) / (2 * M) ^ 2 - ρ| ≤ ε
+
+/-- **Delone repetitivity** of a point set `X ⊆ ℝ²`: for every patch radius `R ≥ 0`, there is a
+repetitivity radius `ρ` such that every `R`-box patch around any centre `c` reappears as an exact
+translate within `L∞`-distance `ρ` of every point `d ∈ ℝ²`. -/
+def IsDeloneRepetitive (X : Set Vec2) : Prop :=
+  ∀ R : ℝ, 0 ≤ R → ∃ ρ : ℝ, ∀ c d : Vec2, ∃ t : Vec2,
+    |c.1 + t.1 - d.1| ≤ ρ ∧ |c.2 + t.2 - d.2| ≤ ρ ∧
+    ∀ x : Vec2, |x.1 - c.1| ≤ R → |x.2 - c.2| ≤ R →
+      (x ∈ X ↔ (x.1 + t.1, x.2 + t.2) ∈ X)
+
 open MeasureTheory Set Filter
 open scoped ENNReal Topology
 
@@ -168,8 +204,9 @@ def IsHyperuniformDeterministic (X : Set Vec2) : Prop :=
 
 /-- **Counterexample.** There is an infinite packing of identical unit-diameter disks in the
 plane that is uniformly saturated (covering radius `< 1`), strictly jammed (locally,
-collectively and globally), has a positive uniform number density, and is **not**
-hyperuniform. -/
+collectively, globally, and under horizontally periodic vertically decaying fields with `u ≡ 0`),
+has a positive **uniform Banach density** (uniform over all window centres), is **Delone
+repetitive**, and is **not** hyperuniform. -/
 theorem exists_strictlyJammed_saturated_not_hyperuniform :
     ∃ X : Set Vec2,
       X.Infinite ∧
@@ -177,9 +214,9 @@ theorem exists_strictlyJammed_saturated_not_hyperuniform :
       IsUniformlySaturated X ∧
       IsSaturated X ∧
       IsStrictlyJammed X ∧
-      (∃ ρ : ℝ, 0 < ρ ∧ Tendsto
-        (fun M : ℝ => ((X ∩ (Set.Icc (-M) M ×ˢ Set.Icc (-M) M)).ncard : ℝ) / (2 * M) ^ 2)
-        atTop (nhds ρ)) ∧
+      (∃ T₁ : ℝ, 0 < T₁ ∧ IsDecayingStrictlyJammed X T₁) ∧
+      (∃ ρ : ℝ, 0 < ρ ∧ HasUniformBanachDensity X ρ) ∧
+      IsDeloneRepetitive X ∧
       ¬ IsHyperuniformDeterministic X := by
   sorry
 

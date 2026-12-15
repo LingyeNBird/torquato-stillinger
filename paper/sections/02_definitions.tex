@@ -1,6 +1,6 @@
 \section{Formal Definitions and the Audited Statement Surface}\label{sec:defs}
 
-Every predicate in this section is formalized in the core modules \leanmod{Defs.lean}, \leanmod{NonHyperuniform.lean}, and \leanmod{StrongJamming.lean} under \leanmod{TorquatoStillinger/}, and copied verbatim into the Mathlib-only Palomar statement surface \leanmod{Challenge.lean}.
+Every predicate in this section is formalized in the core modules \leanmod{Defs.lean}, \leanmod{NonHyperuniform.lean}, \leanmod{StrongJamming.lean}, \leanmod{PeriodicJamming.lean}, and \leanmod{NonPisot/BanachDensity.lean} under \leanmod{TorquatoStillinger/}, and copied verbatim into the Mathlib-only Palomar statement surface \leanmod{Challenge.lean}.
 
 \subsection{Packings, saturation, and the jamming hierarchy}
 
@@ -58,13 +58,13 @@ Since our counterexamples achieve $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ ($\beta 
 We also distinguish carefully between two notions of asymptotic number density for a point set $X \subseteq \R^2$:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
 \item \emph{Centered-box density}: the limit $\lim_{M \to \infty} |X \cap [-M, M]^2| / (2M)^2 = \bar\rho$ over origin-centered squares.
-\item \emph{Uniform (Banach) density}: the translation-uniform limit
+\item \emph{Uniform (Banach) density} (\leanid{HasUniformBanachDensity}): the translation-uniform limit
 \begin{equation}\label{eq:banach-density}
   \lim_{M \to \infty} \sup_{x \in \R^2} \left| \frac{|X \cap (x + [-M, M]^2)|}{(2M)^2} - \bar\rho \right| = 0.
 \end{equation}
 \end{itemize}
 Centered-box density alone does not prevent macroscopic phase separation (for instance, joining two half-planes of unequal crystal density across $y = 0$ still has a centered-box density); statistical homogeneity in hyperuniformity theory normally requires at least uniform Banach density~\eqref{eq:banach-density}.
-As shown in Section~\ref{sec:nonpisot}, our primary counterexample $X_{\mathrm{sub}}$ satisfies the full uniform Banach density condition~\eqref{eq:banach-density} with explicit convergence rate $O(M^{\beta - 1})$.
+As formalized in Section~\ref{sec:nonpisot} (Proposition~\ref{prop:sub-banach-density}), our primary counterexample $X_{\mathrm{sub}}$ satisfies \leanid{HasUniformBanachDensity} \tagLean\ (with explicit convergence rate $O(M^{\beta - 1})$ \tagMath).
 
 \subsection{Infinite-packing global strict jamming conventions}
 
@@ -97,15 +97,15 @@ Intuitively, rigidly lifting an open half-plane across any horizontal line opens
 Three natural non-vacuous formulations of global strict jamming avoid this obstruction:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item[(i)] \emph{Bounded-displacement strain rigidity} (Definition~\ref{def:jamming}(3), used in our Lean~4 formalization in $\R^2$): allow arbitrary uniformly bounded microscopic fields $u$ and require the macroscopic strain $A$ to be skew-symmetric ($A + A^\top = 0$), while local and collective jamming rule out all finite rearrangements.
-\item[(ii)] \emph{In-plane periodic, vertically decaying displacement rigidity}: for layered packings periodic along the grain boundary, restrict to in-plane CSL-periodic displacements $u$ decaying as $|y| \to \infty$ (in 2D) or $|z| \to \infty$ (in 3D) together with a volume-nonincreasing strain ($\tr A \le 0$), and require $A + A^\top = 0$ and $u \equiv 0$ (equivalently, if $A = \varepsilon$ is restricted to symmetric strains so that rigid rotations $A + A^\top = 0$ are factored out, require $\varepsilon = 0$ and $u \equiv 0$; note that without symmetry on $A$, any skew-symmetric $A$ generates a trivial rotation $v(p) = Ap$). This is the convention proved for our 2D $\Sigma 7$ family in Theorem~\ref{thm:periodic-dtsc}(2) and certified in $\R^3$ in Section~\ref{sec:3dca}.
-\item[(iii)] \emph{Finite-periodic (torus) strict jamming of periodic approximants}: for any periodic stacking, impose exact periodic boundary conditions on a torus $\R^2/\Lambda$ with volume-nonincreasing lattice strain $\tr A \le 0$ and $\Lambda$-periodic $u$, requiring $A + A^\top = 0$ and $u \equiv c$ constant (the exact Donev--Torquato--Stillinger--Connelly definition~\cite{donev2004}; proved for all periodic 2D $\Sigma 7$ packings in Theorem~\ref{thm:periodic-dtsc}(1)).
+\item[(ii)] \emph{In-plane periodic, vertically decaying displacement rigidity} (\leanid{IsDecayingStrictlyJammed}): for layered packings periodic along the grain boundary, restrict to in-plane CSL-periodic displacements $u$ decaying as $|y| \to \infty$ (in 2D) or $|z| \to \infty$ (in 3D) together with a volume-nonincreasing strain ($\tr A \le 0$), and require $A + A^\top = 0$ and $u \equiv 0$ (equivalently, if $A = \varepsilon$ is restricted to symmetric strains so that rigid rotations $A + A^\top = 0$ are factored out, require $\varepsilon = 0$ and $u \equiv 0$; note that without symmetry on $A$, any skew-symmetric $A$ generates a trivial rotation $v(p) = Ap$). This convention is formalized in Lean~4 for our 2D $\Sigma 7$ family in Theorem~\ref{thm:periodic-dtsc}(2) \tagLean\ and certified in $\R^3$ in Section~\ref{sec:3dca} \tagCA.
+\item[(iii)] \emph{Finite-periodic (torus) strict jamming of periodic approximants} (\leanid{IsPeriodicStrictlyJammed}): for any periodic stacking, impose exact periodic boundary conditions on a torus $\R^2/\Lambda$ with volume-nonincreasing lattice strain $\tr A \le 0$ and $\Lambda$-periodic $u$, requiring $A + A^\top = 0$ and $u \equiv c$ constant (the exact Donev--Torquato--Stillinger--Connelly definition~\cite{donev2004}; formalized in Lean~4 for all periodic 2D $\Sigma 7$ packings in Theorem~\ref{thm:periodic-dtsc}(1) \tagLean).
 \end{enumerate}
 
 \subsection{Palomar compared statements}
 
 The three theorems verified by Palomar Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} are:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-\item \leanid{TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform}: existence of an infinite, non-overlapping, uniformly saturated, saturated, strictly jammed packing $X \subseteq \R^2$ possessing a positive centered-box number density $\rho > 0$ ($\lim_{M \to \infty} |X \cap [-M,M]^2|/(2M)^2 = \rho$) with $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
+\item \leanid{TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform}: existence of an infinite, non-overlapping, uniformly saturated, saturated, strictly jammed packing $X \subseteq \R^2$ that additionally satisfies horizontally periodic, vertically decaying strict jamming ($\exists T_1 > 0,\;\leanid{IsDecayingStrictlyJammed}(X, T_1)$), possesses a positive \emph{uniform Banach density} ($\exists \rho > 0,\;\leanid{HasUniformBanachDensity}(X, \rho)$), is \emph{Delone repetitive} (\leanid{IsDeloneRepetitive}$(X)$), and satisfies $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
 \item \leanid{TorquatoStillinger.original_torquato_stillinger_conjecture_false}: direct negation
 \begin{align*}
   \neg\,\Bigl(\forall X \subseteq \R^2,\; &X.\mathrm{Infinite} \to \leanid{IsSpherePacking}(X) \to \leanid{IsSaturated}(X) \\
@@ -113,6 +113,5 @@ The three theorems verified by Palomar Comparator between \leanmod{Challenge.lea
 \end{align*}
 \item \leanid{TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated}: Theorem~\ref{thm:strong-jamming} above.
 \end{enumerate}
-The witness discharging (1) and (2) in \leanmod{Solution.lean} is the deterministic packing \leanid{Sigma7Packing} \leanid[$\omega$\_run]{ω_run}, whose quantitative $\Omega(R^4)$ variance lower bound is established in \leanmod{TorquatoStillinger/NonHyperuniform.lean} and bundled in \leanmod{TorquatoStillinger/Main.lean}.
-Because \leanid[$\omega$\_run]{ω_run} has centered-box density but not uniform Banach density~\eqref{eq:banach-density}, we treat our linearly repetitive, uniformly dense non-Pisot packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ (Section~\ref{sec:nonpisot}, also verified in \tagLean\ for strict jamming, uniform saturation, linear/Delone repetitivity, and $\neg\,\leanid{IsHyperuniformDeterministic}$) as the mathematically stronger primary counterexample of this paper.
+The witness discharging (1) and (2) in \leanmod{Solution.lean} is our primary linearly repetitive, Delone-repetitive non-Pisot substitution packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ (via \leanid{disproof_nonPisot_banach_repetitive} in \leanmod{TorquatoStillinger/NonPisot/BanachDensity.lean}), which has uniform Banach density $\bar\rho_{\mathrm{sub}} = \leanid{rhoBarSub} \approx 1.0442$ and exact super-area variance order $\sigma^2(R_j) \asymp R_j^{2+2\beta}$.
 Because the original Torquato--Stillinger postulate~\cite{torquato2003} makes no dimension restriction, refuting it in $\R^2$ refutes the postulate as stated.

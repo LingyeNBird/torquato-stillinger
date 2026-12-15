@@ -40,34 +40,34 @@ Discrete word-level Abel summation (\leanid{word_abel}) expresses the renormaliz
 Two finite rational certificates of lengths 28 and 21 (\leanid{certPlus}, \leanid{certMinus}) produce opposite-sign window deviations exceeding the prefix error (\leanid{count_on_window}); both words lie inside $\sigma^4(a)$ and therefore occur with bounded gaps, yielding positive vertical density and~\eqref{eq:nonpisot-lb} for every candidate mean $\mu$.
 \end{proof}
 
-Crucially, unlike \leanid[$\omega$\_run]{ω_run}, $X_{\mathrm{sub}}$ satisfies the full translation-uniform (Banach) density condition~\eqref{eq:banach-density}, as follows directly from the Lean-verified window discrepancy bound \leanid{omegaSub_window_bound}.
+Crucially, unlike \leanid[$\omega$\_run]{ω_run}, $X_{\mathrm{sub}}$ satisfies the full translation-uniform (Banach) density condition~\eqref{eq:banach-density}, formalized directly in \leanmod{TorquatoStillinger/NonPisot/BanachDensity.lean}.
 
-\begin{proposition}[Uniform Banach density of $X_{\mathrm{sub}}$ \tagMath]\label{prop:sub-banach-density}
-Let $\bar\rho_{\mathrm{sub}} := \bar\lambda / L = \dfrac{12\lambda_1 + 72}{L(\lambda_1 h_A + 4 h_B)} \approx 1.0442$.
-Then $X_{\mathrm{sub}}$ has uniform Banach number density $\bar\rho_{\mathrm{sub}}$ with quantitative rate
+\begin{proposition}[Uniform Banach density of $X_{\mathrm{sub}}$ \tagLean]\label{prop:sub-banach-density}
+\emph{(\leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive}.)}
+Let $\bar\rho_{\mathrm{sub}} := \leanid{rhoBarSub} = \bar\lambda / L = \dfrac{12 - 18\lambda_2}{L(h_A - \lambda_2 h_B)} \approx 1.0442 > 0$.
+Then $X_{\mathrm{sub}}$ satisfies \leanid{HasUniformBanachDensity}$(X_{\mathrm{sub}}, \bar\rho_{\mathrm{sub}})$:
 \[
-  \sup_{x \in \R^2} \left| \frac{|X_{\mathrm{sub}} \cap (x + [-M, M]^2)|}{(2M)^2} - \bar\rho_{\mathrm{sub}} \right| = O\bigl(M^{\beta - 1}\bigr) = O\bigl(M^{-0.526}\bigr) \qquad (M \to \infty).
+  \lim_{M \to \infty} \sup_{x \in \R^2} \left| \frac{|X_{\mathrm{sub}} \cap (x + [-M, M]^2)|}{(2M)^2} - \bar\rho_{\mathrm{sub}} \right| = 0.
 \]
+Together with \leanid{IsDeloneRepetitive} and \leanid{IsDecayingStrictlyJammed}, this discharges the upgraded Palomar compared theorems in \leanmod{Solution.lean} (\leanid{exists_strictlyJammed_saturated_not_hyperuniform} and \leanid{original_torquato_stillinger_conjecture_false}).
+Moreover \tagMath, replacing the crude ratio bound $|\lambda_2|/\lambda_1 \le 2/3$ used in the Lean convergence proof by the exact scaling $|\lambda_2|^J \asymp M^\beta$ sharpens the convergence rate to $O(M^{\beta - 1}) = O(M^{-0.526})$.
 \end{proposition}
 
-\begin{proof}
-Fix any $x = (x_1, x_2) \in \R^2$ and $M \ge 1$.
-Let $n_0 \in \Z$ and $n_1 \in \Z$ be the unique block indices satisfying $Y_{n_0} \le x_2 - M < Y_{n_0 + 1}$ and $Y_{n_1 - 1} \le x_2 + M < Y_{n_1}$, so that $k := n_1 - n_0$ consecutive blocks cover $[x_2 - M, x_2 + M]$ with $2M \le Y_{n_1} - Y_{n_0} \le 2M + 2 h_B$ and $k \le \lceil 2M/h_A \rceil + 2$.
-Choose the least $J \in \N$ with $k \le |\sigma^J(b)|$; since $|\sigma^J(b)| \asymp \lambda_1^J$, we have $|\lambda_2|^J = O(k^\beta) = O(M^\beta)$.
-By the Lean-verified discrepancy bound \leanid{omegaSub_window_bound},
+\begin{proof}[Proof overview (formalized in \leanmod{NonPisot/BanachDensity.lean})]
+Fix any $x = (x_1, x_2) \in \R^2$ and $M \ge 30$.
+Let $n_0, n_1 \in \Z$ be the block indices satisfying $Y_{n_0} \le x_2 - M < Y_{n_0 + 1}$ and $Y_{n_1} \le x_2 + M < Y_{n_1 + 1}$, so that $k := n_1 + 1 - n_0$ consecutive blocks cover $[x_2 - M, x_2 + M]$ with $2M \le Y_{n_1+1} - Y_{n_0} \le 2M + 2 h_B$ and $k < B_M := 2M/h_A + 4$.
+Choose the least $J_1 = J + 1 \ge 1$ with $B_M \le |\sigma^{J+1}(b)|$; then $|\sigma^J(b)| < B_M$ implies $\lambda_1^J \le \lambda_1 |\sigma^J(b)| \le 2M$, while $|\sigma^{J+1}(b)| \le 5^{J+1}$ forces $J \ge J_0$ once $M \ge h_A \cdot 5^{J_0 + 1}$.
+Using the window discrepancy bound (\leanid{omegaSub_legal}, \leanid{strict_prefix_bound}, \leanid{wsum_psi_substN}, cf.\ \leanid{omegaSub_window_bound}),
 \begin{align*}
-  \left|\sum_{\ell = 0}^{k-1} m\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr) - \bar\lambda (Y_{n_1} - Y_{n_0})\right|
-  &= \left|\sum_{\ell = 0}^{k-1} \psi_{\bar\lambda}\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr)\right| \\
-  &\le 2|\lambda_2|^{J+2} Q_0 = O(M^\beta),
+  \left|\sum_{\ell = 0}^{k-1} m\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr) - \bar\lambda (Y_{n_1+1} - Y_{n_0})\right|
+  &= \left|\sum_{\ell = 0}^{k-1} \psi\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr)\right| \\
+  &\le 2|\lambda_2|^{J+3} Q_0
+   = 2|\lambda_2|^3 Q_0 \left(\frac{|\lambda_2|}{\lambda_1}\right)^J \lambda_1^J \\
+  &\le 32 Q_0 \left(\frac{2}{3}\right)^{J_0} M,
 \end{align*}
-uniformly in $n_0$.
-Excluding the at most $36$ rows belonging to the two boundary blocks $n_0$ and $n_1 - 1$ changes the row count by $O(1)$, so the number of horizontal rows of $X_{\mathrm{sub}}$ intersecting $[x_2 - M, x_2 + M]$ equals $2M\bar\lambda + O(M^\beta)$ uniformly in $x_2$.
-Each horizontal row is a translate of $L\Z$ and therefore contributes $\frac{2M}{L} + O(1)$ points inside $[x_1 - M, x_1 + M]$ uniformly in $x_1$.
-Summing over all rows inside $[x_2 - M, x_2 + M]$ yields
-\[
-  \bigl|\,|X_{\mathrm{sub}} \cap (x + [-M, M]^2)| - \bar\rho_{\mathrm{sub}} (2M)^2\,\bigr| = O\bigl(M^{1 + \beta}\bigr) + O(M) = O\bigl(M^{1 + \beta}\bigr)
-\]
-uniformly in $x \in \R^2$; dividing by $(2M)^2$ gives the claimed $O(M^{\beta - 1})$ rate.
+uniformly in $x_2$.
+Sandwiching $X_{\mathrm{sub}} \cap (x + [-M, M]^2)$ between the interior cell box $(n_0 + 1, n_1) \times [m_{\mathrm{in}}^\mathrm{lo}, m_{\mathrm{in}}^\mathrm{hi})$ (dropping at most $36$ boundary rows) and the exterior cell box $[n_0, n_1 + 1) \times [m_{\mathrm{out}}^\mathrm{lo}, m_{\mathrm{out}}^\mathrm{hi})$ with horizontal width $2M/L + O(1)$ uniformly in $x_1$, and dividing by $(2M)^2$, drives the density error below any $\varepsilon > 0$ uniformly in $x \in \R^2$.
+(Keeping $|\lambda_2|^J = O(M^\beta)$ directly in place of $(2/3)^{J_0} M$ yields the sharper rate $O(M^{\beta - 1})$ \tagMath.)
 \end{proof}
 
 \subsection{The Pisot hyperuniformity criterion ($|\lambda_2| < 1$)}\label{sec:pisot}
@@ -179,7 +179,7 @@ second, $X_1$ and $X_{\mathrm{sub}}$ share the same \emph{set} (support) of $\rh
 Within these precise boundaries, our results organize the landscape into four tiers:
 \begin{itemize}[leftmargin=*,itemsep=1.5pt]
 \item \textbf{Tier 1 \tagLean+\tagMath:} Strictly jammed $+$ saturated $\not\Rightarrow$ hyperuniform (Theorems~\ref{thm:euclidean}, \ref{thm:random}, Proposition~\ref{prop:stationary-bernoulli}).
-\item \textbf{Tier 2 \tagLean+\tagMath:} Strictly jammed $+$ saturated $+$ linearly/Delone repetitive $+$ uniform Banach density $\not\Rightarrow$ hyperuniform (Theorem~\ref{thm:nonpisot}, Proposition~\ref{prop:sub-banach-density}).
+\item \textbf{Tier 2 \tagLean:} Strictly jammed (including horizontally periodic, vertically decaying strict jamming) $+$ saturated $+$ linearly/Delone repetitive $+$ uniform Banach density $\not\Rightarrow$ hyperuniform (Theorem~\ref{thm:nonpisot}, Proposition~\ref{prop:sub-banach-density}, \leanid{disproof_nonPisot_banach_repetitive}).
 \item \textbf{Tier 3 \tagLean:} Any definition of ``defect-free'' that depends solely on the \emph{set} of $\rho$-patches (forgetting patch frequencies) and classifies periodic $\Sigma 7$ polytypes $X_1$ as defect-free must also classify the non-hyperuniform packing $X_{\mathrm{sub}}$ as defect-free (Theorem~\ref{thm:local}).
 \item \textbf{Tier 4 \tagLean:} To preserve periodic $\Sigma 7$ polytypes while ruling out $X_{\mathrm{sub}}$, a rescue must invoke either patch frequencies or a \emph{global} structural hypothesis. Within the $\Sigma 7$ family, bounded displacement from a periodic structure together with a uniform mean (condition $(B)+(U)$) \emph{does} imply hyperuniformity (Theorem~\ref{thm:pisot}(2)), suggesting \emph{bounded displacement + unique ergodicity} as a concrete, testable candidate for a global ``defect-free'' condition.
 \end{itemize}

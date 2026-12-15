@@ -2,8 +2,10 @@ module
 
 public import TorquatoStillinger.Main
 public import TorquatoStillinger.StrongJamming
+public import TorquatoStillinger.PeriodicJamming
 public import TorquatoStillinger.NonPisot.Main
 public import TorquatoStillinger.NonPisot.PackingRepetitive
+public import TorquatoStillinger.NonPisot.BanachDensity
 public import TorquatoStillinger.Pisot.Instances
 public import TorquatoStillinger.Pisot.FibTwoSided
 public import TorquatoStillinger.Pisot.Local

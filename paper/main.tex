@@ -83,7 +83,7 @@ Formalization and scripts: \url{https://github.com/LingyeNBird/torquato-stilling
 \begin{document}
 
 \maketitle
-\vspace{-0.8em}
+\vspace{-1.4em}
 
 \begin{abstract}
 Torquato and Stillinger (2003) postulated that every strictly jammed, saturated infinite packing of identical spheres in $\R^d$ is hyperuniform.
@@ -95,15 +95,14 @@ We also give two complementary constructions: an elementary sequence $\omega_{\m
 We justify the bounded-displacement global jamming predicate by proving that forcing $u$ to be constant is unsatisfiable by any saturated packing.
 For 2D two-letter substitution laminates, we prove a general $(B)+(U)$ hyperuniformity criterion and verify all three spectral regimes: hyperuniformity for periodic, Thue--Morse ($\lambda_2 = 0$), and Fibonacci ($|\lambda_2| = \varphi^{-1} < 1$), exact critical non-hyperuniformity $\sigma^2(R) \asymp R^2$ for period doubling ($|\lambda_2| = 1$), and $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ for $abbbb/a$ ($|\lambda_2| > 1$), formulating the general non-degenerate dichotomy as a conjecture (since $a \mapsto aba,\; b \mapsto bab$ has $\lambda_2 = 1$ yet yields hyperuniform $(ab)^\Z$).
 We also prove local indistinguishability: for every $\rho$, a periodic (hyperuniform) $\Sigma 7$ polytype $X_1$ and $X_{\mathrm{sub}}$ share identical $\rho$-patch sets, so any bounded-radius ``defect-free'' predicate depending only on patch support that admits periodic $\Sigma 7$ polytypes must also admit $X_{\mathrm{sub}}$.
-The core family, counterexamples, regime witnesses, locality theorem, Kendall's $O(\rho)$ crystal bound, a discrete large-sieve bound ($O(R)$ in 2D, $O(R^2)$ in 3D), and hyperuniform/non-hyperuniform Pisot 3D planar laminates supporting a conjectured threshold $|\lambda_2| < \lambda_1^{1-d/2}$ are machine-checked in Lean~4 (\texttt{v4.36.0} + Mathlib4; 93 library modules, 33,352 lines, 130 audited declarations, zero \texttt{sorry}, standard axioms only).
-Finally, we present a computer-assisted 3D construction of saturated $\Sigma 7$-twist FCC packings that are strictly jammed against in-plane CSL-periodic, vertically decaying displacements and whose $a^5b/ab$ stacking exhibits $\Omega(R^{3.67})$ number variance.
+The core family, torus and decaying-displacement strict jamming, counterexamples (including uniform Banach density of $X_{\mathrm{sub}}$), regime witnesses, locality, Kendall's $O(\rho)$ crystal bound, a discrete large-sieve bound ($O(R)$ in 2D, $O(R^2)$ in 3D), and hyperuniform/non-hyperuniform Pisot 3D laminates supporting a conjectured threshold $|\lambda_2| < \lambda_1^{1-d/2}$ are machine-checked in Lean~4 (\texttt{v4.36.0} + Mathlib4; 95 library modules, 35,193 lines, 136 audited declarations, zero \texttt{sorry}, standard axioms only).
+Finally, we present a computer-assisted 3D construction of saturated $\Sigma 7$-twist FCC packings strictly jammed against in-plane CSL-periodic, vertically decaying displacements whose $a^5b/ab$ stacking has $\Omega(R^{3.67})$ variance.
 \end{abstract}
 
-\smallskip
-\noindent\textbf{Keywords:} hyperuniformity; strict jamming; sphere packing; Torquato--Stillinger conjecture; $\Sigma 7$ grain boundary; substitution tilings; Lean~4 formalization.
+\noindent{\small\textbf{Keywords:} hyperuniformity; strict jamming; sphere packing; Torquato--Stillinger conjecture; $\Sigma 7$ grain boundary; substitution tilings; Lean~4 formalization.}
 
-\noindent\textbf{MSC 2020:} 52C15, 52C25, 52C17, 82B05.
-\textbf{arXiv:} \texttt{math.MG}, \texttt{cond-mat.soft}.
+\noindent{\small\textbf{MSC 2020:} 52C15, 52C25, 52C17, 82B05.
+\textbf{arXiv:} \texttt{math.MG}, \texttt{cond-mat.soft}.}
 
 \newpage
 \tableofcontents

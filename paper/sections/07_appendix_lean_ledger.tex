@@ -1,7 +1,7 @@
 \section{Complete Lean~4 Axiom-Audit Ledger \tagLean}\label{app:ledger}
 
 Every declaration listed in Table~\ref{tab:palomar-surface} and Table~\ref{tab:audit-ledger} resides under namespace \texttt{TorquatoStillinger} (prefix omitted in Table~\ref{tab:audit-ledger} for readability) and compiles in Lean~4 (\texttt{v4.36.0} + Mathlib4) with zero \texttt{sorry}, zero \texttt{native\_decide}, and sole foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
-Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 130 library declarations in Table~\ref{tab:audit-ledger}.
+Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 136 library declarations in Table~\ref{tab:audit-ledger} (witnessed by $X_{\mathrm{sub}}$ via \leanid{disproof_nonPisot_banach_repetitive}).
 
 \begin{table}[h]
 \centering
@@ -12,8 +12,8 @@ Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in 
 \toprule
 \textbf{Compared theorem (\texttt{TorquatoStillinger.*})} & \textbf{Proved in} & \textbf{Paper reference} \\
 \midrule
-\leanid{exists_strictlyJammed_saturated_not_hyperuniform} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:euclidean} \\
-\leanid{original_torquato_stillinger_conjecture_false} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:euclidean} \\
+\leanid{exists_strictlyJammed_saturated_not_hyperuniform} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Prop.~\ref{prop:sub-banach-density} \\
+\leanid{original_torquato_stillinger_conjecture_false} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:nonpisot} \\
 \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} & \leanmod{StrongJamming.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:strong-jamming} \\
 \bottomrule
 \end{tabular}
@@ -22,8 +22,8 @@ Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in 
 {\small
 \setlength{\LTleft}{0pt}
 \setlength{\LTright}{0pt}
-\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{9.1cm} @{}}
-\caption{Grouped ledger of all 130 declarations checked by \texttt{\#print axioms} in \leanmod{Audit.lean} \tagLean. Every identifier is verified statically against the Lean sources by \leanmod{scripts/verify_paper_lean_refs.py}.}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{8.8cm} @{}}
+\caption{Grouped ledger of all 136 declarations checked by \texttt{\#print axioms} in \leanmod{Audit.lean} \tagLean. Every identifier is verified statically against the Lean sources by \leanmod{scripts/verify_paper_lean_refs.py}.}
 \label{tab:audit-ledger}\\
 \toprule
 \textbf{Thematic group (count)} & \textbf{Modules} & \textbf{Audited declarations (under \texttt{TorquatoStillinger.*})} \\
@@ -47,9 +47,9 @@ Positive isotropic self-stress (2) &
 \leanmod{Stress} &
 \leanid{equilibrium_at_site}, \leanid{block_stress_isotropic} \\[4pt]
 
-Local, collective, global jamming (6) &
-\leanmod{Jamming} &
-\leanid{sigma7_locallyJammed}, \leanid{sigma7_barRigid}, \leanid{sigma7_collectivelyJammed}, \leanid{sigma7_globallyStrictlyJammed}, \leanid{sigma7_strictlyJammed}, \leanid{sigma7_strictlyJammed_of_curve} \\[4pt]
+Local, collective, global \& periodic jamming (8) &
+\leanmod{Jamming}, \leanmod{PeriodicJamming} &
+\leanid{sigma7_locallyJammed}, \leanid{sigma7_barRigid}, \leanid{sigma7_collectivelyJammed}, \leanid{sigma7_globallyStrictlyJammed}, \leanid{sigma7_strictlyJammed}, \leanid{sigma7_strictlyJammed_of_curve}, \leanid{sigma7_periodicStrictlyJammed}, \leanid{sigma7_decayingStrictlyJammed} \\[4pt]
 
 Strong jamming obstruction (1) &
 \leanmod{StrongJamming} &
@@ -67,9 +67,9 @@ Non-Pisot $abbbb/a$ counterexample (11) &
 \leanmod{NonPisot/*} &
 \leanid{wsum_psi_substN}, \leanid{strict_prefix_bound}, \leanid{ballCount_rows}, \leanid{block_reduction}, \leanid{word_abel}, \leanid{certPlus}, \leanid{certMinus}, \leanid{count_on_window}, \leanid{omegaSub_variance_lower_bound}, \leanid{omegaSub_not_hyperuniform}, \leanid{disproof_nonPisot_substitution} \\[4pt]
 
-Two-sided \& Delone repetitivity (4) &
-\leanmod{NonPisot/Repetitive}, \leanmod{PackingRepetitive} &
-\leanid{omegaSub_legal}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}, \leanid{disproof_nonPisot_repetitive} \\[4pt]
+Repetitivity \& uniform Banach density (8) &
+\leanmod{NonPisot/} \leanmod{Repetitive}, \leanmod{PackingRepetitive}, \leanmod{BanachDensity} &
+\leanid{omegaSub_legal}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}, \leanid{disproof_nonPisot_repetitive}, \leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive} \\[4pt]
 
 Pisot criterion, instances \& locality (15) &
 \leanmod{Pisot/VdC}--\leanmod{Local} &

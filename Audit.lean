@@ -2,8 +2,10 @@ module
 
 public import TorquatoStillinger.Main
 public import TorquatoStillinger.StrongJamming
+public import TorquatoStillinger.PeriodicJamming
 public import TorquatoStillinger.NonPisot.Main
 public import TorquatoStillinger.NonPisot.PackingRepetitive
+public import TorquatoStillinger.NonPisot.BanachDensity
 public import TorquatoStillinger.Pisot.Instances
 public import TorquatoStillinger.Pisot.FibTwoSided
 public import TorquatoStillinger.Pisot.Local
@@ -30,7 +32,7 @@ public import TorquatoStillinger.Laminate3DGen.FibInstance
 /-!
 # Axiom Audit for the Disproof of the Original Torquato–Stillinger Conjecture
 
-Verifies that all 130 core, extension, and headline declarations depend ONLY on the three standard
+Verifies that all 136 core, extension, and headline declarations depend ONLY on the three standard
 Lean 4 / Mathlib foundational axioms (`propext`, `Classical.choice`, `Quot.sound`) —
 zero `sorryAx`, zero `Lean.ofReduceBool`, zero custom axioms.
 
@@ -59,6 +61,8 @@ lake --old env lean -M 7168 -j 2 Audit.lean
 #print axioms TorquatoStillinger.sigma7_globallyStrictlyJammed
 #print axioms TorquatoStillinger.sigma7_strictlyJammed
 #print axioms TorquatoStillinger.sigma7_strictlyJammed_of_curve
+#print axioms TorquatoStillinger.sigma7_periodicStrictlyJammed
+#print axioms TorquatoStillinger.sigma7_decayingStrictlyJammed
 
 -- Non-Hyperuniformity (Deterministic Ω(R⁴) & i.i.d. Bernoulli Ω(R³))
 #print axioms TorquatoStillinger.ballCount_pure_region
@@ -93,6 +97,10 @@ lake --old env lean -M 7168 -j 2 Audit.lean
 #print axioms TorquatoStillinger.omegaSub_linearly_repetitive
 #print axioms TorquatoStillinger.omegaSub_packing_repetitive
 #print axioms TorquatoStillinger.disproof_nonPisot_repetitive
+#print axioms TorquatoStillinger.omegaSub_has_uniform_banach_density
+#print axioms TorquatoStillinger.omegaSub_has_centered_box_density
+#print axioms TorquatoStillinger.omegaSub_isDeloneRepetitive
+#print axioms TorquatoStillinger.disproof_nonPisot_banach_repetitive
 
 -- Pisot direction: hyperuniformity criterion and instances
 #print axioms TorquatoStillinger.vdc1

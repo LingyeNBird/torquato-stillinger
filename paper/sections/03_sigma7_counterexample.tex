@@ -187,43 +187,34 @@ Dividing by $\mathrm{Area}(\mathrm{Box})$ and sending $N, K \to \infty$ forces $
 In fact, the non-negative contact work on the box is $O(\mathrm{Perim}(\mathrm{Box}))$, which forces the average squared edge extension to vanish; quantitative triangle and grain-boundary rigidity combined with discrete telescoping along horizontal and vertical lattice paths (\leanmod{Jamming.lean}) then forces the symmetric strain $\frac{1}{2}(A + A^\top)$ to vanish, i.e., $A + A^\top = 0$.
 \end{proof}
 
-To directly connect our infinite-packing global jamming predicate with the classical finite-periodic setting of Donev--Torquato--Stillinger--Connelly~\cite{donev2004} and with the decaying-displacement convention used in $\R^3$ in Section~\ref{sec:3dca}, the already-formalized ingredients \leanid{equilibrium_at_site}, \leanid{block_stress_isotropic}, and \leanid{sigma7_barRigid} yield the following companion theorem.
+To directly connect our infinite-packing global jamming predicate with the classical finite-periodic setting of Donev--Torquato--Stillinger--Connelly~\cite{donev2004} and with the decaying-displacement convention used in $\R^3$ in Section~\ref{sec:3dca}, we formalize both strengthening conventions directly in \leanmod{TorquatoStillinger/PeriodicJamming.lean}.
 
-\begin{theorem}[Finite-periodic DTSC and decaying-displacement strict jamming \tagMath]\label{thm:periodic-dtsc}
+\begin{theorem}[Finite-periodic DTSC and decaying-displacement strict jamming \tagLean]\label{thm:periodic-dtsc}
+\emph{(\leanid{sigma7_periodicStrictlyJammed}, \leanid{sigma7_decayingStrictlyJammed}.)}
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
-\item \textbf{Finite-periodic (torus) DTSC strict jamming:} Let $\omega : \Z \to \mathrm{Bool}$ be $q$-periodic ($q \ge 1$) with vertical period $H_q := \sum_{n=0}^{q-1} h(\omega(n))$, and let $M_0 \ge 1$ be any integer horizontal repeat, defining the period lattice $\Lambda := M_0 L \Z \times H_q \Z$.
-Then the finite quotient packing $X(\omega)/\Lambda$ on the 2-torus $\R^2/\Lambda$ is strictly jammed in the exact finite-periodic sense of~\cite{donev2004}: whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is $\Lambda$-periodic, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u$ is constant on $X(\omega)$ (in particular, if $A$ is symmetric, $A = 0$ and $u \equiv c$ is a uniform rigid translation).
-\item \textbf{Horizontally periodic, vertically decaying strict jamming:} For \emph{every} bi-infinite $\omega : \Z \to \mathrm{Bool}$ (in particular for $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}) and every $M_0 \ge 1$, whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is horizontally $M_0 L$-periodic with $u(p) \to 0$ as $|p_2| \to \infty$, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u \equiv 0$ on $X(\omega)$.
+\item \textbf{Finite-periodic (torus) DTSC strict jamming:} Let $\omega : \Z \to \mathrm{Bool}$ be $q$-periodic ($q \ge 1$) with vertical period $H_q := \leanid{blockBaseY}(\omega, q) = \sum_{n=0}^{q-1} h(\omega(n))$, and let $M_0 \ge 1$ be any integer horizontal repeat, defining the period lattice $\Lambda := M_0 L \Z \times H_q \Z$.
+Then $X(\omega)$ satisfies \leanid{IsPeriodicStrictlyJammed}$(X(\omega), M_0 L, H_q)$---the exact finite-periodic torus strict jamming criterion of~\cite{donev2004}: whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is $\Lambda$-periodic on $X(\omega)$, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u$ is constant on $X(\omega)$ (in particular, if $A$ is symmetric, $A = 0$ and $u \equiv c$ is a uniform rigid translation).
+\item \textbf{Horizontally periodic, vertically decaying strict jamming:} For \emph{every} bi-infinite $\omega : \Z \to \mathrm{Bool}$ (in particular for $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}) and every $M_0 \ge 1$, $X(\omega)$ satisfies \leanid{IsDecayingStrictlyJammed}$(X(\omega), M_0 L)$: whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is horizontally $M_0 L$-periodic on $X(\omega)$ with $\|u(p)\|^2 \to 0$ as $|p_2| \to \infty$, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u \equiv 0$ on $X(\omega)$.
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}
-For~(1), because $L = \sqrt{7} > 2$ and $H_q \ge h_A > 4$, distinct $\Lambda$-translates of a site never touch.
-Sum the nonnegative contact work $w(e)\langle q_e - p_e,\, v(q_e) - v(p_e) \rangle \ge 0$ over all upward contacts $e = (i, j)$ whose source site $i$ lies in the fundamental domain $D = \{0 \le n < q,\; 0 \le m < M_0\}$.
-By $\Lambda$-periodicity of $u$ and of the self-stress $w$, pairing each contact exiting $D$ with its $\Lambda$-equivalent downward contact entering $D$ regroups the $u$-contribution as $-\sum_{i \in D} \langle u(p_i),\, \sum_{(j, w) \in \mathrm{inc}(i)} w(p_j - p_i)\rangle = 0$ by exact force balance (\leanid{equilibrium_at_site}).
-Meanwhile, summing~\eqref{eq:isotropic-stress} (\leanid{block_stress_isotropic}) over $D$ yields
-\[
-  0 \le \sum_{e \in D} w(e)\,\langle e,\, v(e) \rangle = \sqrt{3}\, M_0 L H_q\,\tr(A) \le 0.
-\]
-Since $w(e) \ge 1/2 > 0$, every contact in $D$---and by $\Lambda$-periodicity of $v(q) - v(p) = A(q - p) + u(q) - u(p)$, every contact of $X(\omega)$---has exact zero stretch.
+\begin{proof}[Proof overview (formalized in \leanmod{PeriodicJamming.lean})]
+For~(1), $\Lambda$-periodicity implies that $u$ takes finitely many values on the fundamental domain $D_0 = [0, q) \times [0, M_0)$, so $u$ is uniformly bounded on $X(\omega)$.
+By the finite-box work inequality of \leanmod{Jamming.lean} (\leanid{box_weighted_stretch_bound}) on $K \times K$ boxes with $K = n q M_0$, the total weighted contact work is at most $C K = O(n)$ since $\tr(A) \le 0$.
+On the other hand, if any active contact $e_0$ had positive stretch $\delta = w(e_0)\langle e_0, v(e_0)\rangle > 0$, then its $(n-2)^2$ interior $\Lambda$-translates inside the $K \times K$ box would contribute at least $(n-2)^2 \delta = \Theta(n^2)$ to the nonnegative work sum, a contradiction for large $n$.
+Thus every active contact has exact zero stretch.
 Applying exact global bar rigidity (\leanid{sigma7_barRigid}) yields $\theta \in \R$ and $c \in \R^2$ such that $v(p) = \theta J p + c$ (where $J = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$) for all $p \in X(\omega)$, hence $u(p) = (\theta J - A)p + c$.
-Since $p_0 \in X(\omega)$ implies $p_0 + \lambda \in X(\omega)$ for $\lambda \in \{(M_0 L, 0), (0, H_q)\}$, $\Lambda$-periodicity of $u$ forces $(\theta J - A)\lambda = 0$ along both basis vectors, so $A = \theta J$ (skew-symmetric) and $u(p) = c$ on $X(\omega)$.
+Evaluating $\Lambda$-periodicity of $u$ along both basis shifts $(M_0 L, 0)$ and $(0, H_q)$ forces $A = \theta J$ (skew-symmetric) and $u \equiv c$ on $X(\omega)$.
 
-For~(2), take the finite slab $D_{a,b} = \{a \le n < b,\; 0 \le m < M_0\}$.
-Horizontal boundary terms cancel identically by $M_0 L$-periodicity, while vertical boundary contacts lie only along the two cuts $n = a$ and $n = b$, totaling $O(M_0)$ contacts independently of $a, b$.
-Thus
-\[
-  0 \le \sum_{e \in D_{a,b}} w(e)\,\langle e,\, v(e) \rangle = \sqrt{3}\, M_0 L (Y_b - Y_a)\,\tr(A) + B_{a,b}(u),
-\]
-with $|B_{a,b}(u)| \le C(M_0) \sup_{p \in \partial D_{a,b}} \|u(p)\| \to 0$ as $a \to -\infty,\; b \to +\infty$.
-Because $Y_b - Y_a \ge (b - a) h_A \to +\infty$, $\tr(A) < 0$ is impossible, so $\tr(A) = 0$.
-For any fixed contact $e_0$, taking $a \to -\infty, b \to +\infty$ gives $0 \le w(e_0)\langle e_0, v(e_0) \rangle \le B_{a,b}(u) \to 0$, so every contact has zero stretch.
-By \leanid{sigma7_barRigid}, $u(p) = (\theta J - A)p + c$ on $X(\omega)$; horizontal periodicity forces $(\theta J - A)(1, 0) = 0$, and $u(p) \to 0$ as $|p_2| \to \infty$ forces $(\theta J - A)(0, 1) = 0$ and $c = 0$, hence $A = \theta J$ and $u \equiv 0$.
+For~(2), vertical decay and horizontal $M_0 L$-periodicity again make $u$ uniformly bounded on $X(\omega)$, so \leanid{sigma7_globallyStrictlyJammed} immediately forces $A + A^\top = 0$, killing the linear-strain contribution $\langle e, A e \rangle = 0$ on every contact.
+If any active contact $e_0$ had positive weighted stretch $\delta > 0$, pick $\varepsilon_0 = \delta / (4000 M_0)$ and vertical cut elevations $a < b$ outside the $\varepsilon_0^2$-decay zone of $u$, and apply the exact divergence identity \leanid{finset_work_boundary} on the wide slab $S_N = [a, b) \times [0, N M_0)$.
+The $N - 2$ interior horizontal translates of $e_0$ give lower bound $(N - 2)\delta$, while the top/bottom boundary cuts contribute at most $1080 N M_0 \varepsilon_0 \le \frac{1}{2} N \delta$ and the left/right vertical cuts contribute a constant $C_{\mathrm{lr}}(a,b)$ independent of $N$; sending $N \to \infty$ gives a contradiction.
+Hence every contact has zero stretch; \leanid{sigma7_barRigid} gives $u(p) = (\theta J - A)p + c$, horizontal periodicity forces $\theta = a_{21}$ (so $u \equiv c$), and vertical decay forces $c = 0$.
 \end{proof}
 
-\subsection{Elementary $\Omega(R^4)$ warmup and Bernoulli $\Omega(R^3)$ random constructions}
+\subsection{Auxiliary $\Omega(R^4)$ warmup and Bernoulli $\Omega(R^3)$ random constructions}
 
-Before turning to our primary linearly repetitive, uniformly dense counterexample $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}, we record two elementary non-hyperuniform constructions in the $\Sigma 7$ family: a deterministic slab sequence \leanid[$\omega$\_run]{ω_run} (which yields giant $\Omega(R^4)$ fluctuations and serves as the witness in \leanmod{Solution.lean}) and an i.i.d.\ Bernoulli random slab construction yielding $\Omega(R^3)$ fluctuations.
+Before turning to our primary linearly repetitive, uniformly dense counterexample $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot} (which discharges the upgraded Palomar surface \leanmod{Challenge.lean}/\leanmod{Solution.lean}), we record two elementary non-hyperuniform constructions in the $\Sigma 7$ family: a deterministic slab sequence \leanid[$\omega$\_run]{ω_run} yielding giant $\Omega(R^4)$ fluctuations, and an i.i.d.\ Bernoulli random slab construction yielding $\Omega(R^3)$ fluctuations.
 
 Define the deterministic block sequence $\leanid[$\omega$\_run]{ω_run} : \Z \to \mathrm{Bool}$ by setting $r = \lfloor \sqrt{|n|} \rfloor$ and
 \begin{equation}\label{eq:omega-run}
@@ -243,7 +234,7 @@ The packing $X = \leanid{Sigma7Packing}(\leanid[$\omega$\_run]{ω_run})$ is infi
 \[
   \sigma^2_M(X; R, \mu) \ge \frac{1}{100{,}000}\, R^4.
 \]
-In particular, $\neg\,\leanid{IsHyperuniformDeterministic}(X)$, which directly proves the Palomar statements \leanid{exists_strictlyJammed_saturated_not_hyperuniform} and \leanid{original_torquato_stillinger_conjecture_false}.
+In particular, $\neg\,\leanid{IsHyperuniformDeterministic}(X)$, providing an elementary $\Omega(R^4)$ deterministic disproof of the original Torquato--Stillinger postulate (while the upgraded Palomar surface \leanmod{Solution.lean} uses the stronger uniformly dense, linearly repetitive witness $X_{\mathrm{sub}}$ of Section~\ref{sec:nonpisot}).
 \item \textbf{Direct Euclidean formulation:} Under the exact isometry \leanid{vec2ToEuc}, the image $E \subset \texttt{EuclideanSpace}\,\R\,(\texttt{Fin 2})$ satisfies $\dist(p, q) \ge 1$ for distinct $p, q \in E$ and $\exists r < 1, \forall x, \exists p \in E, \dist(x, p) \le r$.
 \end{enumerate}
 \end{theorem}

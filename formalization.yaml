@@ -6,15 +6,18 @@ project:
   description: >-
     A Lean 4 / Mathlib formalization of an explicit counterexample to the original
     Torquato–Stillinger (2003) conjecture that every strictly jammed, saturated infinite packing
-    of identical spheres is hyperuniform. The counterexample is a packing of unit-diameter disks
-    in the plane. It is built from triangular-lattice slabs of two thicknesses separated by Σ7
+    of identical spheres is hyperuniform. The primary counterexample is the linearly repetitive,
+    Delone-repetitive non-Pisot substitution packing `Sigma7Packing omegaSub` of unit-diameter disks
+    in the plane, built from triangular-lattice slabs of two thicknesses separated by Σ7
     coincidence-site-lattice twin boundaries. The packing is infinite and non-overlapping, and it is
     uniformly saturated (covering radius < 1). It is strictly jammed: locally (no rattlers),
-    collectively (no finite subset can move) and globally in the Donev–Torquato–Stillinger–Connelly
-    sense, so any first-order motion v(p) = A p + u(p) with tr A ≤ 0 and u bounded forces
-    A + Aᵀ = 0. It has a positive uniform number density, yet its box-averaged number variance in
-    disks of radius R grows like R⁴, so it is not hyperuniform. The repository contains further
-    formalized results that are not part of the compared statements.
+    collectively (no finite subset can move), globally in the Donev–Torquato–Stillinger–Connelly
+    sense (any bounded-u contact-preserving flex with tr A ≤ 0 forces A + Aᵀ = 0), and under
+    horizontally periodic, vertically decaying fields (forcing both A + Aᵀ = 0 and u ≡ 0). It has a
+    positive uniform Banach density ρ̄_sub ≈ 1.0442 (uniform over all window centres), yet its
+    box-averaged number variance in disks of radius R grows like R^(2+2β) (β = ln|λ₂|/ln λ₁ ≈ 0.4737),
+    so it is not hyperuniform. The repository also contains finite-periodic torus DTSC strict jamming,
+    Pisot/critical/3D laminate results, and an auxiliary R⁴-variance run-length witness.
   authors:
     - "Zhaoting Ye"
   license: "MIT"
@@ -42,7 +45,7 @@ sources:
     type: article
     location: "Physical Review E 68, 041113 (2003)"
     relationship: background
-    note: "Section V.1 states the postulate verbatim: 'all strictly jammed saturated infinite packings of identical spheres are hyperuniform'. No dimension restriction is given, and 2D (triangular lattice) and 3D examples are named. Hyperuniformity is defined there by number variance growing like the window surface area R^(d-1), with ensemble-average and single-realization volume-average formulations."
+    note: "Proposes the conjecture that strictly jammed saturated infinite packings of identical spheres are hyperuniform, with 2D (triangular lattice) and 3D examples discussed. Hyperuniformity is defined there via sub-volume variance scaling (and specifically surface-area R^(d-1) growth for standard ordered/disordered classes), with ensemble-average and single-realization volume-average formulations."
     license: "unknown"
     author_endorsement: not-contacted
   - title: "A linear programming algorithm to test for jamming in hard-sphere packings"
@@ -86,18 +89,22 @@ related_formalizations: []
 status:
   scope: >-
     Compared statements (Challenge.lean): (1) there exists an infinite, uniformly saturated,
-    strictly jammed packing of unit-diameter disks in ℝ² with a positive uniform number density
-    that is not hyperuniform; (2) consequently the original Torquato–Stillinger conjecture fails
-    in ℝ²; (3) a justification of the jamming definition: the stronger variant that also forces the
-    bounded microscopic field to be constant is satisfied by no saturated packing. The definitions are stated on ℝ × ℝ with the explicit Euclidean squared distance.
-    Global strict jamming requires the macroscopic strain A to be skew-symmetric for every
-    contact-preserving first-order motion A p + u(p) with tr A ≤ 0 and u uniformly bounded; it
-    does not require u itself to vanish. Hyperuniformity is the box-averaged variance version:
-    some mean function μ(R) gives variance ≤ ε R² for all large R along arbitrarily large boxes.
-    Only dimension 2 is covered; the original conjecture is stated for ℝᵈ, and one counterexample
-    in some dimension refutes it as stated. Other formalized results in the repository are not
-    part of the compared statements. Numerical experiments and computer-assisted
-    arguments under experiments/ and notes/ are not formalized and not part of this entry.
+    strictly jammed packing of unit-diameter disks in ℝ² (also satisfying horizontally periodic,
+    vertically decaying strict jamming with u ≡ 0) that has a positive uniform Banach density, is
+    Delone repetitive, and is not hyperuniform; (2) consequently the original Torquato–Stillinger
+    conjecture fails in ℝ²; (3) a justification of the jamming definition: the stronger bounded-field
+    variant that also forces u to be constant is satisfied by no saturated packing. The definitions
+    are stated on ℝ × ℝ with the explicit Euclidean squared distance. Global strict jamming requires
+    the macroscopic strain A to be skew-symmetric for every contact-preserving first-order motion
+    A p + u(p) with tr A ≤ 0 and u uniformly bounded; under horizontally periodic, vertically
+    decaying fields u, both A + Aᵀ = 0 and u ≡ 0 are forced. Hyperuniformity is the box-averaged
+    variance version: some mean function μ(R) gives variance ≤ ε R² for all large R along
+    arbitrarily large boxes. Only dimension 2 is covered in the compared statements; one
+    counterexample in some dimension refutes the general-d conjecture as stated. Other formalized
+    results in the repository (including finite-periodic torus DTSC strict jamming, Pisot/critical
+    regimes, and 3D laminates) are not part of the compared statements. Numerical experiments and
+    computer-assisted arguments under experiments/ and notes/ are not formalized and not part of
+    this entry.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -137,22 +144,24 @@ automation:
 
 fidelity:
   divergences: >-
-    Hyperuniformity: the 2003 paper defines it by number variance ~ R^(d-1). The Lean predicate is
-    the weaker modern condition (variance = o(R^d), volume-averaged over window positions in a
-    single configuration). The counterexample has variance ≥ c R⁴ in d = 2, so it violates both.
+    Hyperuniformity: the 2003 paper emphasizes surface-area variance scaling ~ R^(d-1) alongside
+    the general sub-volume criterion σ²(R) = o(R^d). The Lean predicate is the weaker modern
+    condition (variance = o(R^d), volume-averaged over window positions in a single configuration).
+    The primary counterexample `Sigma7Packing omegaSub` has variance ≍ R^(2+2β) ≈ R^2.947 in d = 2
+    (and the auxiliary `ω_run` witness has variance ≥ c R⁴), so both violate both criteria.
     Strict jamming: the literature defines it for finite systems with hard-wall or periodic
     boundaries. Donev–Torquato–Stillinger–Connelly note that infinite packings are mathematically
-    delicate, and no formal definition for infinite packings was found. The Lean predicate is one
-    explicit formalization, explained below. Requiring the bounded microscopic field u to be
-    trivial as well would fail for every infinite packing, including the triangular lattice: lifting a
-    half-plane rigidly is a bounded first-order motion that opens contacts. That is why only the
-    strain A is constrained. This is proved as the compared theorem
-    not_isGloballyStrictlyJammedStrong_of_isSaturated.
+    delicate. The Lean surface includes both the bounded-u macroscopic-strain predicate
+    `IsGloballyStrictlyJammed` and the horizontally periodic, vertically decaying predicate
+    `IsDecayingStrictlyJammed` (which forces both A + Aᵀ = 0 and u ≡ 0); the library additionally
+    proves finite-periodic 2-torus DTSC strict jamming (`sigma7_periodicStrictlyJammed`) for every
+    periodic slab sequence. Requiring an arbitrary bounded microscopic field u to be constant would
+    fail for every saturated infinite packing, including the triangular lattice: lifting a
+    half-plane rigidly is a bounded first-order motion that opens contacts. This is proved as the
+    compared theorem `not_isGloballyStrictlyJammedStrong_of_isSaturated`.
     The conjecture is refuted in dimension 2 only. Spheres are unit-diameter disks with centres in
-    ℝ × ℝ. Strict jamming follows the Donev–Torquato–Stillinger–Connelly hierarchy, with the global
-    condition using bounded (not necessarily periodic) microscopic displacements. It concludes only
-    that the macroscopic strain is a rigid rotation. Hyperuniformity uses the deterministic
-    box-averaged number variance in disks rather than an ensemble average.
+    ℝ × ℝ. Hyperuniformity uses the deterministic box-averaged number variance in disks rather than
+    an ensemble average.
 
 review:
   status: "agent-reviewed"
@@ -175,7 +184,7 @@ alignment:
       lean: "TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform"
       module: "Solution"
       status: "proved"
-      note: "Witness: Sigma7Packing ω_run (TorquatoStillinger/Main.lean)."
+      note: "Witness: linearly repetitive, Delone-repetitive, uniform-Banach-density non-Pisot substitution packing Sigma7Packing omegaSub (TorquatoStillinger/NonPisot/BanachDensity.lean)."
     - source: "Choice of the global strict-jamming definition (this work)"
       lean: "TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated"
       module: "TorquatoStillinger.StrongJamming"

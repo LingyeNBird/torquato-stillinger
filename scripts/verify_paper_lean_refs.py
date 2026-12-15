@@ -6,7 +6,7 @@ Verifies (without invoking Lean or Lake):
    and every explicit TorquatoStillinger.<ident> mention in paper/**/*.tex
    exists as a genuine declaration in TorquatoStillinger/, Challenge.lean,
    or Solution.lean.
-2. All 130 declarations audited in Audit.lean appear in paper/**/*.tex
+2. All declarations audited in Audit.lean appear in paper/**/*.tex
    (specifically in the Appendix Lean ledger).
 3. All compared theorems listed in comparator.json appear in paper/**/*.tex.
 """
