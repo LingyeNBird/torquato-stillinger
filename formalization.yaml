@@ -4,20 +4,37 @@ version: "v0.4"
 project:
   name: "Disproof of the original Torquato–Stillinger conjecture in dimension 2"
   description: >-
-    A Lean 4 / Mathlib formalization of an explicit counterexample to the original
+    A pure-kernel Lean 4 (v4.36.0 + Mathlib4) formalization refuting the original
     Torquato–Stillinger (2003) conjecture that every strictly jammed, saturated infinite packing
-    of identical spheres is hyperuniform. The primary counterexample is the linearly repetitive,
-    Delone-repetitive non-Pisot substitution packing `Sigma7Packing omegaSub` of unit-diameter disks
-    in the plane, built from triangular-lattice slabs of two thicknesses separated by Σ7
-    coincidence-site-lattice twin boundaries. The packing is infinite and non-overlapping, and it is
-    uniformly saturated (covering radius < 1). It is strictly jammed: locally (no rattlers),
+    of identical spheres is hyperuniform. Compared surface (Challenge.lean / Solution.lean, 3
+    theorems): (1) existence of an infinite, non-overlapping, uniformly saturated (covering
+    radius < 1) packing of unit-diameter disks in ℝ² that is strictly jammed locally (no rattlers),
     collectively (no finite subset can move), globally in the Donev–Torquato–Stillinger–Connelly
     sense (any bounded-u contact-preserving flex with tr A ≤ 0 forces A + Aᵀ = 0), and under
-    horizontally periodic, vertically decaying fields (forcing both A + Aᵀ = 0 and u ≡ 0). It has a
-    positive uniform Banach density ρ̄_sub ≈ 1.0442 (uniform over all window centres), yet its
-    box-averaged number variance in disks of radius R grows like R^(2+2β) (β = ln|λ₂|/ln λ₁ ≈ 0.4737),
-    so it is not hyperuniform. The repository also contains finite-periodic torus DTSC strict jamming,
-    Pisot/critical/3D laminate results, and an auxiliary R⁴-variance run-length witness.
+    horizontally periodic, vertically decaying fields (forcing both A + Aᵀ = 0 and u ≡ 0), has a
+    positive uniform Banach density (uniform over all window centres), is Delone repetitive, and is
+    not hyperuniform; (2) negation of the original Torquato–Stillinger conjecture in ℝ²; and
+    (3) unsatisfiability of the stronger bounded-u global jamming variant forcing u constant for
+    every saturated packing. The compared existence theorem is witnessed by the non-Pisot
+    substitution packing `Sigma7Packing omegaSub` built from triangular-lattice slabs of two
+    thicknesses separated by Σ7 coincidence-site-lattice twin boundaries. Beyond Challenge.lean,
+    the full library (102 modules, 41,292 lines; 168 named declarations checked in the curated
+    axiom-audit list Audit.lean, zero sorry, zero native_decide, standard axioms only) proves
+    linear repetitivity of `omegaSub`, the explicit uniform Banach density ρ̄_sub ≈ 1.0442 at
+    sharp rate O(M^(β-1)) and super-area variance σ²(R_j) ≍ R_j^(2+2β) (β = ln|λ₂|/ln λ₁ ≈ 0.4737),
+    finite-periodic 2-torus DTSC strict jamming, deterministic Ω(R⁴) (`ω_run`) and i.i.d.
+    Bernoulli Ω(R³) counterexamples (both finite-window truncations and a single stationary
+    bi-infinite point process via Palm inversion), 2D substitution regime witnesses (periodic,
+    Thue–Morse, Fibonacci, critical period-doubling σ² ≍ R²), local indistinguishability,
+    Kendall's O(ρ) crystal bound, a discrete large sieve (O(R) in 2D, O(R²) in 3D), and 3D
+    laminates including generic-block a⁵b/ab non-hyperuniformity specialized to the 2D Σ7 CSL
+    lattice and Σ7-twist FCC block parameters. Epistemic boundary: computer-assisted 3D Σ7-twist
+    FCC geometric existence/jamming/saturation certificates under experiments/ (outward-rounded
+    Python interval arithmetic) and heuristic conjectures in the companion manuscript are not
+    formalized in Lean 4. AI-assistance disclosure: all Lean definitions, proofs, scripts, and
+    manuscript drafting were produced by AI coding agents (Claude Opus 5.5 and Gemini 4 Neon)
+    under the human author's direction and review; mathematical validity of all formalized
+    theorems rests on Lean 4's pure kernel.
   authors:
     - "Zhaoting Ye"
   license: "MIT"
@@ -29,13 +46,13 @@ classification:
   msc2020: ["52C15", "52C25", "52C17", "82B05"]
 
 sources:
-  - title: "Explicit counterexample to the original Torquato–Stillinger conjecture (Σ7 twin-slab disk packings)"
+  - title: "Strictly Jammed Saturated Packings Need Not Be Hyperuniform: A Machine-Checked Disproof of the Original Torquato–Stillinger Conjecture, a Sharp Criterion for Substitution Laminates, and the Three-Dimensional Picture"
     authors:
       - "Zhaoting Ye"
-    type: original-proof
-    location: "https://github.com/LingyeNBird/torquato-stillinger"
-    relationship: other
-    note: "Presented by this formalization (author ORCID 0009-0006-8457-0482). Literature searches (November–December 2026) found no earlier rigorous counterexample: Torquato's 2018 reviews state that no rigorously known counterexample exists, and the 2021 refinement anticipates that defects such as dislocations may violate the original statement but gives no counterexample."
+    type: preprint
+    location: "https://github.com/LingyeNBird/torquato-stillinger/blob/main/paper/main.pdf"
+    relationship: formalizes
+    note: "Companion manuscript (paper/main.pdf; author ORCID 0009-0006-8457-0482) developed jointly with this Lean 4 library, presenting the disproof of the original Torquato–Stillinger (2003) conjecture, the 2D/3D substitution-laminate theory, and the computer-assisted 3D Σ7-twist FCC construction. Torquato's 2018 review and 2021 article (Phys. Rev. E 103, 052126) state that no rigorous counterexample to the original conjecture was known and anticipate that defects such as dislocations might violate it without giving a counterexample; we do not claim an exhaustive literature search beyond those cited surveys."
     license: "MIT"
   - title: "Local density fluctuations, hyperuniformity, and order metrics"
     authors:
@@ -100,11 +117,19 @@ status:
     decaying fields u, both A + Aᵀ = 0 and u ≡ 0 are forced. Hyperuniformity is the box-averaged
     variance version: some mean function μ(R) gives variance ≤ ε R² for all large R along
     arbitrarily large boxes. Only dimension 2 is covered in the compared statements; one
-    counterexample in some dimension refutes the general-d conjecture as stated. Other formalized
-    results in the repository (including finite-periodic torus DTSC strict jamming, Pisot/critical
-    regimes, and 3D laminates) are not part of the compared statements. Numerical experiments and
-    computer-assisted arguments under experiments/ and notes/ are not formalized and not part of
-    this entry.
+    counterexample in some dimension refutes the general-d conjecture as stated. Challenge.lean
+    itself asserts existence of a positive uniform Banach density and ¬ IsHyperuniformDeterministic
+    (rather than the explicit numerical value ρ̄_sub ≈ 1.0442, the O(M^(β-1)) convergence rate, or
+    the σ²(R_j) ≍ R_j^(2+2β) variance order). Those quantitative refinements and all other
+    formalized results in the 102-module library—including finite-periodic torus DTSC strict
+    jamming, the deterministic Ω(R⁴) (`ω_run`) and stationary bi-infinite Bernoulli Ω(R³)
+    (`StationaryBernoulli.lean`) counterexamples, 2D Pisot/critical regime witnesses, local
+    indistinguishability, Kendall's bound, the discrete large sieve, and 3D laminates including
+    generic-block a⁵b/ab non-hyperuniformity (`Laminate3DGeneric/`)—are checked in the curated
+    168-declaration axiom audit list Audit.lean but are outside Challenge.lean / comparator.json.
+    Numerical experiments, heuristic conjectures, and computer-assisted 3D jamming/saturation
+    interval certificates under experiments/ and notes/ are not formalized in Lean 4 and are not
+    part of this entry.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -168,9 +193,10 @@ review:
   reviewers:
     - "none"
   notes: >-
-    The statement surface was audited against the cited definitions by the AI agent. The Lean
-    kernel, Comparator and the axiom audit (Audit.lean) check the proofs. No independent human
-    peer review has been performed.
+    The statement surface was audited against the cited definitions by the AI agent. Lean's kernel
+    and Comparator verify the 3 compared theorems in Challenge.lean / Solution.lean, and Audit.lean
+    checks #print axioms on a curated audit list of 168 named declarations across the library. No
+    independent human peer review has been performed.
 
 alignment:
   namespace: "TorquatoStillinger"

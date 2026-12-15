@@ -1,0 +1,91 @@
+name: Repository Hygiene & Cross-Reference Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml
+
+      - name: Check pure-kernel Lean hygiene (zero sorry / native_decide / custom axiom in proof files)
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re, sys
+
+          files = list(pathlib.Path("TorquatoStillinger").rglob("*.lean")) + [
+              pathlib.Path("TorquatoStillinger.lean"),
+              pathlib.Path("Solution.lean"),
+              pathlib.Path("Audit.lean"),
+          ]
+          patterns = [
+              (r"(?m)^\s*axiom\b", "custom axiom declaration"),
+              (r"\bnative_decide\b", "native_decide"),
+              (r"\bimplemented_by\b", "implemented_by"),
+              (r"@\[extern\b", "@[extern]"),
+          ]
+          # Strip block comments /- ... -/ and line comments -- ... before checking sorry
+          def strip_comments(src: str) -> str:
+              out = []
+              i, n, depth = 0, len(src), 0
+              while i < n:
+                  if depth == 0 and src[i:i+2] == "--":
+                      j = src.find("\n", i)
+                      i = n if j == -1 else j
+                  elif src[i:i+2] == "/-":
+                      depth += 1
+                      i += 2
+                  elif depth > 0 and src[i:i+2] == "-/":
+                      depth -= 1
+                      i += 2
+                  elif depth == 0:
+                      out.append(src[i])
+                      i += 1
+                  else:
+                      i += 1
+              return "".join(out)
+
+          errors = []
+          for p in sorted(files):
+              code = strip_comments(p.read_text(encoding="utf-8"))
+              if re.search(r"\bsorry\b", code):
+                  errors.append(f"{p}: forbidden sorry in code")
+              for pat, label in patterns:
+                  if re.search(pat, code):
+                      errors.append(f"{p}: forbidden {label}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"OK: Pure-kernel hygiene passed across {len(files)} Lean proof/audit files.")
+          EOF
+
+      - name: Verify Lean-to-TeX cross-references and Audit/Comparator ledger
+        run: python3 scripts/verify_paper_lean_refs.py
+
+      - name: Validate formalization.yaml and comparator.json
+        run: |
+          python3 - <<'EOF'
+          import json, yaml
+          fy = yaml.safe_load(open("formalization.yaml", encoding="utf-8"))
+          assert fy["version"] == "v0.4", f"unexpected version: {fy['version']}"
+          assert fy["status"]["sorry_count"] == 0
+          assert fy["status"]["axioms"] == []
+          cj = json.load(open("comparator.json", encoding="utf-8"))
+          assert cj["challenge_module"] == "Challenge"
+          assert cj["solution_module"] == "Solution"
+          assert len(cj["theorem_names"]) == 3
+          print("OK: formalization.yaml (v0.4) and comparator.json validated.")
+          EOF

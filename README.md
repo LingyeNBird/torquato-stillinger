@@ -1,12 +1,18 @@
 # Formal Disproof of the Original Torquato–Stillinger (2003) Conjecture in Lean 4
 
+[![Lean 4](https://img.shields.io/badge/Lean%204-v4.36.0%20%2B%20Mathlib4-blue)](lean-toolchain)
+[![Audit](https://img.shields.io/badge/Audit-168%2F168%20Pure%20Kernel%20(0%20sorry)-brightgreen)](Audit.lean)
+
+**Author:** Zhaoting Ye (Independent Researcher, ORCID [`0009-0006-8457-0482`](https://orcid.org/0009-0006-8457-0482), `lingyenbird@qq.com`)  
+**Companion Manuscript:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex), [`paper/sections/`](paper/sections/), [`paper/references.bib`](paper/references.bib))
+
 A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disproving the **original Torquato–Stillinger conjecture** on sphere packings and hyperuniformity (Torquato & Stillinger, *Phys. Rev. E* **68**, 041113, 2003):
 
 > *"Any strictly jammed, saturated infinite packing of identical spheres in $\mathbb{R}^d$ is hyperuniform."*
 
 We construct an explicit uncountable family `Sigma7Packing ω ⊆ ℝ²` (indexed by arbitrary bi-infinite binary sequences `ω : ℤ → Bool`) of identical unit-diameter spheres built from $\Sigma 7$ twin-boundary triangular-lattice slabs of two distinct densities. Every member of the family is proved to be **infinite**, **non-overlapping**, **uniformly saturated**, and **strictly jammed** (locally, collectively, and globally against all non-volume-increasing macroscopic linear strains and bounded microscopic rearrangements, plus torus/decaying-displacement strict jamming and a $C^1$ hard-sphere deformation curve corollary), while our primary linearly repetitive substitution packing (`omegaSub`, with true **uniform Banach density** at explicit rate $O(M^{\beta-1})$ and exact $\sigma^2(R_j) \asymp R_j^{2+2\beta}$), an explicit **deterministic** warmup (`ω_run`, with centered-box density $\approx 1.0398$ and $\Omega(R^4)$ variance), and an **i.i.d. Bernoulli random slab ensemble** (formalized both via finite-window truncations and as a single **stationary bi-infinite point process** via Palm inversion, $\Omega(R^3)$ variance) all refute hyperuniformity.
 
-Across the entire repository, all **102 library modules** (**41,292 lines** of Lean 4 under `TorquatoStillinger/`, including the 11 core 2D modules of 14,425 lines, 13 `NonPisot/` modules of 4,230 lines, and 6 `Laminate3DGeneric/` modules of 2,806 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **168 audited declarations** in [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
+Across the entire repository, all **102 library modules** (**41,292 lines** of Lean 4 under `TorquatoStillinger/`, including the 11 core 2D modules of 14,425 lines, 13 `NonPisot/` modules of 4,230 lines, and 6 `Laminate3DGeneric/` modules of 2,806 lines) plus `TorquatoStillinger.lean` and `Solution.lean` compile with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms** — all **168 named declarations** in the curated axiom-audit list [`Audit.lean`](Audit.lean) depend exclusively on Lean's three standard foundational axioms `[propext, Classical.choice, Quot.sound]`.
 
 ---
 
@@ -46,7 +52,7 @@ For **every** sequence `ω : ℤ → Bool`, the packing `Sigma7Packing ω` satis
 
 ## Extension: A Repetitive (Non-Pisot Substitution) Counterexample
 
-`TorquatoStillinger/NonPisot/` (12 modules, 3,504 lines, zero `sorry`) formalizes a second,
+`TorquatoStillinger/NonPisot/` (13 modules, 4,230 lines, zero `sorry`) formalizes our primary,
 structurally stronger counterexample. The slab order is the fixed point `uSeq` of the
 **non-Pisot substitution** `σ : a ↦ abbbb, b ↦ a` (eigenvalues `λ₁,₂ = (1 ± √17)/2`, `|λ₂| > 1`):
 every finite pattern recurs with bounded gaps, so the twin boundaries are a regular structural
@@ -75,6 +81,7 @@ Proof architecture (see `notes/nonpisot_counterexample.md`):
 | `Main` | positive-density strips, box-integral lower bound, final theorems |
 | `Repetitive` | two-sided legality, uniform & linear repetitivity of `omegaSub` |
 | `PackingRepetitive` | patch transfer, Delone repetitivity of the packing, repetitive headline |
+| `BanachDensity` | uniform Banach density `ρ̄_sub ≈ 1.0442` at sharp rate `O(M^{β-1})`, Palomar witness bundle `disproof_nonPisot_banach_repetitive` |
 
 **Repetitivity** (`Repetitive`, `PackingRepetitive`): the *two-sided* sequence `omegaSub`
 (`σ²`-fixed point around the legal seed `b.a`) is proved legal (every window is a factor of some
@@ -306,11 +313,18 @@ the refined (2021) Torquato–Stillinger conjecture true. See `notes/defect_hier
 ├── Audit.lean                  # #print axioms audit (168 declarations)
 ├── comparator.json             # Palomar Comparator configuration
 ├── formalization.yaml          # Palomar metadata (v0.4)
+├── paper/                      # Companion LaTeX manuscript & compiled PDF
+│   ├── main.tex                # Main manuscript entry point
+│   ├── sections/               # 8 modular sections & appendices (01_intro .. 08_appendix_3d_proof)
+│   ├── references.bib          # Bibliography
+│   └── main.pdf                # Compiled manuscript PDF
 ├── proof.md                    # consolidated mathematical & formalization summary
 ├── scripts/verify.sh           # low-memory sequential build, hygiene & axiom check
-├── scripts/gen/                # sympy generators for the 3D closed-form certificates
+├── scripts/verify_paper_lean_refs.py # static Lean–TeX cross-reference & ledger checker
+├── scripts/gen/                # generators for the 3D closed-form certificates
 ├── notes/                      # paper-style proofs and historical work log (notes/WORKLOG.md)
 ├── experiments/                # numerical checks and 3D computer-assisted certificates (Python)
+├── CITATION.cff, .zenodo.json  # citation & Zenodo archival metadata
 ├── lakefile.toml, lake-manifest.json, lean-toolchain   # Lean 4 v4.36.0, Mathlib, -M 7168
 └── LICENSE
 ```
@@ -354,6 +368,13 @@ This repository is laid out as a [Palomar](https://palomar-registry.org) submiss
 
 All Lean sources use the module system (`module` / `public import` / `@[expose] public section`).
 
-Not part of the compared statements:
-- the 3D laminate results (formalized);
-- the computer-assisted 3D jamming certificates under `experiments/` (Python interval arithmetic, not formalized).
+Not part of the compared statements (`Challenge.lean` / `comparator.json`):
+- the explicit quantitative values `ρ̄_sub ≈ 1.0442`, `O(M^{β-1})` Banach density rate, and `σ²(R_j) ≍ R_j^{2+2β}` variance order (formalized in `NonPisot/`, audited in `Audit.lean`);
+- finite-periodic torus DTSC strict jamming, the `ω_run` (`Ω(R⁴)`) and stationary bi-infinite Bernoulli (`StationaryBernoulli.lean`, `Ω(R³)`) counterexamples, 2D Pisot/critical regime witnesses, local indistinguishability, Kendall's bound, the discrete large sieve, and all 3D laminate results including `Laminate3DGeneric/` (all formalized in `TorquatoStillinger/` and covered in the 168-declaration audit list `Audit.lean`);
+- the computer-assisted 3D `Σ7`-twist FCC geometric existence/jamming/saturation certificates under `experiments/` (outward-rounded Python interval arithmetic, not formalized in Lean 4) and heuristic conjectures in `paper/main.pdf`.
+
+---
+
+## Authorship & AI Transparency Statement
+
+**Zhaoting Ye** (Independent Researcher, ORCID [`0009-0006-8457-0482`](https://orcid.org/0009-0006-8457-0482)) is the sole author of this work and bears full responsibility for problem selection, strategic direction, and all scientific claims. In full transparency (matching `formalization.yaml` v0.4 and Section 6.2 of [`paper/main.pdf`](paper/main.pdf)), AI coding agents (**Claude Opus 5.5** via Claude Code and **Gemini 4 Neon** via Google Antigravity) wrote the Lean 4 definitions, statements, and proofs, carried out the supporting Python numerical and interval-arithmetic scripts, and assisted in drafting the companion manuscript under the author's direction and review. Mathematical validity of all formalized theorems rests independently on Lean 4's pure type-checking kernel (zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only), verified via Palomar Comparator (`Challenge.lean`/`Solution.lean`) and `Audit.lean`.
