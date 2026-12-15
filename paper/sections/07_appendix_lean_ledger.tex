@@ -1,0 +1,118 @@
+\section{Complete Lean~4 Axiom-Audit Ledger \tagLean}\label{app:ledger}
+
+Every declaration listed in Table~\ref{tab:palomar-surface} and Table~\ref{tab:audit-ledger} resides under namespace \texttt{TorquatoStillinger} (prefix omitted in Table~\ref{tab:audit-ledger} for readability) and compiles in Lean~4 (\texttt{v4.36.0} + Mathlib4) with zero \texttt{sorry}, zero \texttt{native\_decide}, and sole foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+Note that \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} appears in both tables (it is exported directly from \leanmod{StrongJamming.lean} and audited in \leanmod{Audit.lean}), whereas the first two compared theorems of Table~\ref{tab:palomar-surface} reside in \leanmod{Solution.lean} as immediate corollaries of the 130 library declarations in Table~\ref{tab:audit-ledger}.
+
+\begin{table}[h]
+\centering
+\small
+\caption{The three Palomar compared theorems audited by Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} \tagLean.}
+\label{tab:palomar-surface}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{8.2cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.2cm} @{}}
+\toprule
+\textbf{Compared theorem (\texttt{TorquatoStillinger.*})} & \textbf{Proved in} & \textbf{Paper reference} \\
+\midrule
+\leanid{exists_strictlyJammed_saturated_not_hyperuniform} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:euclidean} \\
+\leanid{original_torquato_stillinger_conjecture_false} & \leanmod{Solution.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:euclidean} \\
+\leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} & \leanmod{StrongJamming.lean} & Sec.~\ref{sec:defs}, Thm.~\ref{thm:strong-jamming} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\small
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{9.1cm} @{}}
+\caption{Grouped ledger of all 130 declarations checked by \texttt{\#print axioms} in \leanmod{Audit.lean} \tagLean. Every identifier is verified statically against the Lean sources by \leanmod{scripts/verify_paper_lean_refs.py}.}
+\label{tab:audit-ledger}\\
+\toprule
+\textbf{Thematic group (count)} & \textbf{Modules} & \textbf{Audited declarations (under \texttt{TorquatoStillinger.*})} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Thematic group (count)} & \textbf{Modules} & \textbf{Audited declarations (under \texttt{TorquatoStillinger.*})} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\footnotesize\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+Packing \& uniform saturation (6) &
+\leanmod{Packing}, \leanmod{Saturation} &
+\leanid{sitePos_distSq_ge_one}, \leanid{sitePos_injective}, \leanid{sigma7_isSpherePacking}, \leanid{sigma7_infinite}, \leanid{sigma7_isUniformlySaturated}, \leanid{sigma7_isSaturated} \\[4pt]
+
+Positive isotropic self-stress (2) &
+\leanmod{Stress} &
+\leanid{equilibrium_at_site}, \leanid{block_stress_isotropic} \\[4pt]
+
+Local, collective, global jamming (6) &
+\leanmod{Jamming} &
+\leanid{sigma7_locallyJammed}, \leanid{sigma7_barRigid}, \leanid{sigma7_collectivelyJammed}, \leanid{sigma7_globallyStrictlyJammed}, \leanid{sigma7_strictlyJammed}, \leanid{sigma7_strictlyJammed_of_curve} \\[4pt]
+
+Strong jamming obstruction (1) &
+\leanmod{StrongJamming} &
+\leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated} \\[4pt]
+
+Deterministic $\Omega(R^4)$ \& Bernoulli $\Omega(R^3)$ (7) &
+\leanmod{NonHyperuniform} &
+\leanid{ballCount_pure_region}, \leanid{omega_run_variance_lower_bound}, \leanid{omega_run_has_uniform_density}, \leanid{omega_run_not_hyperuniform}, \leanid{boolCube_var_ge}, \leanid{bernoulli_ensemble_var_ge_cubic}, \leanid{bernoulli_ensemble_not_hyperuniform} \\[4pt]
+
+Core 2D headline theorems (4) &
+\leanmod{Main} &
+\leanid{sigma7_family_strictlyJammed_and_saturated}, \leanid{disproof_original_torquato_stillinger_deterministic}, \leanid{disproof_original_torquato_stillinger_euclidean}, \leanid{disproof_original_torquato_stillinger_random} \\[4pt]
+
+Non-Pisot $abbbb/a$ counterexample (11) &
+\leanmod{NonPisot/*} &
+\leanid{wsum_psi_substN}, \leanid{strict_prefix_bound}, \leanid{ballCount_rows}, \leanid{block_reduction}, \leanid{word_abel}, \leanid{certPlus}, \leanid{certMinus}, \leanid{count_on_window}, \leanid{omegaSub_variance_lower_bound}, \leanid{omegaSub_not_hyperuniform}, \leanid{disproof_nonPisot_substitution} \\[4pt]
+
+Two-sided \& Delone repetitivity (4) &
+\leanmod{NonPisot/Repetitive}, \leanmod{PackingRepetitive} &
+\leanid{omegaSub_legal}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}, \leanid{disproof_nonPisot_repetitive} \\[4pt]
+
+Pisot criterion, instances \& locality (15) &
+\leanmod{Pisot/VdC}--\leanmod{Local} &
+\leanid{vdc1}, \leanid{pairCorr_bound}, \leanid{ballCount_eq_rows}, \leanid{horizontal_bound}, \leanid{vertical_oR}, \leanid{hyperuniform_of_vertHyp}, \leanid{periodic_hyperuniform}, \leanid{thueMorse_hyperuniform}, \leanid{hyperuniform_of_bounded_uniform}, \leanid{qF_limit}, \leanid{SF_bounded}, \leanid{SF_uniform}, \leanid{fibonacci_hyperuniform}, \leanid{periodic_laminate_hyperuniform}, \leanid{local_indistinguishability} \\[4pt]
+
+Critical $|\lambda_2|=1$ lower bound (5) &
+\leanmod{Pisot/PeriodDoubling}--\leanmod{PDMain} &
+\leanid{bcnt_disc}, \leanid{pd_gap_identity}, \leanid{pd_gap_bound}, \leanid{var_lower}, \leanid{periodDoubling_not_hyperuniform} \\[4pt]
+
+Exact variance orders (4) &
+\leanmod{Pisot/VarUpper}, \leanmod{NonPisotOrder}, \leanmod{PDOrder} &
+\leanid{var_upper}, \leanid{nonPisot_variance_upper}, \leanid{nonPisot_variance_order}, \leanid{periodDoubling_variance_upper} \\[4pt]
+
+Critical exact order $\sigma^2 \asymp R^2$ (8) &
+\leanmod{Pisot/BVRiemann}, \leanmod{PDSharp*} &
+\leanid{riemann_mono}, \leanid{level_sum_bound}, \leanid{JJ_step}, \leanid{EE_bound}, \leanid{pd_main_bound}, \leanid{pd_variance_lower_seq}, \leanid{periodDoubling_variance_sharp}, \leanid{periodDoubling_variance_order} \\[4pt]
+
+Pisot rates $O(R^{3/2})$ \& $O(R^{3/2}\log^2 R)$ (10) &
+\leanmod{Pisot/PisotRate*}, \leanmod{FibRate} &
+\leanid{var_upper_eps}, \leanid{vertical_rate}, \leanid{var_rate_of_vertHypQ}, \leanid{periodic_variance_rate}, \leanid{thueMorse_variance_rate}, \leanid{pre_bound}, \leanid{SF_window_log}, \leanid{vertical_rate_log}, \leanid{var_rate_log}, \leanid{fibonacci_variance_rate} \\[4pt]
+
+3D Pisot $a^5b/ab$ non-HU (9) &
+\leanmod{Laminate3D/*} &
+\leanid{mom_closed}, \leanid{window_diff}, \leanid{integral_G_eq_Hpw}, \leanid{occurrence_window}, \leanid{vert_box_lower}, \leanid{plane_bound}, \leanid{ballCount3_eq_planes}, \leanid{boxVar3_lower}, \leanid{lam3D_not_hyperuniform} \\[4pt]
+
+Kendall $O(\rho)$ crystal bound (16) &
+\leanmod{Kendall/*}, \leanmod{PlaneKendall} &
+\leanid{chiC_bound}, \leanid{double_C_bound}, \leanid{unfold1}, \leanid{unfold2}, \leanid{coeff_cK}, \leanid{expand_basis}, \leanid{parseval_cK}, \leanid{FK_coeff}, \leanid{ICdisk_sq_bound}, \leanid{kendall_crystal}, \leanid{ballCount_crystal}, \leanid{crystal_boxVar}, \leanid{sigma7_eq_lattice}, \leanid{sigma7_latInj}, \leanid{plane_kendall}, \leanid{plane_bound_lin} \\[4pt]
+
+3D Pisot $a^3b/ab$ non-HU (7) &
+\leanmod{Laminate3DQ2/*} &
+\leanid{Q2.mom_closed}, \leanid{Q2.window_diff}, \leanid{Q2.occurrence_window}, \leanid{Q2.window_pair}, \leanid{Q2.vert_box_lower}, \leanid{Q2.boxVar3_lower}, \leanid{Q2.lam3D_not_hyperuniform} \\[4pt]
+
+Large sieve 2D \& 3D (4) &
+\leanmod{Kendall/LargeSieve}, \leanmod{HorizLS}, \leanmod{Ball3}, \leanmod{Horiz3} &
+\leanid{large_sieve}, \leanid{horiz_crystal}, \leanid{ball3_ft_bound}, \leanid{horiz3_torus} \\[4pt]
+
+3D Thue--Morse HU (6) &
+\leanmod{Laminate3DTM/*} &
+\leanid{TM3.lattice_G}, \leanid{TM3.vert_TM}, \leanid{TM3.H1}, \leanid{TM3.H2}, \leanid{TM3.boxVar3_TM_le}, \leanid{TM3.lam3D_TM_hyperuniform} \\[4pt]
+
+3D general criterion \& Fibonacci HU (5) &
+\leanmod{Laminate3DGen/*} &
+\leanid{Gen3.boxVar3_le}, \leanid{Gen3.isHyperuniform3_of_vertical}, \leanid{Gen3.lam3D_TM_hyperuniform'}, \leanid{Gen3.vert_gen}, \leanid{Gen3.fib3D_hyperuniform} \\
+\end{longtable}
+}

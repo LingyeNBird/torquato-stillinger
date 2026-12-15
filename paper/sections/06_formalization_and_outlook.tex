@@ -1,0 +1,71 @@
+\section{Formalization Architecture, Verification, and Open Problems}\label{sec:formal}
+
+\subsection{Lean~4 architecture, Palomar audit, and reproducibility}
+
+All \tagLean\ results in this article are formalized in Lean~4 (\texttt{v4.36.0})~\cite{moura2021} built on Mathlib4~\cite{mathlib2020}, using Lean's module system (\texttt{module}, \texttt{public import}, \texttt{@[expose] public section}).
+Table~\ref{tab:repo-stats} summarizes the repository footprint: 93 library modules totaling 33,352 lines of Lean code under \leanmod{TorquatoStillinger/}, together with the root export \leanmod{TorquatoStillinger.lean}, the Palomar statement surface \leanmod{Challenge.lean}, the proof export \leanmod{Solution.lean}, and the axiom-audit driver \leanmod{Audit.lean}.
+The largest single module is \leanmod{TorquatoStillinger/Jamming.lean} (4,009 lines), reflecting the quantitative finite-box rigidity and telescoping analysis needed for global strict jamming.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Module and line-count inventory of \leanmod{TorquatoStillinger/} \tagLean\ (Lean~4 \texttt{v4.36.0} + Mathlib4). Every declaration compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.}
+\label{tab:repo-stats}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.3cm} r r >{\raggedright\arraybackslash}p{8.2cm} @{}}
+\toprule
+\textbf{Subsystem} & \textbf{Mod.} & \textbf{Lines} & \textbf{Principal mathematical content} \\
+\midrule
+Core 2D (\leanmod{Defs}--\leanmod{Main}, \leanmod{StrongJamming}) & 9 & 10{,}017 & $\Sigma 7$ family, saturation, stress, jamming, $\Omega(R^4)$, $\Omega(R^3)$ \\
+\leanmod{NonPisot/} & 12 & 3{,}504 & $abbbb/a$ counterexample, rational certs, linear repetitivity \\
+\leanmod{Pisot/} & 33 & 8{,}822 & $(B)+(U)$ criterion, periodic/TM/Fib, PD $\sigma^2 \asymp R^2$, locality \\
+\leanmod{Kendall/} & 12 & 4{,}315 & Kendall $O(\rho)$ crystal bound, large sieve ($O(R)$ / $O(R^2)$) \\
+\leanmod{Laminate3D/} & 10 & 2{,}139 & 3D Pisot $a^5b/ab$ non-hyperuniformity ($\Omega(R^{3.67})$) \\
+\leanmod{Laminate3DQ2/} & 7 & 1{,}414 & 3D Pisot $a^3b/ab$ non-hyperuniformity ($\Omega(R^{3.13})$) \\
+\leanmod{Laminate3DTM/} & 4 & 1{,}558 & 3D Thue--Morse hyperuniformity ($O(R^2)$) \\
+\leanmod{Laminate3DGen/} & 6 & 1{,}583 & General 3D vertical criterion and Fibonacci hyperuniformity \\
+\midrule
+\textbf{Total library} & \textbf{93} & \textbf{33{,}352} & \textbf{130 audited declarations in \leanmod{Audit.lean}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Pure-kernel verification and Palomar Comparator.}
+Across the entire repository there are zero \texttt{sorry} placeholders, zero uses of \texttt{native\_decide} (avoiding trusting compiled code evaluation), and zero custom axioms.
+Running \leanmod{Audit.lean} confirms that every one of the 130 audited declarations prints exclusively
+\[
+  \texttt{depends on axioms: [propext, Classical.choice, Quot.sound]}.
+\]
+For independent registry verification, \leanmod{Challenge.lean} imports Mathlib only, copies the core definitions verbatim, and states the three compared theorems of Section~\ref{sec:defs} with \texttt{sorry}; \leanmod{Solution.lean} discharges all three theorems from \leanmod{TorquatoStillinger/}, and \leanmod{comparator.json} specifies the Palomar Comparator configuration restricting permitted axioms to \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}.
+The entire build and audit can be reproduced sequentially on memory-constrained hardware (\texttt{-M 7168 -j 2}) via \texttt{bash scripts/verify.sh}.
+
+\paragraph{Proof-engineering techniques.}
+Four techniques kept the formalization concise and kernel-checkable without external oracles:
+(i)~explicit $\Q(\sqrt{2})$ closed forms for the 2D self-stress weights, reducing force equilibrium and exact virial isotropy to elementary algebraic identities;
+(ii)~pure kernel reduction (\texttt{decide +kernel}) for bounded-gap word occurrences and legality in \leanmod{NonPisot/};
+(iii)~script-generated \texttt{linear\_combination} certificates (\leanmod{scripts/gen/}) discharging the 3D closed-form supertile moment recursions in $\Q(\sqrt{5})$ and $\Q(\sqrt{2})$ inside Lean's kernel; and
+(iv)~a two-tier horizontal Fourier analysis that first establishes a self-contained van der Corput $O(R^{3/2})$ bound and later upgrades it to optimal $O(R)$ (2D) and $O(R^2)$ (3D) bounds via a discrete Fej\'er-square large sieve.
+
+\paragraph{Scope boundaries.}
+For complete transparency, the following items are \emph{not} formalized in Lean~4:
+(a)~the paper-proved \tagMath\ companion theorems of Sections~\ref{sec:sigma7}--\ref{sec:nonpisot} (finite-periodic DTSC torus jamming and horizontally periodic decaying-displacement jamming in Theorem~\ref{thm:periodic-dtsc}, the stationary bi-infinite Bernoulli point process in Proposition~\ref{prop:stationary-bernoulli}, and uniform Banach density of $X_{\mathrm{sub}}$ in Proposition~\ref{prop:sub-banach-density});
+(b)~the 3D $\Sigma 7$-twist FCC CSL-periodic jamming certificates and generic-block non-hyperuniformity proof of Section~\ref{sec:3dca} and Appendix~\ref{app:3d-proof} (status \tagCA+\tagMath, reproducible via \leanmod{experiments/certify.py}, \leanmod{cert\_R1.py}--\leanmod{cert\_R4.py}, \leanmod{cert\_R2b.py}, and \leanmod{symbolic\_window.py});
+(c)~the general non-degenerate two-letter 2D substitution dichotomy (Conjecture~\ref{conj:2d-dichotomy}, status \tagHeur) beyond the formalized regime witnesses;
+(d)~the dimension-uniform scaling law of Section~\ref{sec:heur} (status \tagHeur+\tagNum); and
+(e)~the classical dynamical-systems implication from linear repetitivity to unique ergodicity~\cite{durand2000,lagarias2003} and the pure-point-spectrum citations~\cite{barge2002,hollander2003,clark2003}.
+
+\subsection{AI-assistance disclosure}
+
+In accordance with the provenance metadata in \leanmod{formalization.yaml} (schema \texttt{v0.4}), all Lean~4 definitions, theorem statements, proofs, numerical scans, computer-assisted interval/symbolic scripts, and manuscript drafting in this project were carried out by AI coding agents (\texttt{Claude Opus 5.5} via Claude Code and \texttt{Gemini 4 Neon} via Google Antigravity) operating under the human author's (Zhaoting Ye) problem selection, high-level research direction, and review.
+The mathematical validity of every \tagLean\ theorem is established independently by Lean~4's proof-checking kernel, Palomar Comparator, and the zero-\texttt{sorry} standard-axiom audit in \leanmod{Audit.lean}; the validity of every \tagCA\ claim rests on the open-source outward-rounded interval arithmetic and exact symbolic verification scripts archived in the repository.
+
+\subsection{Open problems and outlook}
+
+Our results resolve the original Torquato--Stillinger (2003) postulate in the negative and map out the spectral phase diagram for layered packings, while raising several natural problems:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Formalizing 2D companion theorems and upgrading the Palomar witness:} Formalize Theorem~\ref{thm:periodic-dtsc} (finite-periodic torus DTSC strict jamming and decaying-displacement jamming) and Proposition~\ref{prop:sub-banach-density} (uniform Banach density of $X_{\mathrm{sub}}$) directly in Lean~4, and upgrade the Palomar statement surface to witness the disproof with $X_{\mathrm{sub}}$ under uniform Banach density.
+\item \textbf{Formalizing 3D generic-block non-hyperuniformity:} Parametrize \leanmod{Laminate3D/} by arbitrary block heights $(\ell_a, \ell_b)$ and finitely many CSL-translate planes per block so that Theorem~\ref{thm:3d-ca}(3) and Appendix~\ref{app:3d-proof} are verified directly inside Lean~4.
+\item \textbf{Kernel-checked 3D jamming and Bloch-wave stability:} Develop certified interval arithmetic and Krawczyk existence inside Lean~4 (without \texttt{native\_decide}) to upgrade the \tagCA\ 3D $\Sigma 7$-twist FCC packings of Section~\ref{sec:3dca} to \tagLean, and investigate non-CSL-periodic finite-cluster collective jamming and Bloch-wave flexes for the 3D $\Sigma 7$-twist family.
+\item \textbf{General 2D substitution conjecture and sharp $O(R)$ rates:} Prove Conjecture~\ref{conj:2d-dichotomy} across arbitrary non-degenerate primitive two-letter substitutions (incorporating Adamczewski's~\cite{adamczewski2003} discrepancy trichotomy at $|\lambda_2| = 1$), and close the gap between our proved $O(R^{3/2})$ / $O(R^{3/2}\log^2 R)$ upper bounds and the empirically observed $\sigma^2(R) \approx R$ scaling for Thue--Morse and Fibonacci laminates by improving the vertical second-order estimate to $O(\sqrt{R})$.
+\item \textbf{Testing global ``defect-free'' hypotheses:} Determine whether \emph{bounded displacement from a periodic structure plus unique ergodicity}---which separates hyperuniform from non-hyperuniform states inside the $\Sigma 7$ family---suffices to validate Torquato's refined conjecture~\cite{torquato2018physrep,torquato2021} for general strictly jammed packings beyond laminates.
+\item \textbf{Higher-dimensional jammed interface units:} Construct a gluable strictly jammed interface unit in $d = 4$ (for example, $D_4$ lattice slabs joined across a 3D coincidence-site twist boundary) and prove the dimension-uniform law~\eqref{eq:dim-law} rigorously via the $d$-dimensional large sieve.
+\end{enumerate}

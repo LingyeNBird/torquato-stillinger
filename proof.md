@@ -232,7 +232,7 @@ verbatim into `Challenge.lean`.
 ### 3.5 Non-hyperuniformity (`NonHyperuniform.lean`, `Main.lean`)
 - **Deterministic order** ω_run(n) = [r² + r ≤ |n|] with r = ⌊√|n|⌋. This gives alternating pure
   A-runs [r², r²+r) and pure B-runs [r²+r, (r+1)²).
-  - **[Lean]** uniform global density ρ̄ = 30/(L(h_A + h_B)) ≈ 1.0403;
+  - **[Lean]** centered-box density ρ̄ = 30/(L(h_A + h_B)) ≈ 1.0398;
   - **[Lean]** for all R ≥ 4000, every μ and all large M: boxSpatialVar ≥ R⁴/100000.
 
   Idea: inside long runs, windows of radius R sit in pure-A or pure-B regions with densities

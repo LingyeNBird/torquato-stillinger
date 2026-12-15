@@ -1,0 +1,131 @@
+\section{Introduction}\label{sec:intro}
+
+\subsection{Hyperuniformity, jamming, and the Torquato--Stillinger postulate}
+
+A point configuration $X \subset \R^d$ of positive uniform number density $\bar\rho$ is \emph{hyperuniform} if the variance $\sigma^2(R)$ of the number of points falling inside a spherical observation window of radius $R$ grows strictly slower than the window volume $\operatorname{vol}(B_R) \propto R^d$, that is, $\sigma^2(R) = o(R^d)$ as $R \to \infty$ (equivalently, in reciprocal space, the static structure factor satisfies $S(\mathbf{k}) \to 0$ as $|\mathbf{k}| \to 0$)~\cite{torquato2003,torquato2018physrep}.
+Crystals, many quasicrystals, and certain stealthy or disordered point processes satisfy $\sigma^2(R) = O(R^{d-1})$ (surface-area scaling), whereas typical Poissonian or liquid-like configurations exhibit volume-scaling fluctuations $\sigma^2(R) \asymp R^d$.
+
+In parallel, the mechanical stability of hard-sphere packings is organized by the three-tier jamming hierarchy introduced by Torquato and Stillinger~\cite{torquato2001,torquato2010rmp} and formulated algebraically via linear programming by Donev, Torquato, Stillinger, and Connelly~\cite{donev2004}: a packing is \emph{locally jammed} if no single sphere can translate while all others remain fixed (zero rattlers); \emph{collectively jammed} if no finite subset can move simultaneously while the complement is fixed; and \emph{strictly jammed} if, in addition, no nontrivial (non-rigid-body) volume-nonincreasing macroscopic deformation of the boundary together with microscopic particle rearrangements preserves non-overlap.
+A packing is \emph{saturated} if no additional sphere of the same diameter can be inserted anywhere without overlap.
+
+Motivated by the interplay between long-range structural rigidity and density fluctuations, Torquato and Stillinger~\cite{torquato2003} postulated---in a statement subsequently restated and popularized in~\cite{torquato2010rmp,zachary2011,torquato2018physrep}---that \emph{every strictly jammed, saturated infinite packing of identical spheres in $\R^d$ is hyperuniform}.
+No dimension restriction was imposed in~\cite{torquato2003}, and explicit examples in both $d = 2$ (the triangular lattice) and $d = 3$ (the face-centered cubic lattice) were discussed.
+Subsequent reviews~\cite{torquato2010rmp,torquato2018physrep,torquato2018jcp} restated the postulate as an open conjecture and noted that no rigorous counterexample was known.
+In later discussions, Torquato~\cite{torquato2018physrep,torquato2021} refined the postulate to restrict attention to \emph{defect-free} strictly jammed packings, remarking that saturation alone might not exclude structural defects such as vacancies, dislocations, or grain boundaries; however, ``defect-free'' was left mathematically undefined and no rigorous counterexample to the original postulate was constructed.
+
+Related work has explored several adjacent regimes.
+Godfrey and Moore~\cite{godfrey2018} gave a general statistical-mechanical argument linking extensive configurational complexity $\Sigma(\rho)$ of amorphous hard-sphere packings to non-hyperuniformity ($S(\mathbf{k} \to \mathbf{0}) > 0$), confirming their relation explicitly on an exactly solvable quasi-one-dimensional narrow-channel hard-disk model; their argument is physical rather than a rigorous proof for infinite packings in $\R^d$.
+Numerical studies of maximally random jammed (MRJ) packings~\cite{atkinson2016} investigate amorphous disordered states without proving strict jamming in infinite volume.
+In the theory of aperiodic order, O\u{g}uz, Socolar, Steinhardt, and Torquato~\cite{oguz2019} proposed (via scaling arguments and numerical evidence, with exact derivations in special classes) the spectral hyperuniformity threshold $|\lambda_2| < \sqrt{\lambda_1}$ for one-dimensional substitution tilings, and Roca Gonz\'alez~\cite{roca2023} established rigorous sufficient conditions for self-similar substitution point processes in $d \in \{1,2\}$; neither study treats layered jammed sphere packings.
+To our knowledge (based on literature searches through December 2026), the $\Sigma 7$ twin-slab packings developed in the present work provide the first rigorous counterexamples to the original Torquato--Stillinger (2003) postulate.
+
+\subsection{Epistemic firewall and Palomar alignment}
+
+Because this article integrates machine-checked Lean~4 proofs, rigorous non-formalized paper proofs, computer-assisted interval and symbolic certificates in $\R^3$, numerical scaling tests, and heuristic scaling laws, every formal theorem, table, and conjecture carries a primary status tag drawn from five verification tiers (summary items and composite figures aggregating multiple results display the tags of their constituent claims):
+\begin{center}
+\small
+\begin{tabular}{@{}lp{11.6cm}@{}}
+\toprule
+\textbf{Tag} & \textbf{Verification standard} \\
+\midrule
+\tagLean & Machine-checked in Lean~4 (\texttt{v4.36.0} + Mathlib4), listed in \leanmod{Audit.lean} (130 declarations, zero \texttt{sorry}, zero \texttt{native\_decide}), depending solely on \texttt{[propext, Classical.choice, Quot.sound]}. \\
+\tagMath & Rigorous mathematical proof presented in this paper (building on \tagLean\ ingredients where stated); not formalized in Lean~4. \\
+\tagCA & Rigorous computer-assisted proof combining outward-rounded interval arithmetic (\texttt{mpmath.iv}) or exact symbolic algebra (\texttt{sympy}) with a mathematical argument; not formalized in Lean~4. \\
+\tagNum & Empirical numerical computation supporting scaling exponents or parameter scans. \\
+\tagHeur & Heuristic scaling derivation or open conjecture. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In addition, our Lean repository is structured for independent audit via the Palomar Registry (\leanmod{Challenge.lean}, \leanmod{Solution.lean}, \leanmod{comparator.json}, \leanmod{formalization.yaml}).
+The Mathlib-only statement surface \leanmod{Challenge.lean} isolates exactly three compared theorems under namespace \texttt{TorquatoStillinger}:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt,topsep=3pt]
+\item \leanid{exists_strictlyJammed_saturated_not_hyperuniform},
+\item \leanid{original_torquato_stillinger_conjecture_false}, and
+\item \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated}.
+\end{itemize}
+The third compared theorem is exported directly from \leanmod{TorquatoStillinger/StrongJamming.lean} and appears among the 130 declarations audited in \leanmod{Audit.lean}; the remaining 129 audited declarations reside in \leanmod{TorquatoStillinger/} (while the first two compared theorems reside in \leanmod{Solution.lean} as immediate corollaries of the core library).
+For instance, the quantitative $\Omega(R^4)$ variance lower bound is proved in \leanmod{NonHyperuniform.lean}, whereas \leanmod{Challenge.lean} states its logical consequence $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
+
+\subsection{Summary of main contributions}
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \tagLean+\tagMath\ \textbf{Headline disproof of the original Torquato--Stillinger postulate via a linearly repetitive, uniformly dense $\Sigma 7$ packing (Sections~\ref{sec:sigma7}--\ref{sec:nonpisot}).}
+We construct an uncountable family \leanid{Sigma7Packing} indexed by $\omega : \Z \to \mathrm{Bool}$ of identical unit-diameter disks stacked from $\Sigma 7$ twin-boundary triangular slabs of two densities ($\rho_A \approx 1.0146$, $\rho_B \approx 1.0574$).
+Every member is infinite, uniformly saturated ($R_{\mathrm{cov}}^2 \le 3/4 < 1$), and strictly jammed (locally, collectively, and globally, plus a $C^1$ hard-sphere deformation curve corollary), certified by an explicit $\Q(\sqrt{2})$ positive isotropic self-stress \tagLean.
+Ordering the slabs by the non-Pisot substitution $a \mapsto abbbb,\; b \mapsto a$ ($|\lambda_2| \approx 1.562 > 1$) yields our primary counterexample $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$, which is linearly repetitive (constant $6250$), Delone-repetitive, and satisfies exact variance order $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ ($\beta \approx 0.474$) \tagLean, and possesses true uniform (Banach) number density $\bar\rho_{\mathrm{sub}} \approx 1.0442$ across all translated windows with explicit error $O(M^{\beta - 1})$ \tagMath.
+We also exhibit two complementary constructions within the same family: an elementary deterministic sequence \leanid[$\omega$\_run]{ω_run} with centered-box density $\bar\rho_{\mathrm{run}} \approx 1.0398$ and $\sigma^2(R) \ge 10^{-5} R^4$ ($R \ge 4000$)---whose separation and saturation properties are transported isometrically into Mathlib's \texttt{EuclideanSpace} $\R$ (\texttt{Fin 2}) and which serves as the current witness in \leanmod{Solution.lean} \tagLean---and an i.i.d.\ Bernoulli random slab construction with $\Omega(R^3)$ variance (formalized via finite-window truncations \tagLean\ and lifted to a single stationary bi-infinite point process \tagMath).
+
+\item \tagLean+\tagMath\ \textbf{Robustness of infinite-packing strict jamming and finite-periodic DTSC approximants (Sections~\ref{sec:defs}--\ref{sec:sigma7}).}
+Donev et al.~\cite{donev2004} remarked that infinite packings are mathematically delicate.
+We prove (Theorem~\ref{thm:strong-jamming}, \leanid{not_isGloballyStrictlyJammedStrong_of_isSaturated}) that strengthening global strict jamming to also force every bounded microscopic displacement $u$ to be constant is satisfied by \emph{no} saturated packing (not even the triangular lattice), justifying why the bounded-$u$ predicate constrains only the macroscopic strain $A$ \tagLean.
+To bridge directly to the finite-periodic literature, we also prove (Theorem~\ref{thm:periodic-dtsc} \tagMath) that every periodic member of \leanid{Sigma7Packing} (including periodic approximants of $X_{\mathrm{sub}}$ of arbitrarily large period) is strictly jammed in the exact, unmodified finite-periodic torus sense of Donev--Torquato--Stillinger--Connelly~\cite{donev2004}, and that every infinite member is strictly jammed against horizontally periodic, vertically decaying displacements.
+
+\item \tagLean+\tagHeur\ \textbf{2D substitution regimes and critical period doubling (Section~\ref{sec:subst}).}
+We prove a general hyperuniformity criterion from bounded discrepancy and uniform Ces\`aro means \tagLean, witnessing hyperuniformity for periodic, Thue--Morse ($\lambda_2 = 0$), and Fibonacci ($|\lambda_2| = \varphi^{-1} < 1$) laminates, while establishing exact $\sigma^2(R) \asymp R^2$ non-hyperuniformity at the critical threshold $|\lambda_2| = 1$ for period doubling ($a \mapsto ab,\; b \mapsto aa$) \tagLean.
+We note via the counterexample $a \mapsto aba,\; b \mapsto bab$ ($\lambda_2 = 1$, fixed point $(ab)^\Z$) and Adamczewski's discrepancy theorem~\cite{adamczewski2003} that $|\lambda_2| = 1$ does not automatically destroy hyperuniformity, and we formulate the general two-letter dichotomy under non-degeneracy hypotheses as Conjecture~\ref{conj:2d-dichotomy} \tagHeur.
+
+\item \tagLean\ \textbf{Patch-support locality obstruction for Torquato's refined conjecture (Section~\ref{sec:local}).}
+In \leanid{local_indistinguishability}, for every radius $\rho \ge 0$ we construct a periodic (hyperuniform) $\Sigma 7$ polytype $X_1 = \leanid{Sigma7Packing}(\omega_1)$ sharing the exact same \emph{set} of $\rho$-box patches as the non-hyperuniform repetitive packing $X_{\mathrm{sub}}$.
+Thus any bounded-radius notion of ``defect-free'' depending solely on patch support (ignoring patch frequencies) that accepts periodic $\Sigma 7$ polytypes must also accept $X_{\mathrm{sub}}$; any rescue of the refined conjecture~\cite{torquato2018physrep,torquato2021} must either forbid $\Sigma 7$ twin boundaries altogether, depend on patch frequencies, or impose a genuinely global structural hypothesis.
+
+\item \tagLean\ \textbf{Analytic tools and 3D planar laminates (Sections~\ref{sec:analytic}--\ref{sec:3dlean}).}
+We formalize Kendall's $O(\rho)$ crystal variance bound~\cite{kendall1948} and a discrete large sieve~\cite{montgomery1973} proving that horizontal lattice-point fluctuations contribute at most $O(R)$ in 2D and $O(R^2)$ in 3D for \emph{arbitrary} separated stackings.
+In $\R^3$, hyperuniformity of aligned planar laminates reduces entirely to the 1D vertical part $V = o(R^{3/2})$.
+We formalize hyperuniformity for 3D Thue--Morse and Fibonacci stackings and non-hyperuniformity for the \emph{Pisot} stackings $a^5b/ab$ ($\sigma^2 \gtrsim R^{3.67}$) and $aaab/ab$ ($\sigma^2 \gtrsim R^{3.13}$), witnessing both sides of the conjectured dimension-dependent threshold $|\lambda_2| < \lambda_1^{1-d/2}$.
+
+\item \tagHeur+\tagNum+\tagCA+\tagMath\ \textbf{Dimension-uniform law and 3D $\Sigma 7$-twist FCC packings (Sections~\ref{sec:heur}--\ref{sec:3dca}, Appendix~\ref{app:3d-proof}).}
+We derive and numerically verify across $d \in \{3,4,5\}$ (using non-integer jittered radii and unequal tile lengths for Thue--Morse) the scaling law $\sigma_{\mathrm{vert}}^2(R)/R^d \sim R^{\max(d-2+2\beta,\,-1)}$ (threshold $\beta < 1 - d/2$).
+Finally, using sequential linear programming~\cite{torquato2010slp}, Krawczyk interval inclusion~\cite{krawczyk1969}, interval stress/rigidity/saturation certificates extended to all $n \ge 3$ by middle-layer replication, and an exact symbolic cubic window identity (proved in full in Appendix~\ref{app:3d-proof}), we construct saturated sphere packings in $\R^3$ built from reconstructed $\Sigma 7$-twist FCC grain boundaries that are strictly jammed with respect to in-plane CSL-periodic, vertically decaying displacements and whose $a^5b/ab$ stacking exhibits $\Omega(R^{3.67})$ number variance.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=center, font=\scriptsize, inner sep=4.5pt, minimum height=1.18cm},
+  leanbox/.style={box, draw=leanBlue, fill=leanBlue!7},
+  palbox/.style={box, draw=leanBlue, thick, fill=leanBlue!15},
+  cabox/.style={box, draw=caAmber, dashed, fill=caAmber!10},
+  arr/.style={-{Stealth[length=2.1mm]}, semithick, draw=black!75}
+]
+  % Top row
+  \node[leanbox, text width=3.8cm] (core) at (0, 3.6)
+    {\textbf{Core 2D $\Sigma 7$ Family}\\(9 files, 10{,}017 LOC)\\Packing, Sat., Stress, Jamming};
+
+  \node[palbox, text width=3.8cm] (palomar) at (5.0, 3.6)
+    {\textbf{Palomar Surface}\\\leanmod{Challenge.lean} / \leanmod{Solution.lean}\\3 compared theorems};
+
+  \node[leanbox, text width=3.9cm] (analytic) at (10.05, 3.6)
+    {\textbf{Analytic Engine}\\\leanmod{Kendall/} (12 files, 4{,}315 LOC)\\Kendall $O(\rho)$ \& Large Sieve};
+
+  % Middle row
+  \node[leanbox, text width=3.8cm] (nonpisot) at (0, 1.35)
+    {\textbf{Non-Pisot 2D}\\\leanmod{NonPisot/} (12 files, 3{,}504 LOC)\\$abbbb/a$, Linear Repetitivity};
+
+  \node[leanbox, text width=3.8cm] (pisot) at (5.0, 1.35)
+    {\textbf{Pisot \& Critical 2D}\\\leanmod{Pisot/} (33 files, 8{,}822 LOC)\\$|\lambda_2|<1$, PD $|\lambda_2|=1$, Local Indist.};
+
+  \node[leanbox, text width=3.9cm] (lam3d) at (10.05, 1.35)
+    {\textbf{3D Planar Laminates}\\\leanmod{Laminate3D*} (27 files, 6{,}694 LOC)\\TM/Fib (HU) vs.\ $a^5b, a^3b$ (NHU)};
+
+  % Bottom row
+  \node[palbox, text width=6.1cm] (audit) at (2.4, -1.05)
+    {\textbf{Kernel Axiom Audit (\leanmod{Audit.lean})} \tagLean\\93 library modules (33{,}352 LOC) $\cdot$ 130 declarations $\cdot$ zero \texttt{sorry}};
+
+  \node[cabox, text width=6.15cm] (ca3d) at (9.4, -1.05)
+    {\textbf{3D $\Sigma 7$-Twist FCC Packings} \tagCA+\tagMath\\Krawczyk + R1--R4 certs + symbolic $D_K$\\Saturated, CSL-jammed, $\Omega(R^{3.67})$};
+
+  \draw[arr] (core) -- (palomar);
+  \draw[arr] (core) -- (nonpisot);
+  \draw[arr] (core.south east) -- (pisot.north west);
+  \draw[arr] (nonpisot) -- (pisot);
+  \draw[arr] (analytic) -- (lam3d);
+  \draw[arr] (pisot) -- (lam3d);
+  \draw[arr] (nonpisot.south) -- ++(0,-0.45) -| ([xshift=-1.6cm]audit.north);
+  \draw[arr] (pisot.south) -- ++(0,-0.45) -| ([xshift=0.5cm]audit.north);
+  \draw[arr] ([xshift=-0.9cm]lam3d.south) -- ++(0,-0.62) -| ([xshift=2.2cm]audit.north);
+  \draw[arr, dashed, draw=caAmber] ([xshift=0.4cm]lam3d.south) -- ([xshift=1.05cm]ca3d.north);
+\end{tikzpicture}
+\caption{Logical dependency map of the repository and paper. Solid blue nodes are machine-checked in Lean~4 \tagLean; the dashed amber node is proved by outward-rounded interval arithmetic and exact symbolic algebra \tagCA.}
+\label{fig:architecture}
+\end{figure}

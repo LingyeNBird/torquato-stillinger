@@ -1,0 +1,118 @@
+\section{Formal Definitions and the Audited Statement Surface}\label{sec:defs}
+
+Every predicate in this section is formalized in the core modules \leanmod{Defs.lean}, \leanmod{NonHyperuniform.lean}, and \leanmod{StrongJamming.lean} under \leanmod{TorquatoStillinger/}, and copied verbatim into the Mathlib-only Palomar statement surface \leanmod{Challenge.lean}.
+
+\subsection{Packings, saturation, and the jamming hierarchy}
+
+We represent points in the Euclidean plane as ordered pairs $p = (p_1, p_2) \in \R \times \R =: \leanid{Vec2}$, equipped with the standard inner product $\langle u, v \rangle = u_1 v_1 + u_2 v_2$, squared norm $\normSq(u) = \langle u, u \rangle$, and squared distance $\distSq(u, v) = \normSq(u - v)$.
+An explicit isometric bijection \leanid{vec2ToEuc} connects \leanid{Vec2} to Mathlib's \texttt{EuclideanSpace} $\R$ (\texttt{Fin 2}) (Theorem~\ref{thm:euclidean}).
+A $2 \times 2$ real matrix $A = (a_{ij}) \in \leanid{Mat2}$ has trace $\tr(A) = a_{11} + a_{22}$ and is \emph{skew-symmetric} (\leanid{Mat2.isSkewSymm}) if $a_{11} = a_{22} = 0$ and $a_{12} + a_{21} = 0$, i.e., $A + A^\top = 0$ (an infinitesimal rigid rotation in $\mathfrak{so}(2)$).
+
+\begin{definition}[Packing and saturation \tagLean]\label{def:packing}
+Let $X \subseteq \R^2$ be a set of centers of identical disks of unit diameter (radius $1/2$).
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $X$ is a \emph{unit-diameter sphere packing} (\leanid{IsSpherePacking}) if $\distSq(p, q) \ge 1$ for all distinct $p, q \in X$.
+\item $X$ is \emph{saturated} (\leanid{IsSaturated}) if for every $x \in \R^2$ there exists $p \in X$ with $\distSq(x, p) < 1$ (no additional unit-diameter disk fits anywhere without overlap).
+\item $X$ is \emph{uniformly saturated} (\leanid{IsUniformlySaturated}) if there exists $\rho < 1$ such that every $x \in \R^2$ satisfies $\distSq(x, p) \le \rho$ for some $p \in X$ (covering radius $\le \sqrt{\max(\rho, 0)} < 1$).
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Contacts, flexes, and strict jamming \tagLean]\label{def:jamming}
+Let $X \subseteq \R^2$.
+Two centers $p, q \in X$ form a \emph{contact} (\leanid{IsContact}) if $\distSq(p, q) = 1$.
+A displacement field $v : \R^2 \to \R^2$ is an \emph{infinitesimal flex} of $X$ (\leanid{IsInfinitesimalFlex}) if
+\begin{equation}\label{eq:flex}
+  \langle q - p,\, v(q) - v(p) \rangle \ge 0 \qquad \text{for every contact } (p, q) \text{ of } X,
+\end{equation}
+meaning no contact distance shrinks to first order.
+Following the Donev--Torquato--Stillinger--Connelly hierarchy~\cite{donev2004}:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $X$ is \emph{locally jammed} (\leanid{IsLocallyJammed}, zero rattlers) if for every $p \in X$ and $w \in \R^2$, the condition $\langle p - q, w \rangle \ge 0$ for all contacts $q$ of $p$ implies $w = 0$.
+\item $X$ is \emph{collectively jammed} (\leanid{IsCollectivelyJammed}) if every infinitesimal flex $v$ supported on a finite subset $F \subset \R^2$ (i.e., $v(p) = 0$ for $p \in X \setminus F$) vanishes identically on $X$.
+\item $X$ is \emph{globally strictly jammed} (\leanid{IsGloballyStrictlyJammed}) if whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is uniformly bounded on $X$ ($\sup_{p \in X} \normSq(u(p)) \le M$), and $v(p) = A p + u(p)$ is an infinitesimal flex of $X$, necessarily $A + A^\top = 0$.
+\item $X$ is \emph{strictly jammed} (\leanid{IsStrictlyJammed}) if it satisfies all three conditions simultaneously.
+\end{enumerate}
+\end{definition}
+
+\subsection{Deterministic spatial number variance and hyperuniformity}
+
+For $x \in \R^2$ and $R \ge 0$, let $B(x, R) = \{p \in \R^2 : \distSq(p, x) \le R^2\}$ (\leanid{closedDisk}) and let $N_X(x, R) = |X \cap B(x, R)|$ (\leanid{ballCount}).
+Given a box half-width $M > 0$ and a candidate mean $\mu \in \R$, the \emph{box-averaged spatial number variance} (\leanid{boxSpatialVar}) is
+\begin{equation}\label{eq:boxvar}
+  \sigma^2_M(X; R, \mu) := \frac{1}{(2M)^2} \int_{[-M,M]^2} \bigl(N_X(x, R) - \mu\bigr)^2\,dx.
+\end{equation}
+
+\begin{definition}[Deterministic hyperuniformity \tagLean]\label{def:hu}
+A point set $X \subseteq \R^2$ is \emph{deterministically hyperuniform} (\leanid{IsHyperuniformDeterministic}) if there exists a mean function $\mu : \R \to \R$ such that for every $\varepsilon > 0$ there exists $R_0 \in \R$ such that for every $R \ge R_0$ and every $M_0 \in \R$, there exists $M \ge M_0$ satisfying
+\begin{equation}\label{eq:hu}
+  \sigma^2_M(X; R, \mu(R)) \le \varepsilon R^2.
+\end{equation}
+\end{definition}
+
+Note the quantifier strength of Definition~\ref{def:hu}: it averages over origin-centered squares $[-M, M]^2$ and requires only the existence of arbitrarily large $M \ge M_0$ (rather than all $M \ge M_0$).
+For \emph{negative} results, this makes establishing $\neg$\,\leanid{IsHyperuniformDeterministic}$(X)$ strictly stronger: one must prove that for \emph{every} candidate function $\mu(R)$, there exist $\varepsilon > 0$ and arbitrarily large radii $R$ for which $\sigma^2_M(X; R, \mu(R)) > \varepsilon R^2$ for \emph{all} sufficiently large boxes $M \ge M_0$.
+Conversely, we note candidly that qualitative positive statements for \leanid{IsHyperuniformDeterministic} (such as \leanid{hyperuniform_of_bounded_uniform} and \leanid{periodic_laminate_hyperuniform}) hold formally in this weaker $\exists M \ge M_0$ centered-box sense; however, every quantitative positive rate theorem (\leanid{periodic_variance_rate}, \leanid{thueMorse_variance_rate}, \leanid{fibonacci_variance_rate}, \leanid{crystal_boxVar}, \leanid{plane_kendall}) proves the stronger $\forall M \ge M_1$ centered-box upper bound (and for periodic crystals, Kendall's theorem applies uniformly over all shifted period cells).
+Moreover, Definition~\ref{def:hu} encodes the modern weak condition $\sigma^2(R) = o(R^d)$ rather than the stricter surface-area scaling $\sigma^2(R) = O(R^{d-1})$ used in~\cite{torquato2003}.
+Since our counterexamples achieve $\sigma^2(R_j) \asymp R_j^{2+2\beta}$ ($\beta > 0$) or $\sigma^2(R) \gtrsim R^4$, they refute both the original 2003 formulation and the modern $o(R^d)$ definition simultaneously.
+
+We also distinguish carefully between two notions of asymptotic number density for a point set $X \subseteq \R^2$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{Centered-box density}: the limit $\lim_{M \to \infty} |X \cap [-M, M]^2| / (2M)^2 = \bar\rho$ over origin-centered squares.
+\item \emph{Uniform (Banach) density}: the translation-uniform limit
+\begin{equation}\label{eq:banach-density}
+  \lim_{M \to \infty} \sup_{x \in \R^2} \left| \frac{|X \cap (x + [-M, M]^2)|}{(2M)^2} - \bar\rho \right| = 0.
+\end{equation}
+\end{itemize}
+Centered-box density alone does not prevent macroscopic phase separation (for instance, joining two half-planes of unequal crystal density across $y = 0$ still has a centered-box density); statistical homogeneity in hyperuniformity theory normally requires at least uniform Banach density~\eqref{eq:banach-density}.
+As shown in Section~\ref{sec:nonpisot}, our primary counterexample $X_{\mathrm{sub}}$ satisfies the full uniform Banach density condition~\eqref{eq:banach-density} with explicit convergence rate $O(M^{\beta - 1})$.
+
+\subsection{Infinite-packing global strict jamming conventions}
+
+In finite periodic systems~\cite{donev2004,torquato2010rmp}, strict jamming rules out both non-rotational macroscopic strains and non-translational particle motions.
+When passing to an \emph{infinite} packing in $\R^2$, one might ask whether Definition~\ref{def:jamming}(3) should also require the bounded microscopic displacement $u$ to be constant on $X$.
+Define the strengthened predicate \leanid{IsGloballyStrictlyJammedStrong}$(X)$ by replacing the conclusion $A + A^\top = 0$ in Definition~\ref{def:jamming}(3) with
+\[
+  A + A^\top = 0 \quad \text{and} \quad \forall p, q \in X,\; u(p) = u(q).
+\]
+The following theorem, included directly on the Palomar statement surface \leanmod{Challenge.lean}, proves that this strengthening is vacuous.
+
+\begin{theorem}[Unsatisfiability of strong global jamming \tagLean]\label{thm:strong-jamming}
+\emph{(\leanid{TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated}.)}
+No saturated set $X \subseteq \R^2$ satisfies \leanid{IsGloballyStrictlyJammedStrong}$(X)$.
+In particular, not even the planar triangular lattice satisfies the strengthened predicate.
+\end{theorem}
+
+\begin{proof}
+Because $X$ is saturated, there exists $p_0 \in X$ with $\distSq((0,0), p_0) < 1$, and there exists $p_1 \in X$ with $\distSq((p_{0,1}, p_{0,2} + 3), p_1) < 1$.
+The latter inequality implies $|p_{1,2} - (p_{0,2} + 3)| < 1$, hence $p_{1,2} > p_{0,2}$.
+Set $A = 0$ (so $\tr(A) = 0$) and define the uniformly bounded displacement field ($\normSq(u(p)) \le 1$)
+\[
+  u(p) := \begin{cases} (0, 1) & \text{if } p_2 > p_{0,2}, \\ (0, 0) & \text{if } p_2 \le p_{0,2}. \end{cases}
+\]
+For any contact pair $(p, q)$ of $X$: if $p_2, q_2$ lie on the same side of $p_{0,2}$, then $u(q) - u(p) = 0$; if $p_2 \le p_{0,2} < q_2$, then $\langle q - p, u(q) - u(p) \rangle = q_2 - p_2 > 0$; symmetrically, if $q_2 \le p_{0,2} < p_2$, then $\langle q - p, u(q) - u(p) \rangle = -(q_2 - p_2) > 0$.
+Thus $v(p) = A p + u(p) = u(p)$ is a bounded infinitesimal flex of $X$, yet $u(p_1) = (0, 1) \ne (0, 0) = u(p_0)$.
+\end{proof}
+
+Intuitively, rigidly lifting an open half-plane across any horizontal line opens all contacts crossing the cut and leaves all other contacts unchanged.
+Three natural non-vacuous formulations of global strict jamming avoid this obstruction:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item[(i)] \emph{Bounded-displacement strain rigidity} (Definition~\ref{def:jamming}(3), used in our Lean~4 formalization in $\R^2$): allow arbitrary uniformly bounded microscopic fields $u$ and require the macroscopic strain $A$ to be skew-symmetric ($A + A^\top = 0$), while local and collective jamming rule out all finite rearrangements.
+\item[(ii)] \emph{In-plane periodic, vertically decaying displacement rigidity}: for layered packings periodic along the grain boundary, restrict to in-plane CSL-periodic displacements $u$ decaying as $|y| \to \infty$ (in 2D) or $|z| \to \infty$ (in 3D) together with a volume-nonincreasing strain ($\tr A \le 0$), and require $A + A^\top = 0$ and $u \equiv 0$ (equivalently, if $A = \varepsilon$ is restricted to symmetric strains so that rigid rotations $A + A^\top = 0$ are factored out, require $\varepsilon = 0$ and $u \equiv 0$; note that without symmetry on $A$, any skew-symmetric $A$ generates a trivial rotation $v(p) = Ap$). This is the convention proved for our 2D $\Sigma 7$ family in Theorem~\ref{thm:periodic-dtsc}(2) and certified in $\R^3$ in Section~\ref{sec:3dca}.
+\item[(iii)] \emph{Finite-periodic (torus) strict jamming of periodic approximants}: for any periodic stacking, impose exact periodic boundary conditions on a torus $\R^2/\Lambda$ with volume-nonincreasing lattice strain $\tr A \le 0$ and $\Lambda$-periodic $u$, requiring $A + A^\top = 0$ and $u \equiv c$ constant (the exact Donev--Torquato--Stillinger--Connelly definition~\cite{donev2004}; proved for all periodic 2D $\Sigma 7$ packings in Theorem~\ref{thm:periodic-dtsc}(1)).
+\end{enumerate}
+
+\subsection{Palomar compared statements}
+
+The three theorems verified by Palomar Comparator between \leanmod{Challenge.lean} and \leanmod{Solution.lean} are:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \leanid{TorquatoStillinger.exists_strictlyJammed_saturated_not_hyperuniform}: existence of an infinite, non-overlapping, uniformly saturated, saturated, strictly jammed packing $X \subseteq \R^2$ possessing a positive centered-box number density $\rho > 0$ ($\lim_{M \to \infty} |X \cap [-M,M]^2|/(2M)^2 = \rho$) with $\neg\,\leanid{IsHyperuniformDeterministic}(X)$.
+\item \leanid{TorquatoStillinger.original_torquato_stillinger_conjecture_false}: direct negation
+\begin{align*}
+  \neg\,\Bigl(\forall X \subseteq \R^2,\; &X.\mathrm{Infinite} \to \leanid{IsSpherePacking}(X) \to \leanid{IsSaturated}(X) \\
+  &\to \leanid{IsStrictlyJammed}(X) \to \leanid{IsHyperuniformDeterministic}(X)\Bigr).
+\end{align*}
+\item \leanid{TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated}: Theorem~\ref{thm:strong-jamming} above.
+\end{enumerate}
+The witness discharging (1) and (2) in \leanmod{Solution.lean} is the deterministic packing \leanid{Sigma7Packing} \leanid[$\omega$\_run]{ω_run}, whose quantitative $\Omega(R^4)$ variance lower bound is established in \leanmod{TorquatoStillinger/NonHyperuniform.lean} and bundled in \leanmod{TorquatoStillinger/Main.lean}.
+Because \leanid[$\omega$\_run]{ω_run} has centered-box density but not uniform Banach density~\eqref{eq:banach-density}, we treat our linearly repetitive, uniformly dense non-Pisot packing $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ (Section~\ref{sec:nonpisot}, also verified in \tagLean\ for strict jamming, uniform saturation, linear/Delone repetitivity, and $\neg\,\leanid{IsHyperuniformDeterministic}$) as the mathematically stronger primary counterexample of this paper.
+Because the original Torquato--Stillinger postulate~\cite{torquato2003} makes no dimension restriction, refuting it in $\R^2$ refutes the postulate as stated.

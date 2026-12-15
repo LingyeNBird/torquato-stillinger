@@ -32,8 +32,8 @@ For **every** sequence `ω : ℤ → Bool`, the packing `Sigma7Packing ω` satis
 
 1. **Deterministic Counterexample (`ω_run`, giant $\Omega(R^4)$ number variance)**:
    Define `ω_run n := decide (r * r + r ≤ n.natAbs)` with $r = \lfloor \sqrt{|n|} \rfloor$, producing alternating pure Block A runs $[r^2, r^2+r)$ and pure Block B runs $[r^2+r, (r+1)^2)$.
-   - **Uniform global density** (`omega_run_has_uniform_density`):
-     $$\lim_{M \to \infty} \frac{\lvert X \cap [-M, M]^2 \rvert}{(2M)^2} = \bar\rho = \frac{30}{L(h_A + h_B)} \approx 1.0403.$$
+   - **Centered-box density** (`omega_run_has_uniform_density`):
+     $$\lim_{M \to \infty} \frac{\lvert X \cap [-M, M]^2 \rvert}{(2M)^2} = \bar\rho = \frac{30}{L(h_A + h_B)} \approx 1.0398.$$
    - **Giant $\Omega(R^4)$ spatial number variance** (`omega_run_variance_lower_bound`, `omega_run_not_hyperuniform`): for every $R \ge 4000$ and every candidate mean $\mu \in \mathbb{R}$, there exists $M_0$ such that for all $M \ge M_0$,
      $$\frac{1}{(2M)^2}\int_{[-M, M]^2} \bigl(N(x, R) - \mu\bigr)^2\,dx \ge \frac{1}{100000}\,R^4.$$
    - Directly transported to Mathlib's `EuclideanSpace ℝ (Fin 2)` in `disproof_original_torquato_stillinger_euclidean`.

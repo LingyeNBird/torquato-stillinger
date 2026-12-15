@@ -1,0 +1,185 @@
+\section{Primary Repetitive Counterexample, 2D Substitution Regimes, and Local Indistinguishability}\label{sec:subst}
+
+As noted in Remark~\ref{rem:omega-run-caveat}, the elementary warmup \leanid[$\omega$\_run]{ω_run} of Section~\ref{sec:sigma7} contains arbitrarily long homogeneous slabs of pure Block~A and pure Block~B and therefore lacks uniform Banach density.
+We now present our \emph{primary counterexample} to the original Torquato--Stillinger postulate: a linearly repetitive, Delone-repetitive non-Pisot substitution packing $X_{\mathrm{sub}}$ whose local patterns recur at bounded gaps everywhere and whose number density converges uniformly across all translated windows.
+We then analyze the Pisot ($|\lambda_2| < 1$) and critical ($|\lambda_2| = 1$) regimes, discuss the non-degeneracy conditions needed for a general two-letter dichotomy, and establish a patch-support locality obstruction for Torquato's refined ``defect-free'' conjecture~\cite{torquato2018physrep,torquato2021}.
+
+\subsection{Primary counterexample: a linearly repetitive, uniformly dense non-Pisot packing}\label{sec:nonpisot}
+
+Consider the primitive two-letter substitution $\sigma : a \mapsto abbbb,\; b \mapsto a$, with substitution matrix $M = \bigl(\begin{smallmatrix} 1 & 1 \\ 4 & 0 \end{smallmatrix}\bigr)$ and eigenvalues
+\[
+  \lambda_1 = \frac{1 + \sqrt{17}}{2} \approx 2.5616, \qquad
+  \lambda_2 = \frac{1 - \sqrt{17}}{2} \approx -1.5616, \qquad
+  \beta := \frac{\ln|\lambda_2|}{\ln\lambda_1} \approx 0.4738 > 0.
+\]
+Because $|\lambda_2| > 1$, $\sigma$ is \emph{non-Pisot}.
+Let \leanid{omegaSub} $: \Z \to \mathrm{Bool}$ be the two-sided $\sigma^2$-fixed point seeded by the legal two-letter word $b.a$ (coding $a \mapsto \mathrm{false}$ for Block~A and $b \mapsto \mathrm{true}$ for Block~B).
+
+\begin{theorem}[Primary counterexample: repetitive non-Pisot packing and exact variance order \tagLean]\label{thm:nonpisot}
+\emph{(\leanid{disproof_nonPisot_substitution}, \leanid{disproof_nonPisot_repetitive}, \leanid{nonPisot_variance_upper}, \leanid{nonPisot_variance_order}, \leanid{omegaSub_linearly_repetitive}, \leanid{omegaSub_packing_repetitive}.)}
+The packing $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$ is infinite, non-overlapping, uniformly saturated, and strictly jammed, and satisfies:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Linear and Delone repetitivity:} Every finite factor of \leanid{omegaSub} is legal (\leanid{omegaSub_legal}), and every $n$-letter word ($n \ge 1$) recurs in every window of length $6250\,n$ (\leanid{omegaSub_linearly_repetitive}).
+Consequently, $X_{\mathrm{sub}}$ is Delone-repetitive: for every $R \ge 0$ there exists $\rho > 0$ such that every $R$-box patch of $X_{\mathrm{sub}}$ reappears as an exact translate within $\ell_\infty$-distance $\rho$ of every point of $\R^2$ (\leanid{omegaSub_packing_repetitive}).
+By standard symbolic dynamics~\cite{durand2000,lagarias2003} (cited from the literature, not formalized in Lean), linear repetitivity implies that the hull of \leanid{omegaSub} is minimal and uniquely ergodic.
+\item \textbf{Super-area variance order (all-$R$ upper bound, subsequence lower bound):}
+At the canonical mean $C(R) = \bar\lambda \pi R^2 / L$ (where $\bar\lambda = (12\lambda_1 + 72)/(\lambda_1 h_A + 4 h_B)$), there exists $C > 0$ such that for \emph{every} $j \in \N$ and \emph{every} radius $1 \le R \le 60\lambda_1^j$, $\sigma^2_M(X_{\mathrm{sub}}; R, C(R)) \le C(\lambda_1^j |\lambda_2|^j)^2$ for all sufficiently large $M$ (\leanid{nonPisot_variance_upper}); in particular, $\sigma^2_M(X_{\mathrm{sub}}; R, C(R)) = O(R^{2+2\beta})$ holds for \emph{all} $R \ge 1$ and all sufficiently large $M$.
+Along the geometric subsequence $R_j := 60\,\lambda_1^j$ (even $j \ge 20$), for \emph{every} candidate mean $\mu \in \R$ and all sufficiently large $M$,
+\begin{equation}\label{eq:nonpisot-lb}
+  \sigma^2_M(X_{\mathrm{sub}}; R_j, \mu) \ge \frac{1}{50{,}000}\left(\frac{18\,\lambda_2^j \lambda_1^j}{L}\right)^2 \asymp R_j^{2 + 2\beta} \approx R_j^{2.948},
+\end{equation}
+yielding exact two-sided order $\sigma^2_M(X_{\mathrm{sub}}; R_j, C(R_j)) \asymp R_j^{2+2\beta}$ (\leanid{nonPisot_variance_order}) and $\neg\,\leanid{IsHyperuniformDeterministic}(X_{\mathrm{sub}})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Each horizontal row of spacing $L$ contributes the chord length $G_R(t) = \frac{2}{L}\sqrt{(R^2 - t^2)_+}$ up to $\pm 1$, giving a uniform $O(R)$ reduction from 2D disk counts to a 1D vertical sum (\leanid{ballCount_rows}, \leanid{block_reduction}).
+Let $\bar\lambda = (m \cdot v_1)/(h \cdot v_1)$ be the Perron--Frobenius row density ($m_a = 12$, $m_b = 18$, $v_1 = (\lambda_1, 4)^\top$) and define the excess functional $\psi_x := m_x - \bar\lambda h_x$.
+Because $\psi \cdot v_1 = 0$ in a two-letter system, $\psi$ is an exact left $\lambda_2$-eigenvector of $M$, so every level-$j$ supertile $\sigma^j(x)$ carries exact excess $\lambda_2^j \psi_x$ (\leanid{wsum_psi_substN}), while strict prefixes inside a supertile obey the geometric bound $K_j \le |\lambda_2|^j \widetilde{K} + K_0$ (\leanid{strict_prefix_bound}).
+Discrete word-level Abel summation (\leanid{word_abel}) expresses the renormalized fluctuation at scale $R_j = 60\lambda_1^j$ as $\lambda_2^j \lambda_1^j$ times a finite profile sum minus a controllable prefix error.
+Two finite rational certificates of lengths 28 and 21 (\leanid{certPlus}, \leanid{certMinus}) produce opposite-sign window deviations exceeding the prefix error (\leanid{count_on_window}); both words lie inside $\sigma^4(a)$ and therefore occur with bounded gaps, yielding positive vertical density and~\eqref{eq:nonpisot-lb} for every candidate mean $\mu$.
+\end{proof}
+
+Crucially, unlike \leanid[$\omega$\_run]{ω_run}, $X_{\mathrm{sub}}$ satisfies the full translation-uniform (Banach) density condition~\eqref{eq:banach-density}, as follows directly from the Lean-verified window discrepancy bound \leanid{omegaSub_window_bound}.
+
+\begin{proposition}[Uniform Banach density of $X_{\mathrm{sub}}$ \tagMath]\label{prop:sub-banach-density}
+Let $\bar\rho_{\mathrm{sub}} := \bar\lambda / L = \dfrac{12\lambda_1 + 72}{L(\lambda_1 h_A + 4 h_B)} \approx 1.0442$.
+Then $X_{\mathrm{sub}}$ has uniform Banach number density $\bar\rho_{\mathrm{sub}}$ with quantitative rate
+\[
+  \sup_{x \in \R^2} \left| \frac{|X_{\mathrm{sub}} \cap (x + [-M, M]^2)|}{(2M)^2} - \bar\rho_{\mathrm{sub}} \right| = O\bigl(M^{\beta - 1}\bigr) = O\bigl(M^{-0.526}\bigr) \qquad (M \to \infty).
+\]
+\end{proposition}
+
+\begin{proof}
+Fix any $x = (x_1, x_2) \in \R^2$ and $M \ge 1$.
+Let $n_0 \in \Z$ and $n_1 \in \Z$ be the unique block indices satisfying $Y_{n_0} \le x_2 - M < Y_{n_0 + 1}$ and $Y_{n_1 - 1} \le x_2 + M < Y_{n_1}$, so that $k := n_1 - n_0$ consecutive blocks cover $[x_2 - M, x_2 + M]$ with $2M \le Y_{n_1} - Y_{n_0} \le 2M + 2 h_B$ and $k \le \lceil 2M/h_A \rceil + 2$.
+Choose the least $J \in \N$ with $k \le |\sigma^J(b)|$; since $|\sigma^J(b)| \asymp \lambda_1^J$, we have $|\lambda_2|^J = O(k^\beta) = O(M^\beta)$.
+By the Lean-verified discrepancy bound \leanid{omegaSub_window_bound},
+\begin{align*}
+  \left|\sum_{\ell = 0}^{k-1} m\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr) - \bar\lambda (Y_{n_1} - Y_{n_0})\right|
+  &= \left|\sum_{\ell = 0}^{k-1} \psi_{\bar\lambda}\bigl(\leanid{omegaSub}(n_0 + \ell)\bigr)\right| \\
+  &\le 2|\lambda_2|^{J+2} Q_0 = O(M^\beta),
+\end{align*}
+uniformly in $n_0$.
+Excluding the at most $36$ rows belonging to the two boundary blocks $n_0$ and $n_1 - 1$ changes the row count by $O(1)$, so the number of horizontal rows of $X_{\mathrm{sub}}$ intersecting $[x_2 - M, x_2 + M]$ equals $2M\bar\lambda + O(M^\beta)$ uniformly in $x_2$.
+Each horizontal row is a translate of $L\Z$ and therefore contributes $\frac{2M}{L} + O(1)$ points inside $[x_1 - M, x_1 + M]$ uniformly in $x_1$.
+Summing over all rows inside $[x_2 - M, x_2 + M]$ yields
+\[
+  \bigl|\,|X_{\mathrm{sub}} \cap (x + [-M, M]^2)| - \bar\rho_{\mathrm{sub}} (2M)^2\,\bigr| = O\bigl(M^{1 + \beta}\bigr) + O(M) = O\bigl(M^{1 + \beta}\bigr)
+\]
+uniformly in $x \in \R^2$; dividing by $(2M)^2$ gives the claimed $O(M^{\beta - 1})$ rate.
+\end{proof}
+
+\subsection{The Pisot hyperuniformity criterion ($|\lambda_2| < 1$)}\label{sec:pisot}
+
+To analyze the converse regime, decompose the disk count exactly into a vertical chord part and a horizontal sawtooth part (\leanid{ballCount_eq_rows}):
+\begin{equation}\label{eq:vert-horiz-split}
+  N_{X(\omega)}(x, R) - \mu(R) = A(x_2) + E(x), \qquad \mu(R) = \bar\lambda \int_{-R}^{R} G_R(t)\,dt = \frac{\bar\lambda \pi R^2}{L},
+\end{equation}
+where $E(x) = -\sum_{|y_r - x_2| \le R}\bigl[s(u_r + w_r) + s(w_r - u_r)\bigr]$ with sawtooth $s(t) = t - \lfloor t \rfloor - \frac{1}{2}$, $w_r = \frac{1}{2} G_R(y_r - x_2)$, and $u_r = (x_1 - a_r)/L$.
+
+\begin{theorem}[Horizontal sawtooth bound and Pisot criterion \tagLean]\label{thm:pisot}
+\emph{(\leanid{horizontal_bound}, \leanid{vertical_oR}, \leanid{hyperuniform_of_vertHyp}, \leanid{hyperuniform_of_bounded_uniform}, \leanid{periodic_hyperuniform}, \leanid{periodic_laminate_hyperuniform}, \leanid{thueMorse_hyperuniform}, \leanid{fibonacci_hyperuniform}.)}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Universal horizontal bound:} For \emph{every} slab sequence $\omega : \Z \to \mathrm{Bool}$ and every $M = N_0 L / 2 \ge R \ge 1$, the box average of $E(x)^2$ over $[-M, M]^2$ is at most $8000\, R^{3/2}$ (\leanid{horizontal_bound}), proved via the exact sawtooth pair correlation $\int_0^1 s(u) s(u+t)\,du = \frac{1}{2}\widetilde{B}_2(t)$ (\leanid{pairCorr_bound}) and a first-derivative van der Corput lemma (\leanid{vdc1}).
+(This bound is sharpened to $O(R)$ via the large sieve in Theorem~\ref{thm:largesieve}.)
+\item \textbf{Vertical $(B)+(U)$ criterion:} Let $S_n = \sum_{0 \le k < n} \psi_{\bar\lambda}(\omega(k))$ (extended naturally to $n < 0$).
+If $S_n$ is uniformly bounded (\emph{condition~(B)}) and possesses a uniform Ces\`aro mean $\bar S$ over all windows (\emph{condition~(U)}), with $\psi_{\bar\lambda}(a) \ne \psi_{\bar\lambda}(b)$, then $\sup_y |A(y)| = o(R)$ (\leanid{vertical_oR}) and $\leanid{Sigma7Packing}(\omega)$ is hyperuniform in the sense of Definition~\ref{def:hu} (\leanid{hyperuniform_of_bounded_uniform}).
+\item \textbf{Formalized Pisot instances:} The criterion applies to every periodic slab order (\leanid{periodic_laminate_hyperuniform}, including $(AB)^\Z$ in \leanid{periodic_hyperuniform}), the two-sided Thue--Morse order ($\lambda_2 = 0$, \leanid{thueMorse_hyperuniform}), and the two-sided Fibonacci substitution $a \mapsto ab,\; b \mapsto a$ ($\lambda_2 = (1-\sqrt{5})/2 \approx -0.618$, via \leanid{qF_limit}, \leanid{SF_bounded}, \leanid{SF_uniform}, \leanid{fibonacci_hyperuniform}).
+\item \textbf{Explicit rates (for all sufficiently large $M$):} Bounded second-order windows yield $\sigma^2_M(X; R, \mu(R)) \le C R^{3/2}$ for all $M \ge M_1$ for periodic $(AB)^\Z$ and Thue--Morse (\leanid{periodic_variance_rate}, \leanid{thueMorse_variance_rate}); logarithmic second-order windows (\leanid{SF_window_log}) yield $\sigma^2_M(X; R, \mu(R)) \le C R^{3/2} \log^2 R$ for all $M \ge M_1$ for Fibonacci (\leanid{fibonacci_variance_rate}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{The critical case $|\lambda_2| = 1$: period doubling and non-degeneracy}\label{sec:critical}
+
+At the boundary $|\lambda_2| = 1$, consider the two-sided \emph{period-doubling} substitution $a \mapsto ab,\; b \mapsto aa$, which has $\lambda_1 = 2$ and $\lambda_2 = -1$.
+Its slab sequence \leanid[$\omega$PD]{ωPD} is Toeplitz (limit-periodic) and has pure point diffraction, yet fails hyperuniformity.
+
+\begin{theorem}[Critical period-doubling laminate \tagLean]\label{thm:pd}
+\emph{(\leanid{periodDoubling_not_hyperuniform}, \leanid{periodDoubling_variance_sharp}, \leanid{pd_variance_lower_seq}, \leanid{periodDoubling_variance_order}.)}
+The packing $X_{\mathrm{PD}} := \leanid{Sigma7Packing}(\leanid[$\omega$PD]{ωPD})$ is not hyperuniform.
+More precisely, there exist constants $0 < c < C$ such that:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item for all $R \ge \max(2h_B, 1)$ and all sufficiently large $M$, $\sigma^2_M(X_{\mathrm{PD}}; R, \mu_{\mathrm{PD}}(R)) \le C R^2$;
+\item for every $R_0$ there exists $R \ge R_0$ (specifically along $R = 4^{N-2}$) such that for every $\mu \in \R$ and all sufficiently large $M$, $\sigma^2_M(X_{\mathrm{PD}}; R, \mu) \ge c R^2$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For the lower bound, the Toeplitz structure pairs windows shifted by $2^K$ whose slab words agree everywhere except at a single special block where $A$ flips to $B$.
+The exact vertical gap identity (\leanid{pd_gap_identity}, \leanid{pd_gap_bound}) gives a shift of $(\psi_b - \psi_a)G_R(z^*) = \Theta(R)$ up to $O(\sqrt{R}\log R)$; summing over disjoint special pairs and absorbing the $O(R^{3/2})$ horizontal sawtooth error yields $\sigma^2 \ge c R^2$ (\leanid{var_lower}, \leanid{pd_variance_lower_seq}).
+
+For the sharp upper bound without any logarithmic factor (improving direct Abel summation's $O(R^2 \log^2 R)$ in \leanid{periodDoubling_variance_upper}), we use an exact supertile recursion $J_k = J_{k+1} - E_k$ (\leanid{JJ_step}) on level-$k$ blocks of length $2^k$.
+Because the number of $b$'s in $[1, 2^k]$ equals $(2^k - (-1)^k)/3$, every supertile $\psi$-sum is uniformly bounded by $\frac{4}{3}|\psi_b - \psi_a|$ independently of $k$.
+Decomposing the shifted chord kernel monotonically (\leanid{riemann_mono}) splits each $E_k$ into a zero-mean Riemann sum plus an Abel term of size $O((1 + K - k)\sqrt{R\,2^k})$ (\leanid{EE_bound}), which sums geometrically over $k < K$ to $O(R)$ (\leanid{pd_main_bound}), giving $\sigma^2(R) = O(R^2)$.
+\end{proof}
+
+Care is required before extrapolating Table~\ref{tab:2d-regimes} to an unqualified spectral equivalence ``hyperuniform $\iff |\lambda_2| < 1$''.
+Indeed, the primitive substitution $\sigma : a \mapsto aba,\; b \mapsto bab$ has incidence matrix $\bigl(\begin{smallmatrix} 2 & 1 \\ 1 & 2 \end{smallmatrix}\bigr)$ with eigenvalues $\lambda_1 = 3$ and $\lambda_2 = 1$ ($|\lambda_2| = 1$), yet its two-sided fixed point seeded by $b.a$ is simply the periodic sequence $(ab)^\Z$, whose $\Sigma 7$ laminate is \emph{hyperuniform} by \leanid{periodic_hyperuniform}!
+More generally, Adamczewski~\cite{adamczewski2003} proved that at $|\lambda_2| = 1$ (even for non-periodic primitive substitutions), the symbolic discrepancy of a fixed point can be either bounded or logarithmically growing depending on the combinatorial cancellation structure of the substitution.
+Accordingly, we formulate the general two-letter classification as a conjecture under explicit non-degeneracy hypotheses.
+
+\begin{conjecture}[Non-degenerate 2D two-letter substitution dichotomy \tagHeur]\label{conj:2d-dichotomy}
+Let $\omega$ be a non-periodic two-sided fixed point of a primitive two-letter substitution with eigenvalues $\lambda_1 > 1$ and $\lambda_2$, ordering two $\Sigma 7$ block types of unequal density ($\psi_a \ne \psi_b$).
+Then:
+\begin{enumerate}[leftmargin=*,itemsep=1.5pt]
+\item If $|\lambda_2| < 1$ (Pisot), then $\leanid{Sigma7Packing}(\omega)$ is hyperuniform (with $\sigma^2(R) = o(R^2)$).
+\item If $|\lambda_2| > 1$ (non-Pisot), then $\leanid{Sigma7Packing}(\omega)$ is not hyperuniform, with $\sigma^2(R) \asymp R^{2 + 2\beta}$ ($\beta = \ln|\lambda_2|/\ln\lambda_1$) along scaling subsequences.
+\item If $|\lambda_2| = 1$, then $\leanid{Sigma7Packing}(\omega)$ is hyperuniform if its symbolic discrepancy $S_n$ is bounded (in the sense of~\cite{adamczewski2003}, assuming uniform Ces\`aro means), and fails hyperuniformity (typically with $\sigma^2(R) \asymp R^2$) when $S_n$ is unbounded (as for period doubling).
+\end{enumerate}
+\end{conjecture}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Formalized witnesses \tagLean\ across the three spectral regimes of 2D two-letter $\Sigma 7$ laminates; the general non-degenerate classification is Conjecture~\ref{conj:2d-dichotomy} \tagHeur. Empirical scaling \tagNum\ for all three hyperuniform witnesses is $\sigma^2(R) \approx R$. The final column compares with the 1D scaling criterion $|\lambda_2| < \sqrt{\lambda_1}$ of O\u{g}uz et al.~\cite{oguz2019}.}
+\label{tab:2d-regimes}
+\begin{tabular}{@{}clllll@{}}
+\toprule
+\textbf{Regime} & \textbf{Witness} & $|\lambda_2|$ & \textbf{2D HU?} & \textbf{Proved variance \tagLean} & \textbf{1D criterion~\cite{oguz2019}} \\
+\midrule
+$|\lambda_2| > 1$ & $a \mapsto abbbb,\; b \mapsto a$ & $1.562$ & No & $\asymp R_j^{2+2\beta}$ ($\beta \approx 0.474$) & $|\lambda_2| < \sqrt{\lambda_1}$ (pred.\ HU) \\
+$|\lambda_2| = 1$ & Period doubling ($ab/aa$) & $1$ & No & $\asymp R^2$ (exact, no log) & $1 < \sqrt{2}$ (pred.\ HU) \\
+$|\lambda_2| = 1$ & $a \mapsto aba,\; b \mapsto bab$ (per.\ $(ab)^\Z$) & $1$ & Yes & $O(R)$ (\leanid{plane_kendall}) & periodic (HU) \\
+$|\lambda_2| < 1$ & Fibonacci ($ab/a$) & $0.618$ & Yes & $O(R^{3/2}\log^2 R)$ & $|\lambda_2| < \sqrt{\lambda_1}$ (HU) \\
+$|\lambda_2| < 1$ & Thue--Morse ($ab/ba$) & $0$ & Yes & $O(R^{3/2})$ & $\lambda_2 = 0$ (HU) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:2d-regimes} highlights a sharp dimensional contrast: according to the 1D scaling criterion $|\lambda_2| < \sqrt{\lambda_1}$ proposed by O\u{g}uz et al.~\cite{oguz2019}, both $abbbb/a$ ($1.562 < \sqrt{2.562} \approx 1.601$) and period doubling ($1 < \sqrt{2}$) lie in the hyperuniform regime as 1D point sets, yet both provably fail hyperuniformity as 2D strictly jammed laminates.
+
+\subsection{Local indistinguishability and Torquato's refined conjecture}\label{sec:local}
+
+Torquato~\cite{torquato2018physrep,torquato2021} proposed refining the original postulate by restricting to \emph{defect-free} strictly jammed packings, without giving a mathematical definition of ``defect-free''.
+We do \emph{not} claim to refute that refined conjecture; rather, our results place sharp structural constraints on any local formalization of it that admits periodic twin-boundary polytypes.
+Say that $\leanid{PatchesIn}(\rho, X, X')$ holds if every $\rho$-box patch of $X$ occurs as an exact translate in $X'$.
+
+\begin{theorem}[Local indistinguishability \tagLean]\label{thm:local}
+\emph{(\leanid{local_indistinguishability}.)}
+For every radius $\rho \ge 0$, there exists a \emph{periodic} slab sequence $\omega_1 : \Z \to \mathrm{Bool}$ such that $X_1 = \leanid{Sigma7Packing}(\omega_1)$ and $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ satisfy:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Both $X_1$ and $X_{\mathrm{sub}}$ are infinite, non-overlapping, uniformly saturated, and strictly jammed;
+\item They have identical sets of $\rho$-patches: $\leanid{PatchesIn}(\rho, X_1, X_{\mathrm{sub}})$ and $\leanid{PatchesIn}(\rho, X_{\mathrm{sub}}, X_1)$;
+\item $X_1$ is hyperuniform in the sense of Definition~\ref{def:hu} (\leanid{periodic_laminate_hyperuniform}; and in fact $\sigma^2_M(X_1; R, \mu) = O(R)$ for all large $M$ since $X_1$ is a rectangular crystal, cf.\ Theorem~\ref{thm:kendall}), whereas $X_{\mathrm{sub}}$ is not (\leanid{omegaSub_not_hyperuniform}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Choose $n \in \N$ with $n h_A > 2\rho + h_B$ so any $\rho$-box lies inside $n$ consecutive blocks.
+By linear repetitivity (\leanid{omegaSub_linearly_repetitive}), every $n$-word of \leanid{omegaSub} occurs in every window of length $6250\,n$, and there exists $q \ge 6250\,n$ such that $\leanid{omegaSub}(q + i) = \leanid{omegaSub}(i)$ for $0 \le i < n$.
+Setting $\omega_1(z) := \leanid{omegaSub}(z \bmod q)$ creates a $q$-periodic sequence with the exact same set of $n$-factors as \leanid{omegaSub}.
+Because every block is a rigid vertical translate determined by its letter with common horizontal period $L$, equality of $n$-factors transfers directly to mutual containment of all $\rho$-patches.
+\end{proof}
+
+Two important caveats govern the interpretation of Theorem~\ref{thm:local}:
+first, the periodic polytype $X_1$ itself contains $\Sigma 7$ twin grain boundaries, so a local rule that excludes \emph{every} grain boundary as a ``defect'' (consistent with Torquato's informal remarks~\cite{torquato2018physrep,torquato2021}) rejects both $X_1$ and $X_{\mathrm{sub}}$ and is unconstrained by Theorem~\ref{thm:local};
+second, $X_1$ and $X_{\mathrm{sub}}$ share the same \emph{set} (support) of $\rho$-patches, not the same patch \emph{frequencies}, so a bounded-radius statistical criterion sensitive to patch frequencies can distinguish them.
+Within these precise boundaries, our results organize the landscape into four tiers:
+\begin{itemize}[leftmargin=*,itemsep=1.5pt]
+\item \textbf{Tier 1 \tagLean+\tagMath:} Strictly jammed $+$ saturated $\not\Rightarrow$ hyperuniform (Theorems~\ref{thm:euclidean}, \ref{thm:random}, Proposition~\ref{prop:stationary-bernoulli}).
+\item \textbf{Tier 2 \tagLean+\tagMath:} Strictly jammed $+$ saturated $+$ linearly/Delone repetitive $+$ uniform Banach density $\not\Rightarrow$ hyperuniform (Theorem~\ref{thm:nonpisot}, Proposition~\ref{prop:sub-banach-density}).
+\item \textbf{Tier 3 \tagLean:} Any definition of ``defect-free'' that depends solely on the \emph{set} of $\rho$-patches (forgetting patch frequencies) and classifies periodic $\Sigma 7$ polytypes $X_1$ as defect-free must also classify the non-hyperuniform packing $X_{\mathrm{sub}}$ as defect-free (Theorem~\ref{thm:local}).
+\item \textbf{Tier 4 \tagLean:} To preserve periodic $\Sigma 7$ polytypes while ruling out $X_{\mathrm{sub}}$, a rescue must invoke either patch frequencies or a \emph{global} structural hypothesis. Within the $\Sigma 7$ family, bounded displacement from a periodic structure together with a uniform mean (condition $(B)+(U)$) \emph{does} imply hyperuniformity (Theorem~\ref{thm:pisot}(2)), suggesting \emph{bounded displacement + unique ergodicity} as a concrete, testable candidate for a global ``defect-free'' condition.
+\end{itemize}

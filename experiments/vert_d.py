@@ -1,31 +1,67 @@
 """Dimension-uniform heuristic check: vertical variance with kernel (R^2-t^2)_+^{(d-1)/2} on 1D plane sequences
-from substitutions (unit masses at tile endpoints, tile lengths = PF left eigenvector, as in the Lean models).
-Predicted: Var ~ R^{2(d-1)+2*beta} (beta = ln|l2|/ln l1), hyperuniform iff Var/R^d -> 0 iff beta < 1 - d/2."""
+from substitutions (unit masses at tile endpoints).
+Predicted: Var/R^d ~ R^{max(d - 2 + 2*beta, -1)} (beta = ln|l2|/ln l1, surface-area floor -1),
+hyperuniform iff beta < 1 - d/2.
+
+Notes:
+- For Thue-Morse (a -> ab, b -> ba), the Perron-Frobenius left eigenvector is (1, 1), which collapses
+  unit-mass endpoints to the integer lattice Z; we therefore use unequal tile lengths (1, sqrt(2))
+  for genuine Thue-Morse spacing (and also show the lattice Z control).
+- Radii are shifted by an irrational offset and averaged over 5 small jitters around each R to avoid
+  commensurability artifacts (for integer 2R on Z, d=5 Euler-Maclaurin endpoint terms cancel identically)."""
+import math
 import numpy as np
-def build(sig, k, start="a"):
+
+def build(sig, k, start="a", custom_ell=None):
     w = start
-    for _ in range(k): w = "".join(sig[c] for c in w)
-    letters = sorted(sig); M = np.array([[sig[c].count(e) for c in letters] for e in letters], float)
-    ev, V = np.linalg.eig(M.T); i = np.argmax(ev.real); ell = np.abs(V[:, i].real); ell /= ell.min()
+    for _ in range(k):
+        w = "".join(sig[c] for c in w)
+    letters = sorted(sig)
+    M = np.array([[sig[c].count(e) for c in letters] for e in letters], float)
+    if custom_ell is not None:
+        ell = np.array(custom_ell, float)
+    else:
+        ev, V = np.linalg.eig(M.T)
+        i = np.argmax(ev.real)
+        ell = np.abs(V[:, i].real)
+        ell /= ell.min()
     lam = sorted(np.abs(np.linalg.eigvals(M)))[::-1]
     beta = np.log(lam[1]) / np.log(lam[0]) if lam[1] > 1e-12 else -np.inf
-    z = np.concatenate([[0], np.cumsum([ell[letters.index(c)] for c in w])]); return z, beta
-def var(z, R, d, ny=3000, seed=1):
-    H = z[-1]; rho = len(z) / H; rng = np.random.default_rng(seed); p = (d - 1) / 2
-    # rho * int (R^2-t^2)^p dt over [-R,R] = rho * R^{2p+1} * B(1/2, p+1)
+    z = np.concatenate([[0.0], np.cumsum([ell[letters.index(c)] for c in w])])
+    return z, beta
+
+def var_jittered(z, R, d, ny=4000, seed=1):
+    H = z[-1]
+    rho = len(z) / H
+    rng = np.random.default_rng(seed)
+    p = (d - 1) / 2
     from scipy.special import beta as B
-    mean = rho * R ** (2 * p + 1) * B(0.5, p + 1); vals = []
-    for y in rng.uniform(R, H - R, ny):
-        lo, hi = np.searchsorted(z, [y - R, y + R]); t = z[lo:hi] - y
-        vals.append((np.clip(R * R - t * t, 0, None) ** p).sum() - mean)
-    return np.var(vals)
-subs = {"TM": ({"a": "ab", "b": "ba"}, 18), "Fib": ({"a": "ab", "b": "a"}, 27),
-        "aaab/ab": ({"a": "aaab", "b": "ab"}, 9), "a5b/ab": ({"a": "aaaaab", "b": "ab"}, 7),
-        "non-Pisot a->aab? (abbb/aab)": ({"a": "abbb", "b": "aab"}, 9)}
+    vavg = 0.0
+    for j in range(5):
+        Rj = R + math.pi / 10.0 + (j + 0.37) * 0.19
+        mean = rho * Rj ** (2 * p + 1) * B(0.5, p + 1)
+        vals = []
+        for y in rng.uniform(Rj, H - Rj, ny // 5):
+            lo, hi = np.searchsorted(z, [y - Rj, y + Rj])
+            t = z[lo:hi] - y
+            vals.append((np.clip(Rj * Rj - t * t, 0, None) ** p).sum() - mean)
+        vavg += np.var(vals)
+    return vavg / 5.0
+
+subs = {
+    "TM (lattice, l=1,1)": ({"a": "ab", "b": "ba"}, 18, (1.0, 1.0)),
+    "TM (unequal, l=1,sqrt2)": ({"a": "ab", "b": "ba"}, 18, (1.0, math.sqrt(2.0))),
+    "Fib (ab/a)": ({"a": "ab", "b": "a"}, 27, None),
+    "aaab/ab": ({"a": "aaab", "b": "ab"}, 9, None),
+    "a5b/ab": ({"a": "aaaaab", "b": "ab"}, 7, None),
+    "ab^3/a^2b (non-Pisot)": ({"a": "abbb", "b": "aab"}, 9, None),
+}
 Rs = [30, 100, 300, 1000, 3000]
 for d in [3, 4, 5]:
-    print(f"d={d}: fitted exponent of Var/R^d  (negative => hyperuniform) vs predicted 2(d-1)+2beta-d")
-    for name, (s, k) in subs.items():
-        z, beta = build(s, k); v = [var(z, R, d) / R ** d for R in Rs if 4 * R < z[-1]]
+    print(f"d={d}: fitted exponent of Var/R^d (non-integer jittered radii) vs predicted max(d-2+2*beta, -1)")
+    for name, (s, k, ell) in subs.items():
+        z, beta = build(s, k, custom_ell=ell)
+        v = [var_jittered(z, R, d) / R ** d for R in Rs if 4 * R < z[-1]]
         slope = np.polyfit(np.log(Rs[:len(v)]), np.log(v), 1)[0]
-        print(f"   {name:28s} beta={beta:7.3f}  fit {slope:6.2f}  predicted {2*(d-1)+2*beta-d:6.2f}", flush=True)
+        pred = -1.0 if math.isinf(beta) else max(d - 2 + 2 * beta, -1.0)
+        print(f"   {name:26s} beta={beta:7.3f}  fit {slope:+6.2f}  predicted {pred:+6.2f}", flush=True)

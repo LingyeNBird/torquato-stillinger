@@ -1,0 +1,301 @@
+\section{The Planar $\Sigma 7$ Twin-Slab Packing Family and Core Disproof}\label{sec:sigma7}
+
+We now construct the uncountable family \leanid{Sigma7Packing} of strictly jammed, uniformly saturated disk packings in $\R^2$ (\leanmod{TorquatoStillinger/Geometry.lean}--\leanmod{Main.lean}).
+The underlying physical mechanism is simple: join two triangular-lattice slab thicknesses across an exact $\Sigma 7$ coincidence-site-lattice (CSL) symmetric tilt boundary.
+Every grain boundary carries the same positive excess area per horizontal period, so thicker slabs have higher average number density than thinner slabs.
+Stacking two block types of unequal density in an order whose discrepancy fluctuates at scale $R$ violates hyperuniformity while preserving exact mechanical jamming everywhere.
+
+\subsection{Exact $\Sigma 7$ twin-slab geometry}
+
+Fix the horizontal CSL period $L := \sqrt{7}$ along the grain boundary, and set the triangular-lattice layer increments and inter-slab vertical gap to
+\begin{equation}\label{eq:s7-params}
+  \Delta x_1 := -\frac{5}{2\sqrt{7}}, \qquad
+  \Delta y_1 := \frac{\sqrt{3}}{2\sqrt{7}}, \qquad
+  s_y := \frac{\sqrt{6}}{\sqrt{7}} - \Delta y_1.
+\end{equation}
+In an upward-tilted ($U$) triangular slab, the three upward nearest-neighbor unit vectors connecting layers $k \to k+1, k+2, k+3$ are
+\[
+  b_1^U = \Bigl(-\frac{5}{2\sqrt{7}},\, \frac{\sqrt{3}}{2\sqrt{7}}\Bigr),\quad
+  b_2^U = \Bigl(\frac{4}{2\sqrt{7}},\, \frac{2\sqrt{3}}{2\sqrt{7}}\Bigr),\quad
+  b_3^U = \Bigl(-\frac{1}{2\sqrt{7}},\, \frac{3\sqrt{3}}{2\sqrt{7}}\Bigr),
+\]
+satisfying $\|b_j^U\|^2 = 1$ and $b_1^U + b_2^U = b_3^U$.
+A reflected ($D$) slab has upward bond vectors $b_j^D = (-b_{j,1}^U,\, b_{j,2}^U)$.
+Across every $U/D$ and $D/U$ twin interface, contacts occur along the two symmetric unit vectors
+\begin{equation}\label{eq:gb-bonds}
+  c_\pm := \Bigl(\pm\frac{1}{\sqrt{7}},\, \frac{\sqrt{6}}{\sqrt{7}}\Bigr), \qquad \|c_\pm\|^2 = \frac{1 + 6}{7} = 1.
+\end{equation}
+
+For any bi-infinite binary sequence $\omega : \Z \to \mathrm{Bool}$, each block index $n \in \Z$ selects a layer thickness $H_n := H(\omega(n)) \in \{6, 9\}$, where Block~A ($\omega(n) = \mathrm{false}$) has $H_A = 6$ and Block~B ($\omega(n) = \mathrm{true}$) has $H_B = 9$.
+Each slab of $H$ layers plus one boundary gap spans height $\mathrm{slabSpan}(H) = (H - 1)\Delta y_1 + s_y = (H - 2)\Delta y_1 + \sqrt{6/7}$, and each twin block $(U, D)$ has total vertical height $h(\omega(n)) = 2\,\mathrm{slabSpan}(H_n)$ (Table~\ref{tab:blocks}).
+Let $Y_n = \leanid{blockBaseY}(\omega, n)$ denote the cumulative base elevation of block $n$ with $Y_0 = 0$ and $Y_{n+1} = Y_n + h(\omega(n))$.
+The sphere centers indexed by $(n, \mathrm{isD}, k, m)$ with $n, m \in \Z$ and $0 \le k < H_n$ are placed at (\leanid{sitePos}):
+\begin{equation}\label{eq:sitepos}
+  p(n, \mathrm{isD}, k, m) =
+  \begin{cases}
+    \bigl(m L + k \Delta x_1,\; Y_n + k \Delta y_1\bigr), & \text{$U$-slab ($\mathrm{isD} = \mathrm{false}$)}, \\[4pt]
+    \bigl(x_{n,m}^D - k \Delta x_1,\; Y_n + \mathrm{slabSpan}(H_n) + k \Delta y_1\bigr), & \text{$D$-slab ($\mathrm{isD} = \mathrm{true}$)},
+  \end{cases}
+\end{equation}
+where $x_{n,m}^D := m L + (H_n - 1)\Delta x_1 + L/2$.
+Crucially, at the top of the $D$-slab ($k = H_n - 1$), the horizontal offset simplifies to $m L + L/2$, and stepping across the next $D/U$ boundary returns to horizontal phase $0 \pmod L$ regardless of $H_n$.
+Hence Block~A and Block~B stack seamlessly in \emph{any} sequence $\omega : \Z \to \mathrm{Bool}$, yielding the point configuration $\leanid{Sigma7Packing}(\omega) := \operatorname{range}(\leanid{sitePos}\,\omega) \subset \R^2$.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\caption{Geometric constants of the two $\Sigma 7$ twin-slab blocks \tagLean\ (\leanmod{Geometry.lean}). The common horizontal period is $L = \sqrt{7} \approx 2.6458$, and each slab contributes excess area $\sqrt{3}(\sqrt{2}-1)$ per period.}
+\label{tab:blocks}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Block type} & \textbf{Layers $H$} & \textbf{Disks/period} & \textbf{Block height $h$} & \textbf{Number density $\rho = 2H/(Lh)$} \\
+\midrule
+Block A ($\omega(n) = \mathrm{false}$) & $6$ & $12$ & $\dfrac{\sqrt{3}(4 + 2\sqrt{2})}{\sqrt{7}} \approx 4.4703$ & $\dfrac{12}{\sqrt{3}(4 + 2\sqrt{2})} \approx 1.0146$ \\[9pt]
+Block B ($\omega(n) = \mathrm{true}$) & $9$ & $18$ & $\dfrac{\sqrt{3}(7 + 2\sqrt{2})}{\sqrt{7}} \approx 6.4342$ & $\dfrac{18}{\sqrt{3}(7 + 2\sqrt{2})} \approx 1.0574$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  % Panel (a): Exact Sigma7 twin grain boundary with tangent unit-diameter disks
+  \begin{scope}[shift={(0,0)}, scale=0.92]
+    \node[anchor=south west, font=\small\bfseries] at (-0.8, 1.94) {(a) Exact $\Sigma 7$ twin boundary (diameter $1$)};
+
+    % Period shading
+    \fill[softBg] (0.567, -1.82) rectangle (3.213, 1.82);
+    \draw[dashed, gray!70] (0.567, -1.82) -- (0.567, 1.82);
+    \draw[dashed, gray!70] (3.213, -1.82) -- (3.213, 1.82);
+    \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, semithick] (0.567, -1.72) -- (3.213, -1.72)
+      node[midway, below=1pt, font=\scriptsize] {$L = \sqrt{7}$};
+
+    % Grain boundary midline
+    \draw[dotted, caAmber, thick] (-0.85, 0) -- (6.35, 0);
+
+    % U-slab disks (radius 0.5)
+    \foreach \x/\y in {
+      0.756/-1.281, 3.402/-1.281,
+      -0.189/-0.954, 2.457/-0.954, 5.103/-0.954,
+      1.512/-0.627, 4.158/-0.627,
+      0.567/-0.299, 3.213/-0.299
+    } {
+      \fill[leanBlue!18, draw=leanBlue!85, semithick] (\x,\y) circle (0.5);
+    }
+
+    % D-slab disks (radius 0.5)
+    \foreach \x/\y in {
+      1.890/0.299, 4.536/0.299,
+      0.189/0.627, 2.835/0.627, 5.480/0.627,
+      1.134/0.954, 3.780/0.954,
+      2.079/1.281, 4.725/1.281
+    } {
+      \fill[caAmber!20, draw=caAmber!90, semithick] (\x,\y) circle (0.5);
+    }
+
+    % Internal contacts (U and D)
+    \foreach \xa/\ya/\xb/\yb in {
+      0.756/-1.281/-0.189/-0.954, 0.756/-1.281/1.512/-0.627, 0.756/-1.281/0.567/-0.299,
+      3.402/-1.281/2.457/-0.954, 3.402/-1.281/4.158/-0.627, 3.402/-1.281/3.213/-0.299,
+      -0.189/-0.954/0.567/-0.299, 2.457/-0.954/1.512/-0.627, 2.457/-0.954/3.213/-0.299,
+      5.103/-0.954/4.158/-0.627, 1.512/-0.627/0.567/-0.299, 4.158/-0.627/3.213/-0.299,
+      1.890/0.299/2.835/0.627, 1.890/0.299/1.134/0.954, 1.890/0.299/2.079/1.281,
+      4.536/0.299/5.480/0.627, 4.536/0.299/3.780/0.954, 4.536/0.299/4.725/1.281,
+      0.189/0.627/1.134/0.954, 2.835/0.627/3.780/0.954, 2.835/0.627/2.079/1.281,
+      5.480/0.627/4.725/1.281, 1.134/0.954/2.079/1.281, 3.780/0.954/4.725/1.281
+    } {
+      \draw[black!55, thin] (\xa,\ya) -- (\xb,\yb);
+    }
+
+    % Highlighted grain-boundary contacts c+ and c-
+    \foreach \xa/\ya/\xb/\yb in {
+      1.512/-0.627/1.890/0.299, 4.158/-0.627/4.536/0.299,
+      0.567/-0.299/0.189/0.627, 3.213/-0.299/2.835/0.627
+    } {
+      \draw[red!75!black, very thick] (\xa,\ya) -- (\xb,\yb);
+    }
+    \node[font=\scriptsize, text=red!75!black, fill=white, inner sep=1pt] at (2.06, -0.15) {$c_+$};
+    \node[font=\scriptsize, text=red!75!black, fill=white, inner sep=1pt] at (2.68, 0.14) {$c_-$};
+    \node[anchor=west, font=\scriptsize, text=caAmber!90!black, fill=white, inner sep=1pt] at (5.38, -0.02) {twin plane};
+
+    \node[font=\scriptsize\bfseries, text=leanBlue] at (5.75, -1.55) {$U$-slab};
+    \node[font=\scriptsize\bfseries, text=caAmber!90!black] at (5.75, 1.55) {$D$-slab};
+  \end{scope}
+
+  % Panel (b): Block A vs Block B stacking schematic
+  \begin{scope}[shift={(7.85, -1.62)}]
+    \node[anchor=south west, font=\small\bfseries] at (-0.1, 3.42) {(b) Arbitrary stacking $\omega : \Z \to \mathrm{Bool}$};
+
+    % Block A
+    \fill[leanBlue!18, draw=leanBlue!85] (0.2, 0.0) rectangle (2.5, 0.68);
+    \fill[caAmber!20, draw=caAmber!90] (0.2, 0.68) rectangle (2.5, 1.36);
+    \node[font=\scriptsize] at (1.35, 0.34) {$U$ ($H_A = 6$)};
+    \node[font=\scriptsize] at (1.35, 1.02) {$D$ ($H_A = 6$)};
+    \draw[decorate, decoration={brace, amplitude=4pt}, semithick] (2.65, 1.36) -- (2.65, 0.0)
+      node[midway, right=5pt, align=left, font=\scriptsize] {Block A ($h_A \approx 4.47$)\\$\rho_A \approx 1.0146$};
+
+    % Block B on top
+    \fill[leanBlue!18, draw=leanBlue!85] (0.2, 1.36) rectangle (2.5, 2.34);
+    \fill[caAmber!20, draw=caAmber!90] (0.2, 2.34) rectangle (2.5, 3.32);
+    \node[font=\scriptsize] at (1.35, 1.85) {$U$ ($H_B = 9$)};
+    \node[font=\scriptsize] at (1.35, 2.83) {$D$ ($H_B = 9$)};
+    \draw[decorate, decoration={brace, amplitude=4pt}, semithick] (2.65, 3.32) -- (2.65, 1.36)
+      node[midway, right=5pt, align=left, font=\scriptsize] {Block B ($h_B \approx 6.43$)\\$\rho_B \approx 1.0574$};
+
+    % Phase reset dashed guides
+    \draw[dashed, gray] (0.2, -0.22) -- (0.2, 3.50);
+    \draw[dashed, gray] (2.5, -0.22) -- (2.5, 3.50);
+    \node[font=\scriptsize, text=black!75] at (1.35, -0.34) {phase $0 \bmod L$ restored};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometry of the planar $\Sigma 7$ twin-slab family \tagLean. (a)~Exact coordinates of unit-diameter tangent disks across the $U/D$ twin interface, showing the period $L = \sqrt{7}$ and symmetric grain-boundary bonds $c_\pm$ of length~$1$. (b)~Every $(U, D)$ block restores horizontal phase $0 \bmod L$, allowing Block~A and Block~B to stack in any sequence $\omega : \Z \to \mathrm{Bool}$.}
+\label{fig:sigma7}
+\end{figure}
+
+\subsection{Packing, uniform saturation, isotropic self-stress, and strict jamming}
+
+The structural properties of the entire uncountable family are established uniformly over all $\omega : \Z \to \mathrm{Bool}$ in \leanmod{Packing.lean}, \leanmod{Saturation.lean}, \leanmod{Stress.lean}, and \leanmod{Jamming.lean}.
+
+\begin{theorem}[Universal packing, saturation, stress, and strict jamming \tagLean]\label{thm:universal-family}
+\emph{(\leanid{sigma7_family_strictlyJammed_and_saturated}, \leanid{sigma7_strictlyJammed_of_curve}.)}
+For every bi-infinite sequence $\omega : \Z \to \mathrm{Bool}$, the set $X(\omega) = \leanid{Sigma7Packing}(\omega)$ satisfies:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Infinite valid packing:} \leanid{sitePos} is injective (\leanid{sitePos_injective}), distinct centers satisfy $\distSq(p, q) \ge 1$ (\leanid{sitePos_distSq_ge_one}, \leanid{sigma7_isSpherePacking}), and $X(\omega)$ is infinite (\leanid{sigma7_infinite}).
+\item \textbf{Uniform saturation:} Every $x \in \R^2$ lies within squared distance $\le 3/4 < 1$ of some $p \in X(\omega)$ (\leanid{sigma7_isUniformlySaturated}, \leanid{sigma7_isSaturated}); thus the covering radius satisfies $R_{\mathrm{cov}} \le \sqrt{3}/2 < 1$ (numerically $R_{\mathrm{cov}}^2 \approx 0.5736$).
+\item \textbf{Exact positive isotropic self-stress:} There exist closed-form edge weights $w(e) \in \Q(\sqrt{2}) \cap [\tfrac{1}{2}, \tfrac{7\sqrt{2}}{4}]$ on all bulk and grain-boundary contacts (with $w(c_\pm) = \tfrac{7}{4}\sqrt{2}$) satisfying exact force equilibrium at every site (\leanid{equilibrium_at_site}) and an exact isotropic virial tensor on every block cell $(n, m)$ (\leanid{block_stress_isotropic}):
+\begin{equation}\label{eq:isotropic-stress}
+  \sum_{e \in \mathrm{cell}(n,m)} w(e)\,\langle e,\, A e \rangle = \sqrt{3}\, L\, h(\omega(n))\,\tr(A) \qquad \forall A \in \R^{2\times 2}.
+\end{equation}
+\item \textbf{Strict jamming:} $X(\omega)$ is locally jammed (\leanid{sigma7_locallyJammed}), bar-rigid (\leanid{sigma7_barRigid}), collectively jammed (\leanid{sigma7_collectivelyJammed}), and globally strictly jammed (\leanid{sigma7_globallyStrictlyJammed}, \leanid{sigma7_strictlyJammed}).
+Furthermore, for any $C^1$ hard-sphere deformation curve $\gamma(t, p)$ starting at $\gamma(0, p) = p$ with initial velocity $\dot\gamma(0, p) = A p + u(p)$ ($\tr(A) \le 0$, $u$ bounded) preserving non-overlap for $t \ge 0$, necessarily $A + A^\top = 0$ (\leanid{sigma7_strictlyJammed_of_curve}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof overview]
+Non-overlap is verified by case analysis on inter-layer vertical separations and horizontal congruence modulo $L$.
+Uniform saturation follows by covering each slab interior with equilateral triangles of circumradius $1/\sqrt{3}$ and covering the grain-boundary strip with explicit Voronoi cells bounded in squared radius by $3/4$.
+The self-stress weights in \leanmod{Stress.lean} are specified explicitly for $H_A = 6$ (12 internal edges per slab) and $H_B = 9$ (21 internal edges per slab) plus $w_{\mathrm{bnd}} = \frac{7}{4}\sqrt{2}$; force balance and~\eqref{eq:isotropic-stress} reduce to exact algebraic identities in $\Q(\sqrt{2})$.
+
+For jamming: local jamming follows immediately from strict positivity of the equilibrium stress together with the fact that the incident contact vectors at every site span $\R^2$ (every site has two linearly independent incident bulk bonds, e.g., $b_1^U, b_2^U$ or $b_1^D, b_2^D$).
+For collective and global jamming, let $v(p) = A p + u(p)$ be any infinitesimal flex with $\tr(A) \le 0$ and $\|u(p)\|^2 \le M$.
+Summing $w_{ij}\langle e_{ij}, v(j) - v(i) \rangle \ge 0$ over all contacts inside a large rectangular box of $N$ horizontal periods and $K$ vertical blocks, equilibrium at interior sites cancels all interior $u$-terms and leaves
+\[
+  0 \le \sum_{e \in \mathrm{Box}} w(e)\,\langle e, v(e) \rangle = \sqrt{3}\,\mathrm{Area}(\mathrm{Box})\,\tr(A) + O\bigl(\sqrt{M}\,\mathrm{Perim}(\mathrm{Box})\bigr).
+\]
+Dividing by $\mathrm{Area}(\mathrm{Box})$ and sending $N, K \to \infty$ forces $\tr(A) = 0$.
+In fact, the non-negative contact work on the box is $O(\mathrm{Perim}(\mathrm{Box}))$, which forces the average squared edge extension to vanish; quantitative triangle and grain-boundary rigidity combined with discrete telescoping along horizontal and vertical lattice paths (\leanmod{Jamming.lean}) then forces the symmetric strain $\frac{1}{2}(A + A^\top)$ to vanish, i.e., $A + A^\top = 0$.
+\end{proof}
+
+To directly connect our infinite-packing global jamming predicate with the classical finite-periodic setting of Donev--Torquato--Stillinger--Connelly~\cite{donev2004} and with the decaying-displacement convention used in $\R^3$ in Section~\ref{sec:3dca}, the already-formalized ingredients \leanid{equilibrium_at_site}, \leanid{block_stress_isotropic}, and \leanid{sigma7_barRigid} yield the following companion theorem.
+
+\begin{theorem}[Finite-periodic DTSC and decaying-displacement strict jamming \tagMath]\label{thm:periodic-dtsc}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Finite-periodic (torus) DTSC strict jamming:} Let $\omega : \Z \to \mathrm{Bool}$ be $q$-periodic ($q \ge 1$) with vertical period $H_q := \sum_{n=0}^{q-1} h(\omega(n))$, and let $M_0 \ge 1$ be any integer horizontal repeat, defining the period lattice $\Lambda := M_0 L \Z \times H_q \Z$.
+Then the finite quotient packing $X(\omega)/\Lambda$ on the 2-torus $\R^2/\Lambda$ is strictly jammed in the exact finite-periodic sense of~\cite{donev2004}: whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is $\Lambda$-periodic, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u$ is constant on $X(\omega)$ (in particular, if $A$ is symmetric, $A = 0$ and $u \equiv c$ is a uniform rigid translation).
+\item \textbf{Horizontally periodic, vertically decaying strict jamming:} For \emph{every} bi-infinite $\omega : \Z \to \mathrm{Bool}$ (in particular for $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}) and every $M_0 \ge 1$, whenever $A \in \R^{2\times 2}$ satisfies $\tr(A) \le 0$, $u : \R^2 \to \R^2$ is horizontally $M_0 L$-periodic with $u(p) \to 0$ as $|p_2| \to \infty$, and $v(p) = A p + u(p)$ is an infinitesimal flex of $X(\omega)$, necessarily $A + A^\top = 0$ and $u \equiv 0$ on $X(\omega)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), because $L = \sqrt{7} > 2$ and $H_q \ge h_A > 4$, distinct $\Lambda$-translates of a site never touch.
+Sum the nonnegative contact work $w(e)\langle q_e - p_e,\, v(q_e) - v(p_e) \rangle \ge 0$ over all upward contacts $e = (i, j)$ whose source site $i$ lies in the fundamental domain $D = \{0 \le n < q,\; 0 \le m < M_0\}$.
+By $\Lambda$-periodicity of $u$ and of the self-stress $w$, pairing each contact exiting $D$ with its $\Lambda$-equivalent downward contact entering $D$ regroups the $u$-contribution as $-\sum_{i \in D} \langle u(p_i),\, \sum_{(j, w) \in \mathrm{inc}(i)} w(p_j - p_i)\rangle = 0$ by exact force balance (\leanid{equilibrium_at_site}).
+Meanwhile, summing~\eqref{eq:isotropic-stress} (\leanid{block_stress_isotropic}) over $D$ yields
+\[
+  0 \le \sum_{e \in D} w(e)\,\langle e,\, v(e) \rangle = \sqrt{3}\, M_0 L H_q\,\tr(A) \le 0.
+\]
+Since $w(e) \ge 1/2 > 0$, every contact in $D$---and by $\Lambda$-periodicity of $v(q) - v(p) = A(q - p) + u(q) - u(p)$, every contact of $X(\omega)$---has exact zero stretch.
+Applying exact global bar rigidity (\leanid{sigma7_barRigid}) yields $\theta \in \R$ and $c \in \R^2$ such that $v(p) = \theta J p + c$ (where $J = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$) for all $p \in X(\omega)$, hence $u(p) = (\theta J - A)p + c$.
+Since $p_0 \in X(\omega)$ implies $p_0 + \lambda \in X(\omega)$ for $\lambda \in \{(M_0 L, 0), (0, H_q)\}$, $\Lambda$-periodicity of $u$ forces $(\theta J - A)\lambda = 0$ along both basis vectors, so $A = \theta J$ (skew-symmetric) and $u(p) = c$ on $X(\omega)$.
+
+For~(2), take the finite slab $D_{a,b} = \{a \le n < b,\; 0 \le m < M_0\}$.
+Horizontal boundary terms cancel identically by $M_0 L$-periodicity, while vertical boundary contacts lie only along the two cuts $n = a$ and $n = b$, totaling $O(M_0)$ contacts independently of $a, b$.
+Thus
+\[
+  0 \le \sum_{e \in D_{a,b}} w(e)\,\langle e,\, v(e) \rangle = \sqrt{3}\, M_0 L (Y_b - Y_a)\,\tr(A) + B_{a,b}(u),
+\]
+with $|B_{a,b}(u)| \le C(M_0) \sup_{p \in \partial D_{a,b}} \|u(p)\| \to 0$ as $a \to -\infty,\; b \to +\infty$.
+Because $Y_b - Y_a \ge (b - a) h_A \to +\infty$, $\tr(A) < 0$ is impossible, so $\tr(A) = 0$.
+For any fixed contact $e_0$, taking $a \to -\infty, b \to +\infty$ gives $0 \le w(e_0)\langle e_0, v(e_0) \rangle \le B_{a,b}(u) \to 0$, so every contact has zero stretch.
+By \leanid{sigma7_barRigid}, $u(p) = (\theta J - A)p + c$ on $X(\omega)$; horizontal periodicity forces $(\theta J - A)(1, 0) = 0$, and $u(p) \to 0$ as $|p_2| \to \infty$ forces $(\theta J - A)(0, 1) = 0$ and $c = 0$, hence $A = \theta J$ and $u \equiv 0$.
+\end{proof}
+
+\subsection{Elementary $\Omega(R^4)$ warmup and Bernoulli $\Omega(R^3)$ random constructions}
+
+Before turning to our primary linearly repetitive, uniformly dense counterexample $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}, we record two elementary non-hyperuniform constructions in the $\Sigma 7$ family: a deterministic slab sequence \leanid[$\omega$\_run]{ω_run} (which yields giant $\Omega(R^4)$ fluctuations and serves as the witness in \leanmod{Solution.lean}) and an i.i.d.\ Bernoulli random slab construction yielding $\Omega(R^3)$ fluctuations.
+
+Define the deterministic block sequence $\leanid[$\omega$\_run]{ω_run} : \Z \to \mathrm{Bool}$ by setting $r = \lfloor \sqrt{|n|} \rfloor$ and
+\begin{equation}\label{eq:omega-run}
+  \leanid[$\omega$\_run]{ω_run}(n) := \mathbf{1}\bigl[r^2 + r \le |n|\bigr],
+\end{equation}
+which alternates pure Block~A runs $[r^2, r^2 + r)$ of integer length $r$ and pure Block~B runs $[r^2 + r, (r+1)^2)$ of integer length $r + 1$.
+
+\begin{theorem}[Deterministic $\Omega(R^4)$ centered-box disproof and Euclidean transport \tagLean]\label{thm:euclidean}
+\emph{(\leanid{disproof_original_torquato_stillinger_deterministic}, \leanid{disproof_original_torquato_stillinger_euclidean}, \leanid{omega_run_has_uniform_density}, \leanid{omega_run_variance_lower_bound}.)}
+The packing $X = \leanid{Sigma7Packing}(\leanid[$\omega$\_run]{ω_run})$ is infinite, non-overlapping, uniformly saturated, and strictly jammed, and satisfies:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Centered-box density:}
+\[
+  \lim_{M \to \infty} \frac{|X \cap [-M, M]^2|}{(2M)^2} = \bar\rho_{\mathrm{run}} := \frac{30}{L(h_A + h_B)} = \frac{30}{\sqrt{3}(11 + 4\sqrt{2})} \approx 1.0398.
+\]
+\item \textbf{Giant $\Omega(R^4)$ number variance:} For every $R \ge 4000$ and every candidate mean $\mu \in \R$, there exists $M_0$ such that for all $M \ge M_0$,
+\[
+  \sigma^2_M(X; R, \mu) \ge \frac{1}{100{,}000}\, R^4.
+\]
+In particular, $\neg\,\leanid{IsHyperuniformDeterministic}(X)$, which directly proves the Palomar statements \leanid{exists_strictlyJammed_saturated_not_hyperuniform} and \leanid{original_torquato_stillinger_conjecture_false}.
+\item \textbf{Direct Euclidean formulation:} Under the exact isometry \leanid{vec2ToEuc}, the image $E \subset \texttt{EuclideanSpace}\,\R\,(\texttt{Fin 2})$ satisfies $\dist(p, q) \ge 1$ for distinct $p, q \in E$ and $\exists r < 1, \forall x, \exists p \in E, \dist(x, p) \le r$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Because the $r$-th pure Block~A run has length $r$ and the $r$-th pure Block~B run has length $r + 1$, over the first $K^2$ blocks ($0 \le n < K^2$) there are $K(K-1)/2$ blocks of type~A and $K(K+1)/2$ blocks of type~B (differing by $K = O(\sqrt{N})$), so the centered-box height fractions converge to $h_A/(h_A+h_B)$ and $h_B/(h_A+h_B)$, yielding $\bar\rho_{\mathrm{run}} = (12 + 18)/(L(h_A + h_B))$.
+For any fixed $R \ge 4000$, once $r \gg R$, a positive asymptotic fraction of $[-M, M]^2$ lies at distance $> R$ inside pure Block~A strips where $N_X(x, R) \approx \rho_A \pi R^2$, and an equal positive fraction lies inside pure Block~B strips where $N_X(x, R) \approx \rho_B \pi R^2$ (\leanid{ballCount_pure_region}).
+Since $\rho_B - \rho_A > 0.042$, for \emph{every} $\mu \in \R$ at least one of the two pure regions deviates from $\mu$ by $\ge \frac{1}{2}(\rho_B - \rho_A)\pi R^2 - O(R)$, giving $\sigma^2_M(X; R, \mu) \ge 10^{-5} R^4$ for all sufficiently large $M$.
+\end{proof}
+
+\begin{remark}[Centered-box density vs.\ uniform Banach density]\label{rem:omega-run-caveat}
+Because the pure Block~A and Block~B runs of \leanid[$\omega$\_run]{ω_run} grow without bound as $|n| \to \infty$, translated windows $x + [-M, M]^2$ see local densities oscillating between $\rho_A$ and $\rho_B$; thus \leanid[$\omega$\_run]{ω_run} possesses centered-box density (as does an even simpler two-half-plane bicrystal with $n < 0$ pure~A and $n \ge 0$ pure~B), but \emph{not} uniform Banach density~\eqref{eq:banach-density}, and its $\Omega(R^4)$ scaling reflects macroscopic phase separation rather than statistically homogeneous fluctuations.
+This motivates our primary counterexample $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot}, which is linearly repetitive, Delone-repetitive, and has true uniform Banach density across all translates.
+\end{remark}
+
+A second independent construction uses i.i.d.\ Bernoulli random slab choices.
+In our Lean~4 formalization, to stay within finite-product probability spaces without measure-theoretic overhead on $\{0,1\}^\Z$, we formalize a radius-indexed finite-window truncation: at radius $R$, sample $\xi : \mathrm{Fin}(2 M_R) \to \mathrm{Bool}$ uniformly at random (where $M_R = \leanid{numBlocksForR}(R)$ covers $[-R, R]$ vertically) together with an independent uniform horizontal phase $x_0 \in [0, L)$, and extend $\xi$ outside $[-M_R, M_R)$ by pure Block~A to a bi-infinite sequence $\leanid{extendSeq}(M_R, \xi)$.
+
+\begin{theorem}[Finite-window i.i.d.\ Bernoulli slab ensemble \tagLean]\label{thm:random}
+\emph{(\leanid{disproof_original_torquato_stillinger_random}, \leanid{boolCube_var_ge}, \leanid{bernoulli_ensemble_var_ge_cubic}, \leanid{bernoulli_ensemble_not_hyperuniform}.)}
+For every $R$ and every realization $\xi$, the extended packing $X_\xi := \leanid{Sigma7Packing}(\leanid{extendSeq}(M_R, \xi))$ is infinite, non-overlapping, uniformly saturated, and strictly jammed.
+Yet the ensemble number variance \leanid{bernoulliEnsembleVar}$(R)$ of $N_{X_\xi}((x_0, 0), R)$ satisfies
+\[
+  \leanid{bernoulliEnsembleVar}(R) \ge \frac{1}{1000}\, R^3 \qquad \forall R \ge 10^8,
+\]
+and hence $\leanid{bernoulliEnsembleVar}(R) / R^2 \to +\infty$ as $R \to \infty$.
+\end{theorem}
+
+The proof applies the Law of Total Variance to condition on $\xi$, evaluates the horizontal-phase average exactly as a sum of row chord lengths, proves a uniform single-block flip sensitivity $\ge R/4$ for blocks $0 \le j < \lfloor R/(2h_B) \rfloor$ near the center of the disk, and applies a Boolean-hypercube martingale-difference variance inequality (\leanid{boolCube_var_ge}) summing over $\Theta(R)$ independent blocks to obtain $\Omega(R \cdot R^2) = \Omega(R^3)$.
+
+Because the truncation length $2 M_R$ in Theorem~\ref{thm:random} depends on $R$ and the vertical origin $y_0 = 0$ is not randomized, Theorem~\ref{thm:random} does not itself define a single stationary point process.
+However, since $N(B(0, R))$ depends only on the finite slab window intersecting $[-R, R]$, the same flip-sensitivity and hypercube bound immediately lift to a single, fixed, translation-invariant (stationary) bi-infinite Bernoulli point process.
+
+\begin{proposition}[Stationary bi-infinite i.i.d.\ Bernoulli slab point process \tagMath]\label{prop:stationary-bernoulli}
+Let $\omega = (\omega_n)_{n \in \Z}$ be a random bi-infinite sequence in which $\omega_0$ is chosen with length-biased probabilities $\mathbb{P}(\omega_0 = \mathrm{false}) = h_A/(h_A + h_B)$ and $\mathbb{P}(\omega_0 = \mathrm{true}) = h_B/(h_A + h_B)$, while $(\omega_n)_{n \ne 0}$ are i.i.d.\ $\mathrm{Bernoulli}(1/2)$ independent of $\omega_0$.
+Conditioned on $\omega_0$, draw $y_0 \sim \mathrm{Unif}[0, h(\omega_0))$ and $x_0 \sim \mathrm{Unif}[0, L)$ independently of each other and of $(\omega_n)_{n \ne 0}$, and define the random point configuration
+\[
+  \Phi := \leanid{Sigma7Packing}(\omega) - (x_0, y_0) \subset \R^2.
+\]
+Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $\Phi$ is a single, fixed, translation-invariant (stationary) and ergodic point process in $\R^2$ of intensity $\bar\rho_{\mathrm{run}} = 30/(L(h_A + h_B)) \approx 1.0398$;
+\item Every realization of $\Phi$ is infinite, non-overlapping, uniformly saturated, and strictly jammed;
+\item For every $R \ge 10^8$, $\Var\bigl(N_\Phi(B(0, R))\bigr) \ge \frac{1}{1000}\, R^3$, so $\Var(N_\Phi(B(0, R)))/R^2 \to +\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every realization is $L$-periodic horizontally, so subtracting $x_0 \sim \mathrm{Unif}[0, L)$ yields horizontal translation invariance; vertically, the block elevations $Y_n$ form a bi-infinite renewal process with inter-arrival distribution $\frac{1}{2}\delta_{h_A} + \frac{1}{2}\delta_{h_B}$, and choosing the straddling block $\omega_0$ with length-biased probabilities together with $y_0 \sim \mathrm{Unif}[0, h(\omega_0))$ is the standard Palm-to-stationary inversion, making $\Phi$ stationary (and ergodic by i.i.d.\ mixing of $(\omega_n)_{n \ne 0}$).
+Property~(2) follows from Theorem~\ref{thm:universal-family} and translation invariance of packing, saturation, and jamming.
+For~(3), condition on $(\omega_0, y_0)$ and all blocks $\omega_n$ with $|n| > M'_R := \lceil (R + h_B)/h_A \rceil + 4$: because every point of block $n$ lies at vertical elevation $Y_n - y_0$, the disk $B(0, R)$ intersects only blocks $|n| \le M'_R$, so $N_\Phi(B(0, R))$ depends only on the finite window $(\omega_n)_{|n| \le M'_R}$ (and $x_0, y_0$).
+For any fixed $(\omega_0, y_0)$ with $0 \le y_0 < h(\omega_0) \le h_B$, the blocks $(\omega_n)_{1 \le n \le M'_R}$ and $(\omega_n)_{-M'_R \le n \le -1}$ remain i.i.d.\ $\mathrm{Bernoulli}(1/2)$.
+For each $1 \le j \le m := \lfloor R/(2h_B) \rfloor$, the shifted base elevation satisfies $0 < h(\omega_0) - y_0 \le Y_j - y_0 \le j h_B \le R/2$; hence flipping $\omega_j$ from $\mathrm{false}$ to $\mathrm{true}$ increases the horizontal-phase average $\mathbb{E}_{x_0}[N_\Phi(B(0, R)) \mid \omega, y_0]$ by at least $R/4$ by the exact vertical-shift sensitivity calculation of Theorem~\ref{thm:random}.
+Applying \leanid{boolCube_var_ge} over the $m$ independent coordinates $(\omega_1, \dots, \omega_m)$ (where $m \ge R/15$ for $R \ge 10^8$) yields $\Var(N_\Phi(B(0, R)) \mid \omega_0, y_0) \ge \frac{m}{4}(R/4)^2 \ge \frac{1}{1000} R^3$ uniformly in $(\omega_0, y_0)$; averaging over $(\omega_0, y_0)$ by the Law of Total Variance gives~(3).
+\end{proof}

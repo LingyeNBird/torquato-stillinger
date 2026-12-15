@@ -1,0 +1,209 @@
+\section{Analytic Tools, Three-Dimensional Laminates, and Jammed 3D Constructions}\label{sec:3d}
+
+We now present the Fourier-analytic machinery formalized in \leanmod{Kendall/}, the resulting 3D planar-laminate theorems in Lean~4, the dimension-uniform scaling law, and our computer-assisted construction of saturated, CSL-periodically jammed sphere packings in $\R^3$.
+
+\subsection{Formalized analytic tools: Kendall's bound and the large sieve}\label{sec:analytic}
+
+To control in-plane lattice-point errors across dimensions, we formalize two classical harmonic-analysis tools in \leanmod{TorquatoStillinger/Kendall/} (12 modules, 4,315 lines).
+
+\begin{theorem}[Kendall's $O(\rho)$ crystal bound \tagLean]\label{thm:kendall}
+\emph{(\leanid{kendall_crystal}, \leanid{crystal_boxVar}, \leanid{sigma7_eq_lattice}, \leanid{plane_kendall}, \leanid{plane_bound_lin}.)}
+For any planar rectangular crystal $\Lambda = \mathrm{bs} + T_1 \Z \times T_2 \Z$ ($T_1, T_2 > 0$, finite basis $\mathrm{bs}$), the mean-square deviation of the disk-count function $N_\Lambda(x, \rho)$ from its mean over a period cell satisfies
+\[
+  \int_{[0,1]^2} \bigl(N_\Lambda((T_1 x_1, T_2 x_2), \rho) - \bar N(\rho)\bigr)^2\,dx_1\,dx_2 \le C(\mathrm{bs}, T_1, T_2)\,\rho
+\]
+for all $\rho > 0$ (\leanid{kendall_crystal}, cf.~\cite{kendall1948}), and the same $O(\rho)$ rate transfers to box averages (\leanid{crystal_boxVar}).
+Because the periodic $(AB)^\Z$ planar $\Sigma 7$ laminate is a 30-point rectangular crystal (\leanid{sigma7_eq_lattice}), its variance satisfies $\sigma^2(\rho) \le C \rho$ (\leanid{plane_kendall}), improving the $O(\rho^{3/2})$ rate of Theorem~\ref{thm:pisot}.
+\end{theorem}
+
+The proof combines a second-derivative van der Corput estimate yielding disk Fourier decay $|\widehat\chi_\rho(\xi)| \le \frac{4}{\pi}\sqrt{\rho/|\xi|}/|\xi|$ (\leanid{chiC_bound}, \leanid{double_C_bound}), periodic unfolding (\leanid{unfold1}, \leanid{unfold2}), Fourier expansion (\leanid{coeff_cK}, \leanid{expand_basis}), Parseval on Mathlib's \texttt{UnitAddTorus (Fin 2)} (\leanid{parseval_cK}), and summability of $\sum_{n \ne 0} \|n\|^{-3}$.
+
+\begin{theorem}[Discrete large sieve and horizontal variance for arbitrary stackings \tagLean]\label{thm:largesieve}
+\emph{(\leanid{large_sieve}, \leanid{horiz_crystal}, \leanid{ball3_ft_bound}, \leanid{horiz3_torus}.)}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Discrete large sieve:} For $N$ points $y_i$ separated by $\ge \delta > 0$ within span $\le P/2$ and bounded weights $|a_i| \le 1$, the trigonometric polynomial $S(m) = \sum_i a_i e^{2\pi i m y_i / P}$ satisfies $\sum_{t=0}^{Q} |S(j_0 + t)|^2 \le 8 N (Q + 1 + P/\delta)$ (\leanid{large_sieve}, proved via a Fej\'er-square kernel, cf.~\cite{montgomery1973}).
+\item \textbf{2D arbitrary separated rows:} For 1D periodic rows with arbitrary horizontal offsets at $\delta$-separated heights, the $x$-centered disk count has mean-square error $O(R)$, independently of the vertical ordering (\leanid{horiz_crystal}).
+\item \textbf{3D arbitrary separated planes:} Using the exact 3D ball Fourier decay $|\widehat B_R(K)| \le \frac{R}{\pi |K|^2} + \frac{1}{2\pi^2 |K|^3}$ (\leanid{ball3_ft_bound}, proved via rotation invariance with a Householder reflection) together with $\sum_{v \in \Z^3 \setminus \{0\}} \|v\|^{-4} < \infty$, any $\delta$-separated stacking of copies of a planar crystal has in-plane mean-square error $O(R^2)$, independently of the stacking order (\leanid{horiz3_torus}).
+\end{enumerate}
+\end{theorem}
+
+Consequently, in both 2D and 3D laminates, hyperuniformity is governed entirely by the one-dimensional vertical fluctuation along the stacking axis.
+
+\subsection{Three-dimensional stacked planar laminates in Lean~4}\label{sec:3dlean}
+
+Consider aligned 3D laminates built by placing horizontal copies of the periodic planar $\Sigma 7$ crystal (a unit-diameter disk packing in each plane) at separated elevations $Y_n \in \R$ with $1 \le Y_{n+1} - Y_n \le G$.
+We emphasize that these aligned planar stackings are valid unit-diameter sphere packings in $\R^3$, for which saturation and jamming are \emph{not} claimed; they isolate the exact effect of dimensionality on substitution-ordered density fluctuations.
+
+\begin{theorem}[3D general vertical criterion and formalized examples \tagLean]\label{thm:3d-lean}
+\emph{(\leanid{Gen3.boxVar3_le}, \leanid{Gen3.isHyperuniform3_of_vertical}, \leanid{TM3.lam3D_TM_hyperuniform}, \leanid{Gen3.fib3D_hyperuniform}, \leanid{lam3D_not_hyperuniform}, \leanid{Q2.lam3D_not_hyperuniform}.)}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{General reduction:} For any separated stacking $S$, the 3D box variance obeys $\sigma^2 \le 2 V^2 + C_h R^2$, where $V$ uniformly bounds the 1D vertical parabolic-kernel fluctuation $|\kappa_2 \sum_n (R^2 - (Y_n - y)^2)_+ - \mu|$ (\leanid{Gen3.boxVar3_le}).
+Hence $V = o(R^{3/2})$ implies 3D hyperuniformity (\leanid{Gen3.isHyperuniform3_of_vertical}).
+\item \textbf{Hyperuniform 3D stackings:}
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Thue--Morse} ($\lambda_2 = 0$): even planes form a lattice, a midpoint rule (\leanid{TM3.lattice_G}) bounds the parabolic kernel sum to $O(R)$, and pair signs cancel (\leanid{TM3.vert_TM}), yielding $\sigma^2(R) = O(R^2) = o(R^3)$ (\leanid{TM3.lam3D_TM_hyperuniform}, \leanid{Gen3.lam3D_TM_hyperuniform'}).
+  \item \emph{Fibonacci} ($a \mapsto ab,\; b \mapsto a$, $\lambda_2 = -\varphi^{-1}$): writing $Y_n = \alpha n + \beta S_F(n)$ with logarithmic second-order windows (\leanid{SF_window_log}) yields $V = O(R \log R)$ (\leanid{Gen3.vert_gen}), hence 3D hyperuniformity (\leanid{Gen3.fib3D_hyperuniform}).
+  \end{itemize}
+\item \textbf{Non-hyperuniform 3D Pisot stackings:}
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item $a \mapsto a^5 b,\; b \mapsto ab$ ($\lambda_{1,2} = 3 \pm \sqrt{5}$, $|\lambda_2| \approx 0.764 < 1$, pure discrete spectrum by Barge--Diamond~\cite{barge2002} and Hollander--Solomyak~\cite{hollander2003}): exact closed-form supertile moments (\leanid{mom_closed}) yield the bias-free aligned window difference $\lambda_2^K \lambda_1^{2K}\bigl((57 + 25\sqrt{5})\lambda_1^K + 1 + \sqrt{5}\bigr)$ (\leanid{window_diff}), giving $\sigma^2(R_K) \gtrsim R_K^{4 + 2\beta} \approx R_K^{3.67} \gg R_K^3$ (\leanid{lam3D_not_hyperuniform}).
+  \item $a \mapsto a^3 b,\; b \mapsto ab$ ($\lambda_{1,2} = 2 \pm \sqrt{2}$, $|\lambda_2| \approx 0.586$, just above $\lambda_1^{-1/2} \approx 0.541$, likewise pure discrete spectrum~\cite{barge2002,hollander2003}): exact window difference $\lambda_2^K \lambda_1^{2K}\bigl((4 + 2\sqrt{2})\lambda_1^K + \sqrt{2}\bigr)$ (\leanid{Q2.window_diff}) combined with Kendall's $O(\rho)$ in-plane bound (\leanid{plane_bound_lin}) yields $\sigma^2(R_K) \gtrsim R_K^{3.13} \gg R_K^3$ (\leanid{Q2.lam3D_not_hyperuniform}).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:3d-lean} reveals a qualitative dimensional shift: whereas our formalized 2D Pisot witnesses (Thue--Morse and Fibonacci, and more generally every 2D laminate satisfying $(B)+(U)$) are hyperuniform, in 3D even pure-point Pisot laminates can fail hyperuniformity.
+
+\subsection{Dimension-uniform scaling law and phase diagram}\label{sec:heur}
+
+For a non-degenerate $d$-dimensional laminate built from two block types of unequal density ordered by a non-periodic primitive substitution with nonzero $\lambda_2$-projection and discrepancy exponent $\beta = \ln|\lambda_2| / \ln\lambda_1$, the slice volume kernel is $G_d(t) = c_d (R^2 - t^2)_+^{(d-1)/2}$.
+Integrating by parts against a block discrepancy $D(N) \sim N^\beta$ gives the heuristic bulk vertical fluctuation together with the universal boundary/surface-area floor $R^{d-1}$ \tagHeur:
+\begin{equation}\label{eq:dim-law}
+  V(R) \sim R^\beta \int_{-R}^{R} |G_d'(t)|\,dt \sim R^{d - 1 + \beta}
+  \quad\Longrightarrow\quad
+  \sigma^2_{\mathrm{vert}}(R) \sim R^{\max\bigl(2(d-1) + 2\beta,\; d-1\bigr)}.
+\end{equation}
+Equivalently, $\sigma^2_{\mathrm{vert}}(R) / R^d \sim R^{\max(d - 2 + 2\beta,\; -1)}$, where the $-1$ floor corresponds to surface-area scaling $\sigma^2 \asymp R^{d-1}$.
+Since the horizontal lattice-point error scales as $O(R^{d-1})$ for arbitrary separated stackings (via the $d$-dimensional ball Fourier decay $|\widehat B_R(K)|^2 \lesssim R^{d-1}|K|^{-(d+1)}$ and the large sieve), under non-degeneracy hypotheses (non-periodic, nonzero $\lambda_2$-projection, and unbounded symbolic discrepancy at the critical line~\cite{adamczewski2003}) the heuristic hyperuniformity threshold ($\sigma^2(R) = o(R^d)$) is \tagHeur
+\begin{equation}\label{eq:dim-threshold}
+  2(d - 1) + 2\beta < d \iff \beta < 1 - \frac{d}{2} \iff |\lambda_2| < \lambda_1^{1 - d/2}.
+\end{equation}
+Formula~\eqref{eq:dim-threshold} unifies all dimensions: $d = 1$ matches the scaling criterion $|\lambda_2| < \sqrt{\lambda_1}$ of O\u{g}uz et al.~\cite{oguz2019}; $d = 2$ gives $|\lambda_2| < 1$ (Section~\ref{sec:subst}); and $d = 3$ gives $|\lambda_2| < \lambda_1^{-1/2}$ (witnessed on both sides by Theorem~\ref{thm:3d-lean}).
+For $d \ge 4$, any nonsingular two-letter integer substitution has $|\lambda_1 \lambda_2| \ge 1$ and hence $\beta \ge -1$: Fibonacci ($\beta = -1$) sits right on the critical line at $d = 4$, and for $d \ge 5$ only degenerate substitutions ($\lambda_2 = 0$, such as Thue--Morse, or zero $\lambda_2$-projection) remain hyperuniform.
+
+Table~\ref{tab:dim-num} tests~\eqref{eq:dim-law} numerically across $d \in \{3, 4, 5\}$ using non-integer jittered radii around $R \in \{30, 100, 300, 1000, 3000\}$ (updated in \leanmod{experiments/vert_d.py}).
+Two subtle numerical pitfalls must be avoided for Thue--Morse ($a \mapsto ab,\; b \mapsto ba$, $\beta = -\infty$): first, its Perron--Frobenius left eigenvector has equal entries $(1, 1)$, so assigning PF lengths to unit-mass endpoints collapses the point set to the integer lattice $\Z$; second, testing exact integer radii $R \in \Z$ on a unit lattice causes a spurious Euler--Maclaurin endpoint cancellation at $d = 5$ (since $\sin(2\pi R m) = 0$ for $2R \in \Z$, dropping the variance from $R^4$ to $R^2$).
+Using genuinely unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ for Thue--Morse together with non-integer jittered radii eliminates both artifacts and confirms the universal surface-area floor $-1$ across $d \in \{3, 4, 5\}$ (an integer lattice $\Z$ tested at the same non-integer radii likewise gives $-1.01$ in all three dimensions).
+Figure~\ref{fig:phase} displays the resulting phase diagram.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Empirical scaling exponents of $\sigma^2_{\mathrm{vert}}(R)/R^d$ \tagNum\ (non-integer jittered radii around $R \in \{30, 100, 300, 1000, 3000\}$, $20{,}000$ sample centers per radius, \leanmod{experiments/vert_d.py}) compared with the heuristic prediction $\max(d - 2 + 2\beta,\,-1)$ \tagHeur. For Thue--Morse ($\beta = -\infty$), unequal tile lengths $(\ell_a, \ell_b) = (1, \sqrt{2})$ are used so the sequence does not collapse to the lattice $\Z$; both unequal-length TM and the lattice $\Z$ follow the surface-area floor $-1.00$. For Fibonacci at $d = 3$, the slight excess ($-0.86$ vs.\ $-1.00$) reflects the logarithmic factor at the surface-area floor.}
+\label{tab:dim-num}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Substitution} & $\beta$ & $d=3$ (fit / pred.) & $d=4$ (fit / pred.) & $d=5$ (fit / pred.) \\
+\midrule
+Thue--Morse ($ab/ba$, $\ell=(1,\sqrt{2})$) & $-\infty$ & $-0.99$ / $-1.00$ & $-1.04$ / $-1.00$ & $-1.05$ / $-1.00$ \\
+Fibonacci ($ab/a$) & $-1.000$ & $-0.86$ / $-1.00$ & $\phantom{-}0.01$ / $\phantom{-}0.00$ & $\phantom{-}0.98$ / $\phantom{-}1.00$ \\
+$a^3 b / ab$ & $-0.436$ & $\phantom{-}0.05$ / $\phantom{-}0.13$ & $\phantom{-}1.10$ / $\phantom{-}1.13$ & $\phantom{-}2.15$ / $\phantom{-}2.13$ \\
+$a^5 b / ab$ & $-0.163$ & $\phantom{-}0.67$ / $\phantom{-}0.67$ & $\phantom{-}1.65$ / $\phantom{-}1.67$ & $\phantom{-}2.64$ / $\phantom{-}2.67$ \\
+$ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.61$ / $\phantom{-}1.60$ & $\phantom{-}2.61$ / $\phantom{-}2.60$ & $\phantom{-}3.60$ / $\phantom{-}3.60$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=2.35cm, y=1.55cm]
+  % Axes bounds: d in [0.6, 5.4], beta in [-1.65, 0.75]
+  % Shaded regions separated by beta = 1 - d/2
+  \fill[leanBlue!9] (0.8, -1.6) -- (5.2, -1.6) -- (0.8, 0.6) -- cycle;
+  \fill[caAmber!11] (0.8, 0.6) -- (5.2, -1.6) -- (5.2, 0.72) -- (0.8, 0.72) -- cycle;
+
+  % Gridlines at integer dimensions and key betas
+  \foreach \d in {1,2,3,4,5} {
+    \draw[gray!25, thin] (\d, -1.6) -- (\d, 0.72);
+  }
+  \foreach \b in {-1.5, -1.0, -0.5, 0.0, 0.5} {
+    \draw[gray!25, thin] (0.8, \b) -- (5.2, \b);
+  }
+
+  % Axes
+  \draw[-{Stealth[length=2mm]}, semithick] (0.8, -1.6) -- (5.45, -1.6) node[right, font=\small] {$d$};
+  \draw[-{Stealth[length=2mm]}, semithick] (0.8, -1.6) -- (0.8, 0.85) node[above, font=\small] {$\beta = \ln|\lambda_2|/\ln\lambda_1$};
+
+  % Ticks
+  \foreach \d in {1,2,3,4,5} {
+    \draw (\d, -1.6) -- (\d, -1.66) node[below, font=\footnotesize] {$\d$};
+  }
+  \foreach \b/\lbl in {-1.5/$-1.5$, -1.0/$-1.0$, -0.5/$-0.5$, 0.0/$0$, 0.5/$0.5$} {
+    \draw (0.8, \b) -- (0.74, \b) node[left, font=\footnotesize] {\lbl};
+  }
+
+  % Threshold line beta = 1 - d/2
+  \draw[red!75!black, very thick] (0.8, 0.6) -- (5.2, -1.6);
+  \node[font=\footnotesize\bfseries, text=red!75!black, rotate=-18] at (1.40, 0.42) {$\beta = 1 - d/2$};
+
+  % Region labels
+  \node[font=\footnotesize\bfseries, text=leanBlue] at (1.35, -0.35) {Hyperuniform};
+  \node[font=\footnotesize\bfseries, text=caAmber!90!black] at (4.35, 0.48) {Non-hyperuniform};
+
+  % Witness points: solid blue circle = Lean HU, solid red square = Lean NHU, teal = Num
+  % d=2
+  \fill[red!75!black] (2, 0.474) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \node[right=4pt, font=\scriptsize] at (2, 0.474) {$abbbb/a$ \tagLean};
+
+  \fill[red!75!black] (2, 0.0) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \node[right=4pt, font=\scriptsize] at (2, 0.04) {PD ($|\lambda_2|=1$) \tagLean};
+
+  \fill[leanBlue] (2, -1.0) circle (2.8pt);
+  \node[below=4pt, font=\scriptsize] at (2, -1.0) {Fibonacci \tagLean};
+
+  % d=3
+  \fill[red!75!black] (3, -0.163) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \node[right=4pt, font=\scriptsize] at (3, -0.163) {$a^5 b/ab$ \tagLean+\tagCA};
+
+  \fill[red!75!black] (3, -0.436) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+  \node[right=4pt, font=\scriptsize] at (3, -0.42) {$a^3 b/ab$ \tagLean};
+
+  \fill[leanBlue] (3, -1.0) circle (2.8pt);
+  \node[below=4pt, font=\scriptsize] at (3, -1.0) {Fib \tagLean};
+
+  % d=4 and d=5 (Num)
+  \draw[numTeal, thick, fill=white] (4, -1.0) circle (2.8pt);
+  \node[above=4pt, font=\scriptsize, text=numTeal] at (4.05, -0.96) {Fib (crit.) \tagNum};
+
+  \draw[numTeal, thick, fill=numTeal!35] (5, -1.0) ++(-2.5pt,-2.5pt) rectangle ++(5pt,5pt);
+  \node[below=4pt, font=\scriptsize, text=numTeal] at (4.92, -1.0) {Fib \tagNum};
+\end{tikzpicture}
+\caption{Dimension-dependent hyperuniformity phase diagram for two-letter substitution laminates in the $(d, \beta)$ plane, where $\beta = \ln|\lambda_2|/\ln\lambda_1$. The boundary $\beta = 1 - d/2$ separates hyperuniform (lower-left) from non-hyperuniform (upper-right) stackings. Solid squares/circles denote Lean-verified witnesses \tagLean; hollow/tinted markers denote numerical checks \tagNum. Thue--Morse ($\beta = -\infty$) is hyperuniform in every dimension.}
+\label{fig:phase}
+\end{figure}
+
+\subsection[3D CSL-periodic jammed $\Sigma 7$-twist FCC packings]{Three-dimensional $\Sigma 7$-twist FCC packings \tagCA+\tagMath}\label{sec:3dca}
+
+To realize a saturated, non-hyperuniform jammed sphere packing in $\R^3$, naive lifts of the 2D construction fail: extruding the planar $\Sigma 7$ packing allows interlayer sliding; FCC Barlow ($\Sigma 3$) twin stackings have identical layer density and remain hyperuniform; and an unrelaxed FCC $\{111\}$ $\Sigma 7$-twist bicrystal (in-plane rotation $\cos\theta = 13/14$, CSL cell Gram matrix $\bigl(\begin{smallmatrix} 7 & 3.5 \\ 3.5 & 7 \end{smallmatrix}\bigr)$, 7 spheres per layer) has inter-grain gap $\sqrt{1 - 1/21} \approx 0.9759 > h = \sqrt{2/3}$, leaving only 3 cross contacts per cell and local rattlers.
+
+Applying the Torquato--Jiao sequential linear programming (SLP) compression algorithm~\cite{torquato2010slp} to a slightly perturbed $(3, n)$ bicrystal---3 unrotated FCC $\{111\}$ layers ($G_1$) joined to $n$ rotated layers ($G_2$)---triggers a spontaneous interface reconstruction: $G_1$ buckles by $\approx 0.1$ while $G_2$ remains an \emph{exact} rotated FCC slab.
+Across $n \in \{3,\dots,7\}$, the reconstructed block $(3, n)$ exhibits a constant interface excess volume $E \approx 0.8857146$ per CSL cell (area $7\sqrt{3}/2$), contact count $171 + 42(n-3)$, and height $H_n \approx 5.191190 + (n - 3)\sqrt{2/3}$.
+
+We certify the entire infinite family via outward-rounded interval arithmetic (\texttt{mpmath.iv}) and exact computer algebra (\texttt{sympy}) in \leanmod{experiments/} (\leanmod{certify.py}, \leanmod{cert_R1.py}--\leanmod{cert_R4.py}, \leanmod{cert_R2b.py}, \leanmod{symbolic_window.py}).
+In $\R^3$, we adopt the \emph{in-plane CSL-periodic, vertically decaying} global jamming convention (matching convention~(ii) of Section~\ref{sec:defs} and Theorem~\ref{thm:periodic-dtsc}(2) in 2D): a first-order unjamming motion is a pair $(\varepsilon, d)$ with symmetric $\varepsilon \in \R^{3\times 3}$, $\tr\varepsilon \le 0$, in-plane CSL-periodic displacements $d_i \to 0$ as $|z_i| \to \infty$ (or $z$-periodic for finite periodic stackings), and $r_{ij} \cdot (d_j - d_i + \varepsilon r_{ij}) \ge 0$ on all contacts; CSL-periodic strict jamming requires $\varepsilon = 0$ and $d \equiv 0$ (respectively $d \equiv c$ constant for $z$-periodic stackings).
+We emphasize explicitly the scope of this jamming predicate: it covers arbitrary finite collections of \emph{CSL-periodic orbits}, but does \emph{not} cover arbitrary non-periodic finite subsets of individual spheres (standard non-periodic collective jamming) or general non-CSL-periodic Bloch-wave modes.
+
+\begin{theorem}[3D $\Sigma 7$-twist FCC family and $a^5b/ab$ non-hyperuniformity \tagCA+\tagMath]\label{thm:3d-ca}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{Exact existence and gluing \tagCA:} Treating $G_2$ as a rigid exact FCC slab reduces the $(3, 3)$ interface equations to a square $66 \times 66$ nonlinear system certified by a Krawczyk operator~\cite{krawczyk1969} inside an interval box of radius $10^{-60}$.
+Inserting exact FCC layers extends exact tangent configurations to every finite periodic or bi-infinite block sequence $(n_k)$ with all $n_k \ge 3$.
+\item \textbf{Non-overlap, saturation, and CSL-periodic jamming ($n_k \ge 3$) \tagCA+\tagMath:}
+  \begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{R1 (non-overlap):} Every non-contact pair across all local environments in the de Bruijn cycle $[3,3,4,4,5,5,3,5,4,3]$ (483 spheres, 2,088 contacts, LLL-reduced image enumeration) satisfies $d^2 - 1 \ge 2.1 \times 10^{-6}$.
+  \item \emph{R2/R2b (joint layer-compatible isotropic self-stress):} A $341 \times 341$ interval Krawczyk solve certifies a strictly positive ($\min y \ge 0.998$) self-stress over $n \in \{3,4,5\}$ in which the 66 forces touching $G_1$ are identical across all three block types, the per-block virial tensor $S_k = p_k I$ is exactly isotropic, and on $(3, 5)$ the contact forces on FCC layer $1 \to 2$ equal those on the translated layer $2 \to 3$ with an isotropic single-layer virial.
+  \item \emph{R3 (rigidity):} Interval rank certificates ($148 \times 148$ for the open $2+3+2$-layer interface piece; $64 \times 64$ for the 3-layer FCC window) prove that every local CSL-periodic flex is a 5-dimensional rigid translation plus in-plane-axis rotation $d = c + w z$, $\varepsilon = -\operatorname{sym}(w \hat{z}^\top)$.
+  \item \emph{R4 (saturation):} Fractional-grid certification over the same de Bruijn cycle bounds the maximum covering hole radius by $\le 0.784 < 1$.
+  \item \emph{Extension from $n \in \{3,4,5\}$ to all $n \ge 6$ (including $n = 6$):} Because $G_2$ is an exact rotated FCC slab, every sphere in a block $(3, n)$ with $n \ge 6$ has a local neighborhood (within interaction range $\le 2$) identical to a neighborhood inside $(3, 5)$, so R1 and R4 hold verbatim for all $n_k \ge 3$.
+  For the self-stress, replicating the middle FCC layer (layer~2) of the layer-compatible $(3, 5)$ stress together with its certified forces $(n - 5)$ times yields an exact, strictly positive ($\min y \ge 0.998$), force-balanced, isotropic self-stress on $(3, n)$ for every $n \ge 6$ whose 66 forces touching $G_1$ remain unchanged, so arbitrary sequences with $n_k \ge 3$ glue in exact equilibrium.
+  For rigidity, consecutive overlapping 3-layer FCC windows (certified by R3) bridge across any $n \ge 4$ layers.
+  \end{itemize}
+  Combining the positive isotropic block virials with the window work-boundary identity $\sum_W y\,(r \cdot v) = B_{a,b}(d) + (\sum p_k)\tr\varepsilon$ and sending $a \to -\infty,\; b \to +\infty$ forces $\tr\varepsilon = 0$ and all contact rows zero; overlapping rigid windows then force $d = c + w z$, and $d \to 0$ (or $z$-periodicity) forces $c = w = 0$ (resp.\ $w = 0$).
+  Hence every finite periodic or bi-infinite stacking with $n_k \ge 3$ is exact, saturated, rattler-free, and strictly jammed with respect to in-plane CSL-periodic, vertically decaying (resp.\ $z$-periodic) displacements.
+\item \textbf{Non-hyperuniformity of the $a^5b/ab$ stacking \tagCA+\tagMath:} Let $\Lambda$ be the bi-infinite $a^5b/ab$ stacking of two block types $a, b$ with arbitrary positive heights $\ell_a, \ell_b > 0$ and $m_a, m_b$ horizontal CSL-translate planes per block (for $a = (3, 5)$ and $b = (3, 6)$, this yields a pure-point-spectrum stacking by~\cite{barge2002,hollander2003,clark2003} because the two-letter Pisot contracting subspace has codimension~$1$).
+At radius $R_K := (4|\sigma^K a| + |\sigma^K b|)/2$, let $D_K$ denote the aligned cubic window integral difference between the two equal-length vertical windows $W_1, W_2$ of length $|\sigma^K a|$ (defined explicitly in Appendix~\ref{app:3d-proof}, so that $\int_{W_2} V(y)\,dy - \int_{W_1} V(y)\,dy = \kappa D_K$ where $V(y)$ is the horizontally averaged vertical count deviation).
+Then $D_K$ satisfies the exact symbolic identity in $\Q(\sqrt{5})[\ell, m]$ ($X = \lambda_1^K$, $Y = \lambda_2^K$, verified in \leanmod{experiments/symbolic_window.py}):
+\begin{align}
+  D_K &= C X^3 Y + c_{22} X^2 Y^2 + c_{21} X^2 Y + c_{13} X Y^3 + c_{12} X Y^2, \label{eq:symbolic-DK} \\
+  C &= \frac{17 + 8\sqrt{5}}{20}\bigl(\ell_a + (\sqrt{5}-2)\ell_b\bigr)^2 (\ell_a m_b - \ell_b m_a), \notag
+\end{align}
+with the $X^4$ and $X^3$ modes vanishing identically.
+For $a = (3, 5)$ ($m_a = 56$, $\ell_a \approx 6.8242$) and $b = (3, 6)$ ($m_b = 63$, $\ell_b \approx 7.6407$), $\ell_a m_b - \ell_b m_a \approx 2.0455 \ne 0$ and $C \approx 265.617 > 0$.
+As proved in full in Appendix~\ref{app:3d-proof}, Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (|\sigma^K a|\,|\sigma^{K+3} a|)) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while per-plane Kendall bounds (Theorem~\ref{thm:kendall}) limit the horizontal error to $O(R_K^3)$, establishing non-hyperuniformity in $\R^3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope caveats before claiming an unqualified 3D counterexample]\label{rem:3d-caveats}
+Theorem~\ref{thm:3d-ca} provides a strong computer-assisted 3D analogue of our planar $\Sigma 7$ disproof, but two substantive gaps remain before claiming an unqualified counterexample to the Torquato--Stillinger postulate in $\R^3$:
+(i)~our 3D jamming proof restricts displacements $d$ to be in-plane CSL-periodic, leaving open non-periodic finite-cluster collective jamming and general Bloch-wave stability; and
+(ii)~the geometric existence, stress, rigidity, saturation, and symbolic $D_K$ identities rely on \texttt{mpmath.iv}/\texttt{sympy} certificates and a paper proof (Appendix~\ref{app:3d-proof}) rather than a machine-checked Lean~4 kernel proof.
+\end{remark}
