@@ -1,9 +1,11 @@
 # Formal Disproof of the Original Torquato–Stillinger (2003) Conjecture in Lean 4
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25225714.svg)](https://doi.org/10.5281/zenodo.25225714)
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.36.0%20%2B%20Mathlib4-blue)](lean-toolchain)
 [![Audit](https://img.shields.io/badge/Audit-168%2F168%20Pure%20Kernel%20(0%20sorry)-brightgreen)](Audit.lean)
 
 **Author:** Zhaoting Ye (Independent Researcher, ORCID [`0009-0006-8457-0482`](https://orcid.org/0009-0006-8457-0482), `lingyenbird@qq.com`)  
+**Archival DOI (Zenodo):** [`10.5281/zenodo.25225714`](https://doi.org/10.5281/zenodo.25225714) (concept DOI; `v1.0`: [`10.5281/zenodo.25225715`](https://doi.org/10.5281/zenodo.25225715))  
 **Companion Manuscript:** [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex), [`paper/sections/`](paper/sections/), [`paper/references.bib`](paper/references.bib))
 
 A complete, pure-kernel **Lean 4** (`v4.36.0` + Mathlib4) formalization disproving the **original Torquato–Stillinger conjecture** on sphere packings and hyperuniformity (Torquato & Stillinger, *Phys. Rev. E* **68**, 041113, 2003):

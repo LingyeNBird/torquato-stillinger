@@ -9,6 +9,7 @@ authors:
     affiliation: "Independent Researcher"
 version: "1.0"
 date-released: "2026-12-15"
+doi: "10.5281/zenodo.25225714"
 repository-code: "https://github.com/LingyeNBird/torquato-stillinger"
 license: "MIT"
 keywords:

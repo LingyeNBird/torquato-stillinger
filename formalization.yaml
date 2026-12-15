@@ -50,10 +50,11 @@ sources:
   - title: "Strictly Jammed Saturated Packings Need Not Be Hyperuniform: A Machine-Checked Disproof of the Original Torquato–Stillinger Conjecture, a Sharp Criterion for Substitution Laminates, and the Three-Dimensional Picture"
     authors:
       - "Zhaoting Ye"
+    id: "https://doi.org/10.5281/zenodo.25225714"
     type: preprint
     location: "https://github.com/LingyeNBird/torquato-stillinger/blob/main/paper/main.pdf"
     relationship: formalizes
-    note: "Companion manuscript (paper/main.pdf; author ORCID 0009-0006-8457-0482) developed jointly with this Lean 4 library, presenting the disproof of the original Torquato–Stillinger (2003) conjecture, the 2D/3D substitution-laminate theory, and the computer-assisted 3D Σ7-twist FCC construction. Torquato's 2018 reviews (Phys. Rep. 745, 1–95, 2018; J. Chem. Phys. 149, 020901, 2018) and 2021 article (Phys. Rev. E 103, 052126) state that no rigorous counterexample to the original conjecture was known and anticipate that defects such as dislocations might violate it without giving a counterexample; we do not claim an exhaustive literature search beyond those cited surveys."
+    note: "Companion manuscript (paper/main.pdf; author ORCID 0009-0006-8457-0482; archived at Zenodo concept DOI 10.5281/zenodo.25225714, v1.0: 10.5281/zenodo.25225715) developed jointly with this Lean 4 library, presenting the disproof of the original Torquato–Stillinger (2003) conjecture, the 2D/3D substitution-laminate theory, and the computer-assisted 3D Σ7-twist FCC construction. Torquato's 2018 reviews (Phys. Rep. 745, 1–95, 2018; J. Chem. Phys. 149, 020901, 2018) and 2021 article (Phys. Rev. E 103, 052126) state that no rigorous counterexample to the original conjecture was known and anticipate that defects such as dislocations might violate it without giving a counterexample; we do not claim an exhaustive literature search beyond those cited surveys."
     license: "MIT"
   - title: "Local density fluctuations, hyperuniformity, and order metrics"
     authors:
