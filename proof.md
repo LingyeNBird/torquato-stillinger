@@ -14,9 +14,9 @@
 > | **[Num]** | numerical evidence only |
 > | **[Heur]** | heuristic or conjectural |
 >
-> Repository map: core 2D disproof in `TorquatoStillinger/{Defs,Geometry,Packing,Saturation,Stress,Jamming,NonHyperuniform,Main}.lean`.
-> Extensions are in `NonPisot/`, `Pisot/`, `Kendall/`, `Laminate3D*/` and `StrongJamming.lean`.
-> Palomar statement surface: `Challenge.lean`. Supporting notes are in `notes/*.md`; computations are in `experiments/`.
+> Repository map: core 2D disproof in `TorquatoStillinger/{Defs,Geometry,Packing,Saturation,Stress,Jamming,PeriodicJamming,NonHyperuniform,Main,StrongJamming,StationaryBernoulli}.lean`.
+> Extensions are in `NonPisot/`, `Pisot/`, `Kendall/`, and `Laminate3D*/`.
+> Palomar statement surface: `Challenge.lean` / `Solution.lean`. Supporting notes are in `notes/*.md`; computations are in `experiments/`.
 
 ---
 
@@ -32,27 +32,35 @@ Torquato and Stillinger (2003) postulated that every strictly jammed, saturated,
 identical spheres is hyperuniform. We construct explicit packings of identical disks in the plane that
 are infinite, uniformly saturated and strictly jammed, yet not hyperuniform. They are made of
 triangular-lattice slabs of two thicknesses joined along Σ7 coincidence-site-lattice twin
-boundaries. Strict jamming holds locally (no rattlers), collectively and globally in the
-Donev–Torquato–Stillinger–Connelly sense.
+boundaries. Strict jamming holds locally (no rattlers), collectively, globally against
+non-volume-increasing linear strains and uniformly bounded microscopic rearrangements, in the exact
+finite-periodic 2-torus Donev–Torquato–Stillinger–Connelly sense for every periodic member, and
+against horizontally periodic, vertically decaying displacements for every infinite member.
 
 For a deterministic slab order the number variance in disks of radius R grows like R⁴. A random
-i.i.d. slab ensemble has variance ≳ R³. A *repetitive* (linearly repetitive, uniquely ergodic)
-counterexample comes from a non-Pisot substitution. All of these results are formalized in Lean 4
-with Mathlib.
+i.i.d. slab ensemble (including a single stationary bi-infinite point process via Palm inversion) has
+variance ≳ R³. Our primary *repetitive* (linearly repetitive, Delone-repetitive, uniform Banach
+density) counterexample comes from a non-Pisot substitution. All of these results are formalized in
+Lean 4 with Mathlib.
 
-For laminates ordered by a two-letter substitution we prove a sharp criterion in dimension 2:
-hyperuniform iff |λ₂| < 1, with the critical case |λ₂| = 1 (period doubling) non-hyperuniform. We
-determine the exact variance orders. We also show that hyperuniformity of strictly jammed packings
-is not a local property: for every radius there are a periodic (hyperuniform) and a non-hyperuniform
-strictly jammed packing with the same local patches. Hence no bounded-radius notion of "defect-free"
-can rescue the refined 2021 conjecture.
+For laminates ordered by a two-letter substitution we prove a `(B)+(U)` hyperuniformity criterion in
+dimension 2 and verify all three spectral regimes (`|λ₂| < 1` hyperuniform for periodic, Thue–Morse,
+and Fibonacci; critical `|λ₂| = 1` non-hyperuniform `σ² ≍ R²` for period doubling; `|λ₂| > 1`
+non-hyperuniform `σ² ≍ R^{2+2β}` for `abbbb/a`), formulating the general non-degenerate dichotomy as
+a conjecture (noting `a ↦ aba, b ↦ bab` has `λ₂ = 1` yet yields periodic hyperuniform `(ab)^ℤ`). We
+also show local indistinguishability: for every radius ρ there is a ρ-dependent periodic
+(hyperuniform) Σ7 polytype sharing the exact same *set* (support) of ρ-patches as `X_sub`, so any
+bounded-radius "defect-free" notion depending only on patch support that admits all periodic Σ7
+polytypes must also admit `X_sub`.
 
 In dimension 3:
 - We formalize hyperuniformity and non-hyperuniformity results for stacked planar laminates. These
   support a dimension-dependent threshold |λ₂| < λ₁^{1−d/2}.
-- We construct, with a computer-assisted proof, saturated strictly jammed sphere packings built
-  from Σ7 *twist* grain boundaries in FCC.
-- We prove (computer algebra plus paper argument) that a⁵b/ab-ordered stackings of these blocks
+- We construct, with a computer-assisted proof (`[CA]+[Math]`), saturated sphere packings built
+  from Σ7 *twist* grain boundaries in FCC that are strictly jammed against in-plane CSL-periodic,
+  vertically decaying (or z-periodic) displacements.
+- We prove in Lean 4 (`Laminate3DGeneric/`, `[Lean]`) that generic-block a⁵b/ab-ordered stackings
+  (specialized directly to the 2D Σ7 CSL lattice and the certified Σ7-twist FCC block parameters)
   are not hyperuniform.
 
 ---
@@ -69,7 +77,7 @@ In dimension 3:
   - **collective:** no subset can move;
   - **strict:** additionally, no volume-nonincreasing deformation of the boundary is possible.
 - **Infinite packings.** Donev et al. remark that infinite packings are "mathematically delicate".
-  No formal definition for infinite packings was found in the literature (search, November 2026).
+  No standard formal definition for infinite packings was found in the cited surveys.
 
 ### 1.2 The conjecture and its history
 - **2003** (Torquato–Stillinger, PRE 68, 041113, Sec. V.1, verbatim): "An attractive postulate
@@ -89,42 +97,54 @@ In dimension 3:
     jammed crystal states";
   - "defect-free" is not defined mathematically, and no counterexample to the original is given.
 - **Related work:**
-  - Godfrey–Moore (arXiv:1804.04927) argue that packings with nonvanishing configurational
-    entropy are not hyperuniform. Their packings are not in ℝ^d, so this is not a counterexample.
-  - MRJ numerics: arXiv:2311.06970, 2412.10883.
+  - Godfrey–Moore (Phys. Rev. Lett. 121, 075503, 2018; arXiv:1804.04927) give a general
+    statistical-mechanical argument linking nonvanishing configurational complexity of amorphous
+    hard-sphere packings to non-hyperuniformity, illustrated explicitly on an exactly solvable
+    quasi-1D narrow-channel hard-disk model; this is a physical argument rather than a rigorous
+    proof for infinite packings in ℝ^d.
+  - MRJ numerics: Atkinson et al. (PRE 94, 012902, 2016); arXiv:2311.06970, 2412.10883.
   - 1D substitution tilings:
-    - Oğuz–Socolar–Steinhardt–Torquato (arXiv:1806.10641): heuristic threshold |λ₂| < √λ₁;
+    - Oğuz–Socolar–Steinhardt–Torquato (Acta Crystallogr. A 75, 3–13, 2019; arXiv:1806.10641):
+      scaling threshold |λ₂| < √λ₁;
     - Roca González (arXiv:2310.20517): rigorous sufficient condition |μ| < λ^{d/2} for d ∈ {1, 2}.
 
     Neither treats layered or jammed packings.
 
 **Remark for the paper.** Our 2D counterexample exploits exactly the mechanism anticipated in 2021:
-planar defects (twin boundaries) compatible with saturation and strict jamming. To our knowledge
-(literature search, November 2026) it is the first rigorous counterexample. Novelty must be stated
-cautiously ("to our knowledge").
+planar defects (twin boundaries) compatible with saturation and strict jamming. In light of
+Torquato's 2018 reviews and 2021 article reporting no known rigorous counterexample, this provides
+an explicit machine-checked disproof of the original postulate (without claiming an exhaustive
+literature search beyond those cited surveys).
 
 ### 1.3 Contributions (numbered for the paper)
 1. **[Lean]** Explicit 2D counterexamples to the original conjecture:
-   - a deterministic one with σ² ≥ R⁴/10⁵ for R ≥ 4000;
-   - a random ensemble with Var ≥ R³/1000 for R ≥ 10⁸;
-   - a repetitive non-Pisot one with σ² ≳ R^{2+2β}, β ≈ 0.474.
-2. **[Lean]** Justification of the definition: the "strong" global jamming (microscopic field
-   also trivial) fails for every saturated packing.
-3. **[Lean]** Sharp criterion for 2D Σ7 substitution laminates: hyperuniform ⇔ |λ₂| < 1, with
-   exact variance orders in all three regimes.
-4. **[Lean]** Locality obstruction: no bounded-radius "defect-free" notion rescues the 2021
-   refinement. Within the family there is a positive result for the global condition "bounded
-   displacement + uniform mean".
+   - primary linearly repetitive, Delone-repetitive non-Pisot witness (`omegaSub`) with uniform
+     Banach density `ρ̄_sub ≈ 1.0442` at rate `O(M^{β-1})` and `σ²(R_j) ≍ R_j^{2+2β}`, `β ≈ 0.4738`;
+   - deterministic warmup (`ω_run`) with centered-box density `≈ 1.0398` and `σ² ≥ R⁴/10⁵` (`R ≥ 4000`);
+   - random Bernoulli ensemble (finite-window and single stationary bi-infinite point process via
+     Palm inversion) with `Var ≥ R³/1000` (`R ≥ 10⁸`).
+2. **[Lean]** Justification and robustness of infinite-packing jamming: the "strong" global jamming
+   (bounded `u` forced constant) fails for every saturated set, while every periodic `Σ7` packing
+   is finite-periodic torus DTSC strictly jammed and every infinite `Σ7` packing is horizontally
+   `M₀L`-periodic, vertically decaying strictly jammed.
+3. **[Lean]+[Heur]** 2D Σ7 substitution regimes: `(B)+(U)` criterion and formalized witnesses in all
+   three regimes (periodic, Thue–Morse, Fibonacci; critical period doubling `σ² ≍ R²`; non-Pisot
+   `abbbb/a`), with the general non-degenerate dichotomy formulated as Conjecture 4.5 (`[Heur]`).
+4. **[Lean]** Locality obstruction: any bounded-radius "defect-free" notion depending solely on
+   patch support (ignoring patch frequencies) that admits all periodic `Σ7` polytypes (or the
+   `ρ`-dependent long-period polytypes `X₁`) must also admit `X_sub`. Within the family there is a
+   positive result for the global condition `(B)+(U)`.
 5. **[Lean]** Analytic tools:
    - Kendall's O(ρ) bound for planar crystals;
    - a discrete large sieve giving O(R) (2D) and O(R²) (3D) horizontal parts for arbitrary
      separated stackings.
 6. **[Lean]** 3D planar laminates: a general criterion (vertical part o(R^{3/2}) ⇒ hyperuniform);
    Thue–Morse and Fibonacci are hyperuniform; a⁵b/ab and aaab/ab are not.
-7. **[CA]** 3D: Σ7-twist FCC block laminates. They are exact, strictly jammed and saturated for
-   every block sequence with slab thickness ≥ 3, periodic or bi-infinite. The a⁵b/ab-ordered
-   stacking is not hyperuniform. This is a 3D counterexample candidate with a computer-assisted
-   proof.
+7. **[CA]+[Math]+[Lean]** 3D: Σ7-twist FCC block laminates. Exact existence, non-overlap, saturation,
+   and in-plane CSL-periodic, vertically decaying (and z-periodic) strict jamming are certified
+   for every block sequence with slab thickness ≥ 3 (`[CA]+[Math]`), while non-hyperuniformity of
+   the generic-block `a⁵b/ab` stacking (specialized to the 2D `Σ7` CSL lattice and certified block
+   parameters) is proved in Lean 4 (`Laminate3DGeneric/`, `[Lean]`).
 8. **[Heur]+[Num]** Dimension-uniform law σ²_vert ~ R^{2(d−1)+2β}, giving the threshold
    β < 1 − d/2, checked numerically for d = 3, 4, 5.
 
@@ -132,8 +152,9 @@ cautiously ("to our knowledge").
 
 ## 2. Definitions (as formalized)
 
-All of the following is in `TorquatoStillinger/Defs.lean` and `NonHyperuniform.lean`, copied
-verbatim into `Challenge.lean`.
+All of the following is in `TorquatoStillinger/Defs.lean`, `NonHyperuniform.lean`,
+`StrongJamming.lean`, `PeriodicJamming.lean`, and `NonPisot/BanachDensity.lean`, copied verbatim
+into `Challenge.lean`.
 
 - **Points.** Vec2 = ℝ × ℝ, with distSq(u, v) = (u₁−v₁)² + (u₂−v₂)². Centres form X ⊆ Vec2, and
   spheres have unit diameter.
@@ -148,6 +169,13 @@ verbatim into `Challenge.lean`.
 - **Globally strictly jammed:** for every 2×2 matrix A with tr A ≤ 0, every bounded u
   (normSq(u(p)) ≤ M on X) and every flex v(p) = Ap + u(p), A is skew-symmetric.
 - **Strictly jammed** = local ∧ collective ∧ global.
+- **Horizontally periodic, vertically decaying strict jamming** (`IsDecayingStrictlyJammed X T₁`):
+  every flex `A p + u(p)` with `tr A ≤ 0`, horizontally `T₁`-periodic `u`, and `u(p) → 0` as
+  `|p.2| → ∞` forces both `A + Aᵀ = 0` and `u ≡ 0` on `X`.
+- **Uniform Banach density** (`HasUniformBanachDensity X ρ`): density in `x + [-M, M]²` converges
+  to `ρ` as `M → ∞` uniformly over all `x ∈ ℝ²`.
+- **Delone repetitivity** (`IsDeloneRepetitive X`): every `R`-box patch reappears as an exact
+  translate within bounded `L∞`-distance `ρ(R)` of every point of `ℝ²`.
 - **Ball count and variance:**
   - N(x, R) = #(X ∩ closed disk(x, R));
   - boxSpatialVar(X, M, R, μ) = (2M)^{−2} ∫_{[−M,M]²} (N(x, R) − μ)² dx.
@@ -171,10 +199,11 @@ verbatim into `Challenge.lean`.
     a centre (u = (0, 1) above, 0 below, A = 0) is a bounded flex: contacts across the line open
     and others are unchanged. So the strong variant is vacuous, and our definition is the natural
     strongest non-vacuous choice of this form.
-  - Alternative (used in 3D, §11.4): require the non-affine field to decay at infinity. Then
-    "only trivial motions" is meaningful.
-  - Open item: prove the 2D packings strictly jammed in the decaying sense too. This should follow
-    from the same stress and rigidity argument as in 3D.
+  - Alternative (formalized in 2D in `PeriodicJamming.lean` and included in `Challenge.lean`; also
+    used in 3D, §10.4): require `u` to be horizontally periodic and decay vertically at infinity
+    (`IsDecayingStrictlyJammed`), forcing both `A + Aᵀ = 0` and `u ≡ 0`. Exact finite-periodic
+    2-torus DTSC strict jamming (`IsPeriodicStrictlyJammed`) is also formalized in 2D for every
+    periodic slab sequence (`sigma7_periodicStrictlyJammed`).
 - **Rattlers.** There are none (local jamming), which agrees with the 2021 remark that the
   conjecture excludes packings with rattlers.
 - **Dimension.** The postulate has no dimension restriction, and the 2003 paper itself uses 2D
@@ -260,7 +289,7 @@ verbatim into `Challenge.lean`.
 
   boxSpatialVar ≥ (1/50000)(18 λ₂^j λ₁^j / L)².
 
-  That is, σ² ≳ R^{2+2β} with β = ln|λ₂|/ln λ₁ ≈ 0.474.
+  That is, σ² ≳ R^{2+2β} with β = ln|λ₂|/ln λ₁ ≈ 0.4738.
 - **Proof architecture:**
   - **Constants:** the excess functional ψ is a left λ₂-eigenvector, and supertile excess is
     exactly λ₂^j ψ_x.
@@ -270,12 +299,15 @@ verbatim into `Challenge.lean`.
     R = 60.
   - **Positive density of good windows:** bounded-gap occurrences (via `decide +kernel`) give a
     positive density of strips.
-- **[Lean] Repetitivity:** the two-sided order is legal and linearly repetitive (every n-word
-  occurs in every window of length 6250n). Hence it is minimal and uniquely ergodic.
-  Unique ergodicity follows from linear repetitivity by a standard theorem; check whether this step
-  is formal before claiming it in the paper. The point set is Delone-repetitive.
-- **[Lean] `disproof_nonPisot_repetitive`:** a single packing that is infinite, saturated,
-  strictly jammed, linearly repetitive and not hyperuniform.
+- **[Lean] Repetitivity & uniform Banach density:** the two-sided order is legal and linearly
+  repetitive (every n-word occurs in every window of length 6250n); minimality and unique ergodicity
+  follow by classical symbolic dynamics (Durand 2000; Lagarias–Pleasants 2003, `[Math]`, not
+  formalized in Lean). The point set is Delone-repetitive (`omegaSub_packing_repetitive`,
+  `omegaSub_isDeloneRepetitive`) and has uniform Banach density `ρ̄_sub ≈ 1.0442` at sharp rate
+  `O(M^{β-1})` (`omegaSub_uniform_banach_density_rate`, `omegaSub_has_uniform_banach_density`).
+- **[Lean] `disproof_nonPisot_repetitive` & `disproof_nonPisot_banach_repetitive`:** a single
+  packing that is infinite, saturated, strictly jammed (including decaying-displacement), linearly
+  and Delone repetitive, uniformly Banach dense, and not hyperuniform (the witness in `Solution.lean`).
 - **[Lean] Exact order** (`nonPisot_variance_order`): σ²(R_j) ≍ (λ₁^j |λ₂|^j)².
 
 ---
@@ -305,8 +337,11 @@ verbatim into `Challenge.lean`.
   - Hence σ² ≥ cR² along R = 4^{N−2}.
   - Sharp order σ² ≍ R², with no logarithm (`PDSharp`, via the supertile recursion
     J_k = J_{k+1} − E_k).
-- **Sharp criterion:** hyperuniform ⇔ |λ₂| < 1. Both directions are witnessed in Lean by genuine
-  substitutions. The general two-letter statement is a paper argument **[Heur→paper]**.
+- **Spectral regimes & non-degenerate conjecture:** All three regimes are witnessed in Lean by
+  genuine substitutions (`abbbb/a`, period doubling, Fibonacci/Thue–Morse/periodic). Since
+  `a ↦ aba, b ↦ bab` has `λ₂ = 1` yet produces the periodic hyperuniform sequence `(ab)^ℤ`, the
+  general two-letter classification requires non-degeneracy hypotheses and is formulated as
+  Conjecture 4.5 **[Heur]** in `paper/main.pdf`.
 - **Exact variance orders [Lean]:**
 
   | regime | example | σ²(R) |
@@ -319,25 +354,31 @@ verbatim into `Challenge.lean`.
   **[Num]** All three hyperuniform cases behave like σ² ≈ R. The exponent 3/2 is an artefact of
   the method; with the large sieve the horizontal part is O(R), and the remaining gap is in the
   vertical rate.
-- **Dimension comparison.** The 1D point-set threshold is |λ₂| < √λ₁, while the 2D laminate
-  threshold is |λ₂| < 1. Example: abbbb/a has |λ₂| ≈ 1.562 < √λ₁ ≈ 1.601, so it is (barely)
-  hyperuniform as a 1D point set, yet the 2D laminate is not **[Lean]**.
+- **Dimension comparison.** The 1D point-set scaling threshold is |λ₂| < √λ₁, while the 2D laminate
+  threshold is |λ₂| < 1 (for non-degenerate substitutions). Example: abbbb/a has
+  `|λ₂| ≈ 1.5616 < √λ₁ ≈ 1.6005`, so it lies in the predicted hyperuniform regime as a 1D point set,
+  yet the 2D laminate is provably not hyperuniform **[Lean]**.
 
 ---
 
 ## 6. The refined (2021) conjecture: what can and cannot be said
 
 - **Tier 1:** strictly jammed + saturated does **not** imply hyperuniform **[Lean]**.
-- **Tier 2:** strictly jammed + saturated + repetitive / linearly repetitive does **not** imply
-  hyperuniform **[Lean]**. Uniquely ergodic follows from linear repetitivity (see the caveat in §4).
+- **Tier 2:** strictly jammed (including decaying-displacement) + saturated + linearly/Delone
+  repetitive + uniform Banach density does **not** imply hyperuniform **[Lean]**. (Minimality and
+  unique ergodicity follow from linear repetitivity by classical symbolic dynamics **[Math]**.)
 - **Tier 3:** **[Lean] `local_indistinguishability`.**
-  - For every ρ there is a periodic order ω₁ such that Σ7(ω₁) and Σ7(omegaSub) are both
-    saturated and strictly jammed and have identical ρ-patches (mutual exact translates).
+  - For every ρ there is a ρ-dependent periodic order ω₁ such that Σ7(ω₁) and Σ7(omegaSub) are both
+    infinite, saturated, and strictly jammed and have identical *sets* (supports) of ρ-patches
+    (mutual exact translates).
   - ω₁ is hyperuniform (any period) and omegaSub is not.
   - Construction: by linear repetitivity, all n-words of omegaSub appear in windows of length
     6250n. Choose q ≥ 6250n with ω[q, q+n) = ω[0, n) and set ω₁(z) = ω(z mod q).
-  - Consequence: any "defect-free" notion that depends only on bounded-radius configurations
-    cannot make the refined conjecture true. A rescue requires a *global* condition.
+  - Consequence: any bounded-radius "defect-free" notion depending solely on patch *support*
+    (ignoring patch frequencies) that admits all periodic Σ7 polytypes (or the ρ-dependent
+    long-period polytypes X₁) must also admit X_sub; local rules excluding grain boundaries or
+    specific local arrangements such as adjacent BB slabs, or criteria sensitive to patch
+    frequencies, are unconstrained by this theorem.
 - **Tier 4 (positive, [Lean]):** within the Σ7 family, bounded displacement from a periodic
   structure (bounded ψ-primitive) plus a uniform mean implies hyperuniform. Candidate global
   definition of "defect-free": *bounded displacement from a periodic structure + unique ergodicity*.
@@ -355,22 +396,22 @@ verbatim into `Challenge.lean`.
   of the disk count over a period cell is ≤ Cρ.
 - **Chain:**
   - the second-derivative van der Corput bound gives the disk Fourier decay
-    |χ̂_ρ(ξ)| ≤ (4/π)√(ρ/|ξ|)/|ξ|;
+    `|χ̂_ρ(ξ)| ≤ (4/π)√(ρ/‖ξ‖_∞)/‖ξ‖_∞` where `‖ξ‖_∞ = max(|ξ₁|, |ξ₂|)` (`chiC_bound`, `double_C_bound`);
   - unfolding of the periodic sum;
   - the coefficient formula;
   - Parseval on `UnitAddTorus (Fin 2)`;
   - Σ_{n≠0} ‖n‖^{−3} < ∞.
 - **Consequences:**
   - `crystal_boxVar` transfers the bound to box averages;
-  - with `sigma7_eq_lattice` (the periodic Σ7 laminate is a 30-point crystal), `plane_kendall`
-    gives σ²(ρ) ≤ Cρ.
+  - with `sigma7_eq_lattice` (the periodic `(AB)^ℤ` Σ7 laminate is a 30-point rectangular crystal),
+    `plane_kendall` gives σ²(ρ) ≤ Cρ.
 
 ### 7.2 Large sieve (`LargeSieve`, `HorizLS`, `Ball3`, `Horiz3`)
 - **[Lean] Discrete large sieve** (via a Fejér square):
   Σ_{t≤Q} ‖S(j₀ + t)‖² ≤ 8N(Q + 1 + P/δ).
 - **2D** (`horiz_crystal`): rows that are 1D lattices with arbitrary offsets at separated heights
-  have count minus x-average with mean square O(R). It had been believed that O(R) could not hold
-  for arbitrary ω.
+  have count minus x-average with mean square O(R), improving our earlier elementary van der Corput
+  O(R^{3/2}) bound in `Pisot/Horizontal.lean` for arbitrary ω.
 - **3D** (`horiz3_torus`): planar crystals stacked at arbitrary separated heights have in-plane
   error with mean square O(R²). Inputs:
   - the ball Fourier decay |B̂_R(K)| ≤ R/(π|K|²) + 1/(2π²|K|³), proved via rotation invariance
@@ -405,8 +446,10 @@ verbatim into `Challenge.lean`.
   - **aaab/ab** (λ₂ = 2 − √2 ≈ 0.586, just above λ₁^{−1/2} ≈ 0.541): σ² ≈ R^{3.13}, which needs
     Kendall for the in-plane error.
     - Window identity: λ₂^K λ₁^{2K}((4 + 2√2)λ₁^K + √2).
-- **Conclusion.** In 2D every Pisot laminate is hyperuniform, but in 3D not: the criterion depends
-  on the dimension. Both sides of the 3D threshold |λ₂| < λ₁^{−1/2} have formalized examples.
+- **Conclusion.** Whereas our formalized 2D Pisot witnesses (Thue–Morse, Fibonacci, and every 2D
+  laminate satisfying `(B)+(U)`) are hyperuniform, in 3D even pure-point Pisot laminates can fail
+  hyperuniformity: the criterion depends on the dimension. Both sides of the conjectured 3D
+  threshold |λ₂| < λ₁^{−1/2} have formalized examples.
 
 ---
 
@@ -415,20 +458,21 @@ verbatim into `Challenge.lean`.
 - **Setup.** Let the block sequence have discrepancy D(N) = Σ(m − ρh) ~ N^β, with
   β = ln|λ₂|/ln λ₁. The vertical kernel in ℝ^d is G_d(t) = (R² − t²)₊^{(d−1)/2}. Abel summation
   gives V ~ R^β ∫|G_d′| ~ R^{d−1+β}.
-- **Law:** σ²_vert ~ R^{2(d−1)+2β}. With the horizontal part O(R^{d−1}) for separated stackings,
-  hyperuniform ⇔ β < 1 − d/2 ⇔ |λ₂| < λ₁^{1−d/2}.
-  - This reproduces the 1D threshold √λ₁ (for point sets the right analogue is d = 1: β < 1/2),
-    the 2D threshold |λ₂| < 1, and the 3D threshold λ₁^{−1/2}.
-- **[Num]** (`experiments/vert_d.py`): fitted exponents of Var/R^d against the prediction
-  2(d−1) + 2β − d. All agree within 0.12.
+- **Law:** σ²_vert ~ R^{max(2(d−1)+2β, d−1)}. With the horizontal part O(R^{d−1}) for separated
+  stackings, under non-degeneracy hypotheses hyperuniform ⇔ β < 1 − d/2 ⇔ |λ₂| < λ₁^{1−d/2}.
+  - This matches the 1D scaling threshold √λ₁ (for point sets the right analogue is d = 1: β < 1/2),
+    the witnessed 2D threshold |λ₂| < 1, and the witnessed 3D threshold λ₁^{−1/2}.
+- **[Num]** (`experiments/vert_d.py`, non-integer jittered radii and unequal tile lengths
+  `(1, √2)` for Thue–Morse): fitted exponents of Var/R^d against the prediction
+  `max(d − 2 + 2β, −1)`:
 
   | substitution | β | d = 3 (fit / pred.) | d = 4 (fit / pred.) | d = 5 (fit / pred.) |
   |---|---|---|---|---|
-  | TM | −∞ | −1.00 | −1.00 | −3.00 |
-  | Fibonacci | −1 | −0.88 / −1 | 0.02 / 0 | 0.99 / 1 |
-  | aaab/ab | −0.436 | 0.06 / 0.13 | 1.12 / 1.13 | 2.16 / 2.13 |
-  | a⁵b/ab | −0.163 | 0.69 / 0.67 | 1.66 / 1.67 | 2.65 / 2.67 |
-  | abbb/aab (non-Pisot) | 0.300 | 1.62 / 1.60 | 2.63 / 2.60 | 3.63 / 3.60 |
+  | TM (`ab/ba`, `ℓ=(1,√2)`) | −∞ | −0.98 / −1.00 | −1.03 / −1.00 | −1.04 / −1.00 |
+  | Fibonacci | −1.000 | −0.86 / −1.00 | +0.02 / 0.00 | +1.00 / +1.00 |
+  | aaab/ab | −0.436 | +0.06 / +0.13 | +1.12 / +1.13 | +2.17 / +2.13 |
+  | a⁵b/ab | −0.163 | +0.68 / +0.67 | +1.66 / +1.67 | +2.66 / +2.67 |
+  | abbb/aab (non-Pisot) | +0.300 | +1.62 / +1.60 | +2.63 / +2.60 | +3.62 / +3.60 |
 
 - **Consequences:**
   - Non-Pisot substitutions are non-hyperuniform in every d ≥ 2.
@@ -544,9 +588,11 @@ verbatim into `Challenge.lean`.
     and decay forces c = w = 0.
 - **Caveats:**
   - Motions are in-plane periodic with the CSL cell. Strict jamming is always relative to a chosen
-    periodicity; Bloch-wave (all in-plane wavevectors) motions are not treated.
-  - The 2D Lean definition (bounded u, conclusion only on A) and this 3D definition differ. For the
-    paper, choose one convention and state the other as a remark.
+    periodicity; non-CSL-periodic finite-cluster collective jamming and general Bloch-wave motions
+    are not treated in 3D.
+  - Both conventions (bounded-`u` strain rigidity and horizontally periodic, vertically decaying
+    rigidity, plus finite-periodic 2-torus DTSC strict jamming) are formalized in Lean 4 in 2D
+    (`Jamming.lean` and `PeriodicJamming.lean`).
 
 ### 10.5 Non-hyperuniformity of the a⁵b/ab block stacking [Lean] (`TorquatoStillinger/Laminate3DGeneric/`)
 - **Aligned windows for arbitrary block data** (`Generic3D.window_diff_generic_formula`, `Generic3D.window_diff_generic`):
@@ -595,9 +641,10 @@ verbatim into `Challenge.lean`.
 - **Setup.** Lean 4 v4.36.0, Mathlib (pinned). The whole development uses the module system
   (`module` / `public import` / `@[expose] public section`). There are 102 library modules (41,292
   lines under `TorquatoStillinger/`), and the largest file (`Jamming.lean`) has 4,009 lines (followed
-  by `StationaryBernoulli.lean` at 3,234 lines).
-- **Audit.** Zero `sorry`, no `native_decide`, no custom axioms. `Audit.lean` checks 168
-  declarations, all depending only on `propext`, `Classical.choice` and `Quot.sound`.
+  by `StationaryBernoulli.lean` at 3,237 lines).
+- **Audit.** Zero `sorry`, no `native_decide`, no custom axioms. `Audit.lean` checks a curated
+  audit list of 168 named declarations, all depending only on `propext`, `Classical.choice` and
+  `Quot.sound`.
 - **Palomar layout:**
   - `Challenge.lean` imports Mathlib only and copies the definitions verbatim. It states three
     theorems:
@@ -614,12 +661,14 @@ verbatim into `Challenge.lean`.
   - the module-system migration needed one tactic fix (`try constructor` after `norm_num`).
 - **What is not formalized:**
   - §10.1–10.4 (3D jammed packings: Krawczyk existence, R1–R4 interval certificates); §10.5 IS formalized in `Laminate3DGeneric/`;
-  - the general two-letter sharp criterion (paper argument);
-  - §9 (heuristic).
-- **AI disclosure (for the paper's acknowledgements or methods section):** definitions,
-  statements, proofs and experiments were produced by AI agents (Claude Opus 5.5 in Claude Code;
-  Gemini 4 Neon in Google Antigravity). The human author chose the problem and directions. The
-  correctness of the Lean parts rests on the kernel; the [CA] parts rest on published scripts.
+  - the general non-degenerate two-letter 2D substitution dichotomy (Conjecture 4.5 `[Heur]`);
+  - §9 (heuristic) and classical dynamical-systems literature results (ergodicity from i.i.d. mixing, unique ergodicity from linear repetitivity, pure-point spectrum of two-letter Pisot substitutions).
+- **AI disclosure (matching `formalization.yaml` v0.4, `.zenodo.json`, `README.md`, and Section 6.2 of `paper/main.pdf`):**
+  all Lean 4 definitions, statements, proofs, companion scripts, and manuscript drafting were carried
+  out by AI coding agents (Claude Opus 5.5 via Claude Code; Gemini 4 Neon via Google Antigravity)
+  under the human author's problem selection, research direction, and review. The correctness of all
+  formalized theorems rests independently on Lean 4's pure kernel; the `[CA]` parts rest on the
+  archived outward-rounded interval arithmetic scripts.
 
 ---
 
@@ -631,7 +680,7 @@ verbatim into `Challenge.lean`.
 3. **2D strict jamming in the decaying-displacement sense.** (Done in `PeriodicJamming.lean`,
    alongside exact finite-periodic torus DTSC strict jamming.)
 4. **Stationary bi-infinite Bernoulli point process & sharp O(M^{β-1}) Banach density rate.** (Done in `StationaryBernoulli.lean` and `NonPisot/BanachDensity.lean`.)
-5. **The general sharp 2D criterion** for all two-letter substitutions, in Lean.
+5. **The general non-degenerate 2D dichotomy** for two-letter substitutions (Conjecture 4.5), in Lean.
 6. **Refined conjecture.**
    - Test the candidate global definition "bounded displacement from a periodic structure +
      unique ergodicity" beyond the Σ7 family.
@@ -641,9 +690,9 @@ verbatim into `Challenge.lean`.
      the 3D layer lattice).
    - Prove the dimension-uniform law rigorously (ball Fourier decay
      |B̂_R(K)|² ≲ R^{d−1}|K|^{−(d+1)} plus a d-dimensional large sieve).
-7. **Sharper hyperuniform rates.** Numerics suggest σ² ≈ R in 2D for periodic, TM and Fibonacci;
+8. **Sharper hyperuniform rates.** Numerics suggest σ² ≈ R in 2D for periodic, TM and Fibonacci;
    prove O(R) for the vertical part.
-8. **Physical relevance.**
+9. **Physical relevance.**
    - Are Σ7 twin or twist boundaries realistic in jammed systems?
    - What are the compression protocols (SLP found the reconstructed interface spontaneously)?
    - What about polydisperse or rattler-containing variants?

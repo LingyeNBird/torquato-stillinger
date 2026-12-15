@@ -9,9 +9,10 @@ project:
     of identical spheres is hyperuniform. Compared surface (Challenge.lean / Solution.lean, 3
     theorems): (1) existence of an infinite, non-overlapping, uniformly saturated (covering
     radius < 1) packing of unit-diameter disks in ℝ² that is strictly jammed locally (no rattlers),
-    collectively (no finite subset can move), globally in the Donev–Torquato–Stillinger–Connelly
-    sense (any bounded-u contact-preserving flex with tr A ≤ 0 forces A + Aᵀ = 0), and under
-    horizontally periodic, vertically decaying fields (forcing both A + Aᵀ = 0 and u ≡ 0), has a
+    collectively (no finite subset can move), globally (infinite-volume adaptation of
+    Donev–Torquato–Stillinger–Connelly: any bounded-u contact-preserving flex with tr A ≤ 0 forces
+    A + Aᵀ = 0), and under horizontally periodic, vertically decaying fields (for some positive
+    horizontal period T₁ > 0, witnessed by T₁ = √7, forcing both A + Aᵀ = 0 and u ≡ 0), has a
     positive uniform Banach density (uniform over all window centres), is Delone repetitive, and is
     not hyperuniform; (2) negation of the original Torquato–Stillinger conjecture in ℝ²; and
     (3) unsatisfiability of the stronger bounded-u global jamming variant forcing u constant for
@@ -21,7 +22,7 @@ project:
     the full library (102 modules, 41,292 lines; 168 named declarations checked in the curated
     axiom-audit list Audit.lean, zero sorry, zero native_decide, standard axioms only) proves
     linear repetitivity of `omegaSub`, the explicit uniform Banach density ρ̄_sub ≈ 1.0442 at
-    sharp rate O(M^(β-1)) and super-area variance σ²(R_j) ≍ R_j^(2+2β) (β = ln|λ₂|/ln λ₁ ≈ 0.4737),
+    sharp rate O(M^(β-1)) and super-area variance σ²(R_j) ≍ R_j^(2+2β) (β = ln|λ₂|/ln λ₁ ≈ 0.4738),
     finite-periodic 2-torus DTSC strict jamming, deterministic Ω(R⁴) (`ω_run`) and i.i.d.
     Bernoulli Ω(R³) counterexamples (both finite-window truncations and a single stationary
     bi-infinite point process via Palm inversion), 2D substitution regime witnesses (periodic,
@@ -52,7 +53,7 @@ sources:
     type: preprint
     location: "https://github.com/LingyeNBird/torquato-stillinger/blob/main/paper/main.pdf"
     relationship: formalizes
-    note: "Companion manuscript (paper/main.pdf; author ORCID 0009-0006-8457-0482) developed jointly with this Lean 4 library, presenting the disproof of the original Torquato–Stillinger (2003) conjecture, the 2D/3D substitution-laminate theory, and the computer-assisted 3D Σ7-twist FCC construction. Torquato's 2018 review and 2021 article (Phys. Rev. E 103, 052126) state that no rigorous counterexample to the original conjecture was known and anticipate that defects such as dislocations might violate it without giving a counterexample; we do not claim an exhaustive literature search beyond those cited surveys."
+    note: "Companion manuscript (paper/main.pdf; author ORCID 0009-0006-8457-0482) developed jointly with this Lean 4 library, presenting the disproof of the original Torquato–Stillinger (2003) conjecture, the 2D/3D substitution-laminate theory, and the computer-assisted 3D Σ7-twist FCC construction. Torquato's 2018 reviews (Phys. Rep. 745, 1–95, 2018; J. Chem. Phys. 149, 020901, 2018) and 2021 article (Phys. Rev. E 103, 052126) state that no rigorous counterexample to the original conjecture was known and anticipate that defects such as dislocations might violate it without giving a counterexample; we do not claim an exhaustive literature search beyond those cited surveys."
     license: "MIT"
   - title: "Local density fluctuations, hyperuniformity, and order metrics"
     authors:
@@ -107,17 +108,20 @@ status:
   scope: >-
     Compared statements (Challenge.lean): (1) there exists an infinite, uniformly saturated,
     strictly jammed packing of unit-diameter disks in ℝ² (also satisfying horizontally periodic,
-    vertically decaying strict jamming with u ≡ 0) that has a positive uniform Banach density, is
+    vertically decaying strict jamming for some positive horizontal period T₁ > 0, witnessed by
+    T₁ = √7, forcing both A + Aᵀ = 0 and u ≡ 0) that has a positive uniform Banach density, is
     Delone repetitive, and is not hyperuniform; (2) consequently the original Torquato–Stillinger
     conjecture fails in ℝ²; (3) a justification of the jamming definition: the stronger bounded-field
     variant that also forces u to be constant is satisfied by no saturated packing. The definitions
     are stated on ℝ × ℝ with the explicit Euclidean squared distance. Global strict jamming requires
     the macroscopic strain A to be skew-symmetric for every contact-preserving first-order motion
-    A p + u(p) with tr A ≤ 0 and u uniformly bounded; under horizontally periodic, vertically
-    decaying fields u, both A + Aᵀ = 0 and u ≡ 0 are forced. Hyperuniformity is the box-averaged
-    variance version: some mean function μ(R) gives variance ≤ ε R² for all large R along
-    arbitrarily large boxes. Only dimension 2 is covered in the compared statements; one
-    counterexample in some dimension refutes the general-d conjecture as stated. Challenge.lean
+    A p + u(p) with tr A ≤ 0 and u uniformly bounded; under horizontally T₁-periodic, vertically
+    decaying fields u (for T₁ = √7 in Solution.lean, and for every integer multiple M₀√7 in
+    PeriodicJamming.lean), both A + Aᵀ = 0 and u ≡ 0 are forced. Hyperuniformity is the
+    single-realization box-averaged variance version in closed disks of radius R over origin-centered
+    boxes [-M, M]²: some mean function μ(R) gives variance ≤ ε R² for all large R along arbitrarily
+    large boxes M ≥ M₀. Only dimension 2 is covered in the compared statements; one counterexample
+    in some dimension refutes the general-d conjecture as stated. Challenge.lean
     itself asserts existence of a positive uniform Banach density and ¬ IsHyperuniformDeterministic
     (rather than the explicit numerical value ρ̄_sub ≈ 1.0442, the O(M^(β-1)) convergence rate, or
     the σ²(R_j) ≍ R_j^(2+2β) variance order). Those quantitative refinements and all other
@@ -162,31 +166,37 @@ automation:
       prompting_notes: "High-level natural-language research directions."
   spend_usd: "not tracked"
   notes: >-
-    The entire formalization (definitions, statements, proofs) was produced by AI agents. The human
-    contributor chose the research problem and directions and reviewed progress reports.
-    Correctness rests on Lean's kernel (zero sorry, no native_decide, standard axioms only), as
-    checked by Comparator and kernel replay.
+    The entire formalization (definitions, statements, proofs), supporting scripts, and manuscript
+    drafting were produced by AI agents under the human author's problem selection, research
+    direction, and review. Correctness of all formalized theorems rests on Lean's kernel (zero
+    sorry, no native_decide, standard axioms only), as checked by Comparator and kernel replay.
 
 fidelity:
   divergences: >-
     Hyperuniformity: the 2003 paper emphasizes surface-area variance scaling ~ R^(d-1) alongside
     the general sub-volume criterion σ²(R) = o(R^d). The Lean predicate is the weaker modern
-    condition (variance = o(R^d), volume-averaged over window positions in a single configuration).
-    The primary counterexample `Sigma7Packing omegaSub` has variance ≍ R^(2+2β) ≈ R^2.947 in d = 2
-    (and the auxiliary `ω_run` witness has variance ≥ c R⁴), so both violate both criteria.
+    condition (variance = o(R^d), volume-averaged over closed disks of radius R with centres in
+    origin-centered boxes [-M, M]² for a single configuration, with ∃ M ≥ M₀ — making the negated
+    predicate strictly stronger, requiring variance > ε R² for every candidate mean μ(R) and all
+    sufficiently large M). The primary counterexample `Sigma7Packing omegaSub` has variance
+    ≍ R^(2+2β) ≈ R^2.948 in d = 2 (and the auxiliary `ω_run` witness has variance ≥ c R⁴), so both
+    violate both criteria; the library additionally proves ensemble-variance Ω(R³) non-hyperuniformity
+    for a single stationary bi-infinite Bernoulli point process (`StationaryBernoulli.lean`).
     Strict jamming: the literature defines it for finite systems with hard-wall or periodic
     boundaries. Donev–Torquato–Stillinger–Connelly note that infinite packings are mathematically
     delicate. The Lean surface includes both the bounded-u macroscopic-strain predicate
     `IsGloballyStrictlyJammed` and the horizontally periodic, vertically decaying predicate
-    `IsDecayingStrictlyJammed` (which forces both A + Aᵀ = 0 and u ≡ 0); the library additionally
-    proves finite-periodic 2-torus DTSC strict jamming (`sigma7_periodicStrictlyJammed`) for every
-    periodic slab sequence. Requiring an arbitrary bounded microscopic field u to be constant would
-    fail for every saturated infinite packing, including the triangular lattice: lifting a
-    half-plane rigidly is a bounded first-order motion that opens contacts. This is proved as the
-    compared theorem `not_isGloballyStrictlyJammedStrong_of_isSaturated`.
+    `IsDecayingStrictlyJammed` (quantified existentially over T₁ > 0 in Challenge.lean, witnessed
+    by T₁ = √7 in Solution.lean and for every integer multiple M₀√7 in PeriodicJamming.lean,
+    forcing both A + Aᵀ = 0 and u ≡ 0); the library additionally proves finite-periodic 2-torus
+    DTSC strict jamming (`sigma7_periodicStrictlyJammed`) for every periodic slab sequence.
+    Requiring an arbitrary bounded microscopic field u to be constant would fail for every
+    saturated infinite packing, including the triangular lattice: lifting a half-plane rigidly is
+    a bounded first-order motion that opens contacts. This is proved as the compared theorem
+    `not_isGloballyStrictlyJammedStrong_of_isSaturated`.
     The conjecture is refuted in dimension 2 only. Spheres are unit-diameter disks with centres in
-    ℝ × ℝ. Hyperuniformity uses the deterministic box-averaged number variance in disks rather than
-    an ensemble average.
+    ℝ × ℝ. Hyperuniformity on the compared surface uses the deterministic box-averaged number
+    variance in disks rather than an ensemble average.
 
 review:
   status: "agent-reviewed"
@@ -215,6 +225,6 @@ alignment:
       lean: "TorquatoStillinger.not_isGloballyStrictlyJammedStrong_of_isSaturated"
       module: "TorquatoStillinger.StrongJamming"
       status: "proved"
-      note: "No saturated packing satisfies the variant that also forces the bounded microscopic field u to be constant, so the predicate constrains only the macroscopic strain."
+      note: "No saturated set satisfies the variant that also forces the bounded microscopic field u to be constant, so the predicate constrains only the macroscopic strain (defined in TorquatoStillinger.StrongJamming and re-exported by Solution)."
 
 acknowledgements: "Built on Lean 4 and Mathlib."

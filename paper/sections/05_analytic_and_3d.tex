@@ -16,7 +16,7 @@ for all $\rho > 0$ (\leanid{kendall_crystal}, cf.~\cite{kendall1948}), and the s
 Because the periodic $(AB)^\Z$ planar $\Sigma 7$ laminate is a 30-point rectangular crystal (\leanid{sigma7_eq_lattice}), its variance satisfies $\sigma^2(\rho) \le C \rho$ (\leanid{plane_kendall}), improving the $O(\rho^{3/2})$ rate of Theorem~\ref{thm:pisot}.
 \end{theorem}
 
-The proof combines a second-derivative van der Corput estimate yielding disk Fourier decay $|\widehat\chi_\rho(\xi)| \le \frac{4}{\pi}\sqrt{\rho/|\xi|}/|\xi|$ (\leanid{chiC_bound}, \leanid{double_C_bound}), periodic unfolding (\leanid{unfold1}, \leanid{unfold2}), Fourier expansion (\leanid{coeff_cK}, \leanid{expand_basis}), Parseval on Mathlib's \texttt{UnitAddTorus (Fin 2)} (\leanid{parseval_cK}), and summability of $\sum_{n \ne 0} \|n\|^{-3}$.
+The proof combines a second-derivative van der Corput estimate yielding disk Fourier decay $|\widehat\chi_\rho(\xi)| \le \frac{4}{\pi}\sqrt{\rho/\|\xi\|_\infty}/\|\xi\|_\infty$ where $\|\xi\|_\infty = \max(|\xi_1|, |\xi_2|)$ (\leanid{chiC_bound}, \leanid{double_C_bound}), periodic unfolding (\leanid{unfold1}, \leanid{unfold2}), Fourier expansion (\leanid{coeff_cK}, \leanid{expand_basis}), Parseval on Mathlib's \texttt{UnitAddTorus (Fin 2)} (\leanid{parseval_cK}), and summability of $\sum_{n \ne 0} \|n\|^{-3}$.
 
 \begin{theorem}[Discrete large sieve and horizontal variance for arbitrary stackings \tagLean]\label{thm:largesieve}
 \emph{(\leanid{large_sieve}, \leanid{horiz_crystal}, \leanid{ball3_ft_bound}, \leanid{horiz3_torus}.)}
@@ -42,7 +42,7 @@ Hence $V = o(R^{3/2})$ implies 3D hyperuniformity (\leanid{Gen3.isHyperuniform3_
 \item \textbf{Hyperuniform 3D stackings:}
   \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \emph{Thue--Morse} ($\lambda_2 = 0$): even planes form a lattice, a midpoint rule (\leanid{TM3.lattice_G}) bounds the parabolic kernel sum to $O(R)$, and pair signs cancel (\leanid{TM3.vert_TM}), yielding $\sigma^2(R) = O(R^2) = o(R^3)$ (\leanid{TM3.lam3D_TM_hyperuniform}, \leanid{Gen3.lam3D_TM_hyperuniform'}).
-  \item \emph{Fibonacci} ($a \mapsto ab,\; b \mapsto a$, $\lambda_2 = -\varphi^{-1}$): writing $Y_n = \alpha n + \beta S_F(n)$ with logarithmic second-order windows (\leanid{SF_window_log}) yields $V = O(R \log R)$ (\leanid{Gen3.vert_gen}), hence 3D hyperuniformity (\leanid{Gen3.fib3D_hyperuniform}).
+  \item \emph{Fibonacci} ($a \mapsto ab,\; b \mapsto a$, $\lambda_2 = -\varphi^{-1}$): writing $Y_n = \alpha n + \gamma S_F(n)$ (with constant coefficient $\gamma$ converting block-letter discrepancy to height discrepancy) together with logarithmic second-order windows (\leanid{SF_window_log}) yields $V = O(R \log R)$ (\leanid{Gen3.vert_gen}), hence 3D hyperuniformity (\leanid{Gen3.fib3D_hyperuniform}).
   \end{itemize}
 \item \textbf{Non-hyperuniform 3D Pisot stackings:}
   \begin{itemize}[leftmargin=*,itemsep=1pt]
@@ -162,12 +162,12 @@ $ab^3 / a^2 b$ (non-Pisot) & $+0.300$ & $\phantom{-}1.62$ / $\phantom{-}1.60$ & 
 \label{fig:phase}
 \end{figure}
 
-\subsection[3D CSL-periodic jammed $\Sigma 7$-twist FCC packings]{Three-dimensional $\Sigma 7$-twist FCC packings \tagCA+\tagMath+\tagLean}\label{sec:3dca}
+\subsection[3D CSL-periodic jammed \texorpdfstring{$\Sigma 7$}{Sigma-7}-twist FCC packings]{Three-dimensional $\Sigma 7$-twist FCC packings \tagCA+\tagMath+\tagLean}\label{sec:3dca}
 
 To realize a saturated, non-hyperuniform jammed sphere packing in $\R^3$, naive lifts of the 2D construction fail: extruding the planar $\Sigma 7$ packing allows interlayer sliding; FCC Barlow ($\Sigma 3$) twin stackings have identical layer density and remain hyperuniform; and an unrelaxed FCC $\{111\}$ $\Sigma 7$-twist bicrystal (in-plane rotation $\cos\theta = 13/14$, CSL cell Gram matrix $\bigl(\begin{smallmatrix} 7 & 3.5 \\ 3.5 & 7 \end{smallmatrix}\bigr)$, 7 spheres per layer) has inter-grain gap $\sqrt{1 - 1/21} \approx 0.9759 > h = \sqrt{2/3}$, leaving only 3 cross contacts per cell and local rattlers.
 
 Applying the Torquato--Jiao sequential linear programming (SLP) compression algorithm~\cite{torquato2010slp} to a slightly perturbed $(3, n)$ bicrystal---3 unrotated FCC $\{111\}$ layers ($G_1$) joined to $n$ rotated layers ($G_2$)---triggers a spontaneous interface reconstruction: $G_1$ buckles by $\approx 0.1$ while $G_2$ remains an \emph{exact} rotated FCC slab.
-Across $n \in \{3,\dots,7\}$, the reconstructed block $(3, n)$ exhibits a constant interface excess volume $E \approx 0.8857146$ per CSL cell (area $7\sqrt{3}/2$), contact count $171 + 42(n-3)$, and height $H_n \approx 5.191190 + (n - 3)\sqrt{2/3}$.
+Across $n \in \{3,\dots,7\}$, the reconstructed block $(3, n)$ exhibits a constant excess volume $E \approx 0.8857146$ per interface per CSL cell (area $7\sqrt{3}/2$, two interfaces per block for total block excess $2E \approx 1.7714$), contact count $171 + 42(n-3)$, and height $H_n \approx 5.191190 + (n - 3)\sqrt{2/3}$.
 
 We certify the existence, non-overlap, stress, rigidity, and saturation of the infinite family via outward-rounded interval arithmetic (\texttt{mpmath.iv}) in \leanmod{experiments/} (\leanmod{certify.py}, \leanmod{cert_R1.py}--\leanmod{cert_R4.py}, \leanmod{cert_R2b.py}), while the generic-block 3D $a^5b/ab$ non-hyperuniformity theorem (part~(3) below and Appendix~\ref{app:3d-proof}) is machine-checked directly in Lean~4 (\leanmod{TorquatoStillinger/Laminate3DGeneric/}).
 In $\R^3$, we adopt the \emph{in-plane CSL-periodic, vertically decaying} global jamming convention (matching convention~(ii) of Section~\ref{sec:defs} and Theorem~\ref{thm:periodic-dtsc}(2) in 2D): a first-order unjamming motion is a pair $(\varepsilon, d)$ with symmetric $\varepsilon \in \R^{3\times 3}$, $\tr\varepsilon \le 0$, in-plane CSL-periodic displacements $d_i \to 0$ as $|z_i| \to \infty$ (or $z$-periodic for finite periodic stackings), and $r_{ij} \cdot (d_j - d_i + \varepsilon r_{ij}) \ge 0$ on all contacts; CSL-periodic strict jamming requires $\varepsilon = 0$ and $d \equiv 0$ (respectively $d \equiv c$ constant for $z$-periodic stackings).
@@ -202,7 +202,7 @@ Then $D_K$ satisfies the exact polynomial identity in $\Q(\sqrt{5})[\ell, m]$ ($
 \end{align}
 with the $X^4$ and $X^3$ modes vanishing identically.
 Whenever $\ell_a m_b \ne \ell_b m_a$, $C \ne 0$ (\leanid{Generic3D.C_lead_ne_zero}) and Cauchy--Schwarz over level-$(K+3)$ supertile occurrences yields vertical variance $\Omega(D_K^2 / (L_K(a)\,L_{K+3}(a))) = \Omega(X^4 Y^2) = \Omega(R_K^{4+2\beta}) \approx \Omega(R_K^{3.67})$, while shift-uniform per-plane Kendall bounds (\leanid{Generic3D.shifted_crystal_bound_lin}) limit the total horizontal error to $O(R_K^3)$, establishing $\neg$\,\leanid{Generic3D.IsHyperuniform3}$(\Lambda)$ (\leanid{Generic3D.generic3D_not_hyperuniform}, Appendix~\ref{app:3d-proof}).
-Specializing to the 2D $\Sigma 7$ CSL hexagonal lattice ($\Gamma = \{(0,0), (\sqrt{7}/2, \sqrt{21}/2)\} + \sqrt{7}\Z \times \sqrt{21}\Z$, covolume $7\sqrt{3}/2$, \leanid{Generic3D.sigma7CSL_latInj}, \leanid{Generic3D.sigma7CSL_covolume}) with $m_a = 56$, $m_b = 63$, and the Krawczyk-certified height bounds $\ell_a \in [6.82, 6.83]$, $\ell_b \in [7.64, 7.65]$ (where $\ell_a m_b - \ell_b m_a \ge 1.26 > 0$; specifically $\ell_a \approx 6.8242$, $\ell_b \approx 7.6407$, $C \approx 265.617 > 0$) establishes non-hyperuniformity of the 3D $\Sigma 7$-twist FCC $a^5b/ab$ stacking directly in Lean~4 (\leanid{Generic3D.sigma7Twist3D_not_hyperuniform}, \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform}).
+Specializing to the 2D $\Sigma 7$ CSL hexagonal lattice ($\Gamma = \{(0,0), (\sqrt{7}/2, \sqrt{21}/2)\} + \sqrt{7}\Z \times \sqrt{21}\Z$, covolume $7\sqrt{3}/2$, \leanid{Generic3D.sigma7CSL_latInj}, \leanid{Generic3D.sigma7CSL_covolume}) with $m_a = 56$, $m_b = 63$, and the one-sided bounds $\ell_a \ge 6.82$, $\ell_b \le 7.65$ implied by the Krawczyk-certified height intervals $\ell_a \in [6.82, 6.83]$, $\ell_b \in [7.64, 7.65]$ (where $\ell_a m_b - \ell_b m_a \ge 1.26 > 0$; specifically $\ell_a \approx 6.8242$, $\ell_b \approx 7.6407$, $C \approx 265.617 > 0$) establishes non-hyperuniformity of the 3D $\Sigma 7$-twist FCC $a^5b/ab$ stacking directly in Lean~4 (\leanid{Generic3D.sigma7Twist3D_not_hyperuniform}, \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform}).
 \end{enumerate}
 \end{theorem}
 

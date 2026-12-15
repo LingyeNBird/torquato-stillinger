@@ -67,7 +67,7 @@ By Cauchy--Schwarz on $I_1 \cup I_2$ (disjoint intervals of total length $2 L_a$
 Summing over the $\ge M / (2 P_K)$ disjoint level-$(K+3)$ supertiles contained in $[0, M]$ for every $M \ge 4 P_K$ gives, uniformly over every $\mu \in \R$ (\leanid{Generic3D.vert_box_lower_generic}),
 \begin{equation}\label{eq:3d-vert-lb}
   \frac{1}{2M} \int_{-M}^{M} V(y)^2\,dy \ge \frac{\kappa^2 D_K^2}{8 L_a P_K}
-  \asymp \frac{(X^3 Y)^2}{X \cdot X} = X^4 Y^2 \asymp R_K^{4 + 2\beta} \approx R_K^{3.674}.
+  \asymp \frac{(X^3 Y)^2}{X \cdot X} = X^4 Y^2 \asymp R_K^{4 + 2\beta} \approx R_K^{3.675}.
 \end{equation}
 
 \paragraph{Step~C: Shift-uniform horizontal per-plane Kendall bound \tagLean.}
@@ -91,4 +91,4 @@ Combining~\eqref{eq:3d-vert-lb} and~\eqref{eq:3d-horiz-ub} yields constants $c_{
   \sigma^2_M(\Lambda; R_K, \mu) + C_{\mathrm{err}} R_K^3 \ge c_{\mathrm{v}} X^4 Y^2 = c_{\mathrm{v}} X^3 \cdot (\lambda_1 \lambda_2^2)^K.
 \]
 Since $R_K \le 5(\ell_a + \ell_b) X$ and $\lambda_1 \lambda_2^2 = 4(3 - \sqrt{5}) = 12 - 4\sqrt{5} > 3 > 1$, the ratio $X^4 Y^2 / R_K^3 \gtrsim (\lambda_1 \lambda_2^2)^K \to +\infty$ as $K \to \infty$, contradicting $\sigma^2_M(\Lambda; R_K, \mu) \le R_K^3$ and proving $\neg$\,\leanid{Generic3D.IsHyperuniform3}$(\Lambda)$ (\leanid{Generic3D.generic3D_not_hyperuniform}).
-Specializing to $m_a = 56$, $m_b = 63$, $\ell_a \in [6.82, 6.83]$, $\ell_b \in [7.64, 7.65]$ gives $\ell_a m_b - \ell_b m_a \ge 1.26 > 0$ and hence \leanid{Generic3D.sigma7Twist3D_not_hyperuniform} and \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform}.\hspace*{\fill}$\square$
+Specializing to $m_a = 56$, $m_b = 63$, and the one-sided bounds $\ell_a \ge 6.82$, $\ell_b \le 7.65$ (implied by the Krawczyk-certified intervals $\ell_a \in [6.82, 6.83]$, $\ell_b \in [7.64, 7.65]$) gives $\ell_a m_b - \ell_b m_a \ge 1.26 > 0$ and hence \leanid{Generic3D.sigma7Twist3D_not_hyperuniform} and \leanid{Generic3D.sigma7Twist3D_csl_not_hyperuniform}.\hspace*{\fill}$\square$

@@ -4,12 +4,12 @@
 
 All \tagLean\ results in this article are formalized in Lean~4 (\texttt{v4.36.0})~\cite{moura2021} built on Mathlib4~\cite{mathlib2020}, using Lean's module system (\texttt{module}, \texttt{public import}, \texttt{@[expose] public section}).
 Table~\ref{tab:repo-stats} summarizes the repository footprint: 102 library modules totaling 41,292 lines of Lean code under \leanmod{TorquatoStillinger/}, together with the root export \leanmod{TorquatoStillinger.lean}, the Palomar statement surface \leanmod{Challenge.lean}, the proof export \leanmod{Solution.lean}, and the axiom-audit driver \leanmod{Audit.lean}.
-The largest single module is \leanmod{TorquatoStillinger/Jamming.lean} (4,009 lines), reflecting the quantitative finite-box rigidity and telescoping analysis needed for global strict jamming, followed by \leanmod{StationaryBernoulli.lean} (3,234 lines) for the Palm-inversion stationary point process.
+The largest single module is \leanmod{TorquatoStillinger/Jamming.lean} (4,009 lines), reflecting the quantitative finite-box rigidity and telescoping analysis needed for global strict jamming, followed by \leanmod{StationaryBernoulli.lean} (3,237 lines) for the Palm-inversion stationary point process.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Module and line-count inventory of \leanmod{TorquatoStillinger/} \tagLean\ (Lean~4 \texttt{v4.36.0} + Mathlib4). Every declaration compiles with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only.}
+\caption{Module and line-count inventory of \leanmod{TorquatoStillinger/} \tagLean\ (Lean~4 \texttt{v4.36.0} + Mathlib4). All 102 modules compile with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms; 168 curated headline and core declarations are explicitly checked by \texttt{\#print axioms} in \leanmod{Audit.lean}.}
 \label{tab:repo-stats}
 \begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.5cm} r r >{\raggedright\arraybackslash}p{8.0cm} @{}}
 \toprule
@@ -32,7 +32,7 @@ Core 2D (\leanmod{Defs}--\leanmod{Main}, \leanmod{StrongJamming}, \leanmod{Perio
 
 \paragraph{Pure-kernel verification and Palomar Comparator.}
 Across the entire repository there are zero \texttt{sorry} placeholders, zero uses of \texttt{native\_decide} (avoiding trusting compiled code evaluation), and zero custom axioms.
-Running \leanmod{Audit.lean} confirms that every one of the 168 audited declarations prints exclusively
+Running \leanmod{Audit.lean} confirms that every one of the 168 named declarations in the curated axiom-audit list prints exclusively
 \[
   \texttt{depends on axioms: [propext, Classical.choice, Quot.sound]}.
 \]

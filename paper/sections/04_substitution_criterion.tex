@@ -1,4 +1,4 @@
-\section{Primary Repetitive Counterexample, 2D Substitution Regimes, and Local Indistinguishability}\label{sec:subst}
+\section{Repetitive Counterexample, 2D Substitution Regimes, and Local Indistinguishability}\label{sec:subst}
 
 As noted in Remark~\ref{rem:omega-run-caveat}, the elementary warmup \leanid[$\omega$\_run]{ω_run} of Section~\ref{sec:sigma7} contains arbitrarily long homogeneous slabs of pure Block~A and pure Block~B and therefore lacks uniform Banach density.
 We now present our \emph{primary counterexample} to the original Torquato--Stillinger postulate: a linearly repetitive, Delone-repetitive non-Pisot substitution packing $X_{\mathrm{sub}}$ whose local patterns recur at bounded gaps everywhere and whose number density converges uniformly across all translated windows.
@@ -20,7 +20,7 @@ Let \leanid{omegaSub} $: \Z \to \mathrm{Bool}$ be the two-sided $\sigma^2$-fixed
 The packing $X_{\mathrm{sub}} := \leanid{Sigma7Packing}(\leanid{omegaSub})$ is infinite, non-overlapping, uniformly saturated, and strictly jammed, and satisfies:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item \textbf{Linear and Delone repetitivity:} Every finite factor of \leanid{omegaSub} is legal (\leanid{omegaSub_legal}), and every $n$-letter word ($n \ge 1$) recurs in every window of length $6250\,n$ (\leanid{omegaSub_linearly_repetitive}).
-Consequently, $X_{\mathrm{sub}}$ is Delone-repetitive: for every $R \ge 0$ there exists $\rho > 0$ such that every $R$-box patch of $X_{\mathrm{sub}}$ reappears as an exact translate within $\ell_\infty$-distance $\rho$ of every point of $\R^2$ (\leanid{omegaSub_packing_repetitive}).
+Consequently, $X_{\mathrm{sub}}$ is Delone-repetitive: for every $R \ge 0$ there exists $\rho \ge 0$ such that every $R$-box patch of $X_{\mathrm{sub}}$ reappears as an exact translate within $\ell_\infty$-distance $\rho$ of every point of $\R^2$ (\leanid{omegaSub_packing_repetitive}).
 By standard symbolic dynamics~\cite{durand2000,lagarias2003} (cited from the literature, not formalized in Lean), linear repetitivity implies that the hull of \leanid{omegaSub} is minimal and uniquely ergodic.
 \item \textbf{Super-area variance order (all-$R$ upper bound, subsequence lower bound):}
 At the canonical mean $\mu_{\mathrm{sub}}(R) = \bar\lambda \pi R^2 / L$ (where $\bar\lambda = (12\lambda_1 + 72)/(\lambda_1 h_A + 4 h_B)$), there exists $C > 0$ such that for \emph{every} $j \in \N$ and \emph{every} radius $1 \le R \le 60\lambda_1^j$, $\sigma^2_M(X_{\mathrm{sub}}; R, \mu_{\mathrm{sub}}(R)) \le C(\lambda_1^j |\lambda_2|^j)^2$ for all sufficiently large $M$ (\leanid{nonPisot_variance_upper}); in particular, $\sigma^2_M(X_{\mathrm{sub}}; R, \mu_{\mathrm{sub}}(R)) = O(R^{2+2\beta})$ holds for \emph{all} $R \ge 1$ and all sufficiently large $M$.
@@ -43,7 +43,7 @@ Two finite rational certificates of lengths 28 and 21 (\leanid{certPlus}, \leani
 Crucially, unlike \leanid[$\omega$\_run]{ω_run}, $X_{\mathrm{sub}}$ satisfies the full translation-uniform (Banach) density condition~\eqref{eq:banach-density}, formalized directly in \leanmod{TorquatoStillinger/NonPisot/BanachDensity.lean}.
 
 \begin{proposition}[Uniform Banach density of $X_{\mathrm{sub}}$ with sharp $O(M^{\beta-1})$ rate \tagLean]\label{prop:sub-banach-density}
-\emph{(\leanid{betaSub_bounds}, \leanid{omegaSub_uniform_banach_density_rate}, \leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive}.)}
+{\raggedright\small\emph{(\leanid{betaSub_bounds}, \leanid{omegaSub_uniform_banach_density_rate}, \leanid{omegaSub_has_uniform_banach_density}, \leanid{omegaSub_has_centered_box_density}, \leanid{omegaSub_isDeloneRepetitive}, \leanid{disproof_nonPisot_banach_repetitive}.)}\par}\noindent
 Let $\bar\rho_{\mathrm{sub}} := \leanid{rhoBarSub} = \bar\lambda / L = \dfrac{12 - 18\lambda_2}{L(h_A - \lambda_2 h_B)} \approx 1.0442 > 0$ and $\beta := \leanid{betaSub} = \ln|\lambda_2|/\ln\lambda_1 \in (0, 1/2)$ (\leanid{betaSub_bounds}, $\beta \approx 0.4738$).
 Then there exist constants $C > 0$ and $M_0 > 0$ such that for all $M \ge M_0$ and every $x \in \R^2$,
 \[
@@ -58,7 +58,7 @@ Together with \leanid{IsDeloneRepetitive} and \leanid{IsDecayingStrictlyJammed},
 \end{proposition}
 
 \begin{proof}[Proof overview (formalized in \leanmod{NonPisot/BanachDensity.lean})]
-Fix any $x = (x_1, x_2) \in \R^2$ and $M \ge 30$.
+Fix any $x = (x_1, x_2) \in \R^2$ and $M \ge M_0 \ge 30$.
 Let $n_0, n_1 \in \Z$ be the block indices satisfying $Y_{n_0} \le x_2 - M < Y_{n_0 + 1}$ and $Y_{n_1} \le x_2 + M < Y_{n_1 + 1}$, so that $k := n_1 + 1 - n_0$ consecutive blocks cover $[x_2 - M, x_2 + M]$ with $2M \le Y_{n_1+1} - Y_{n_0} \le 2M + 2 h_B$ and $k < B_M := 2M/h_A + 4$.
 Choose the least $J_1 = J + 1 \ge 1$ with $B_M \le |\sigma^{J+1}(b)|$; then $|\sigma^J(b)| < B_M$ implies $\lambda_1^J \le \lambda_1 |\sigma^J(b)| \le 2M$, hence $|\lambda_2|^J = (\lambda_1^J)^\beta \le (2M)^\beta$.
 Using the window discrepancy bound (\leanid{omegaSub_legal}, \leanid{strict_prefix_bound}, \leanid{wsum_psi_substN}, cf.\ \leanid{omegaSub_window_bound}),
@@ -72,7 +72,7 @@ uniformly in $x_2$.
 Sandwiching $X_{\mathrm{sub}} \cap (x + [-M, M]^2)$ between the interior cell box $(n_0 + 1, n_1) \times [m_{\mathrm{in}}^\mathrm{lo}, m_{\mathrm{in}}^\mathrm{hi})$ (dropping at most $36$ boundary rows) and the exterior cell box $[n_0, n_1 + 1) \times [m_{\mathrm{out}}^\mathrm{lo}, m_{\mathrm{out}}^\mathrm{hi})$ with horizontal width $2M/L + O(1)$ uniformly in $x_1$, and dividing by $(2M)^2$, bounds the density error by $O(M^{\beta - 1}) + O(M^{-1}) = O(M^{\beta - 1})$ uniformly in $x \in \R^2$ (\leanid{omegaSub_uniform_banach_density_rate}); since $\beta < 1/2 < 1$ (\leanid{betaSub_bounds}), this immediately implies \leanid{omegaSub_has_uniform_banach_density}.
 \end{proof}
 
-\subsection{The Pisot hyperuniformity criterion ($|\lambda_2| < 1$)}\label{sec:pisot}
+\subsection{The Pisot hyperuniformity criterion (\texorpdfstring{$|\lambda_2| < 1$}{|lambda\_2| < 1})}\label{sec:pisot}
 
 To analyze the converse regime, decompose the disk count exactly into a vertical chord part and a horizontal sawtooth part (\leanid{ballCount_eq_rows}):
 \begin{equation}\label{eq:vert-horiz-split}
@@ -92,13 +92,13 @@ If $S_n$ is uniformly bounded (\emph{condition~(B)}) and possesses a uniform Ces
 \end{enumerate}
 \end{theorem}
 
-\subsection{The critical case $|\lambda_2| = 1$: period doubling and non-degeneracy}\label{sec:critical}
+\subsection{The critical case \texorpdfstring{$|\lambda_2| = 1$}{|lambda\_2| = 1}: period doubling and non-degeneracy}\label{sec:critical}
 
 At the boundary $|\lambda_2| = 1$, consider the two-sided \emph{period-doubling} substitution $a \mapsto ab,\; b \mapsto aa$, which has $\lambda_1 = 2$ and $\lambda_2 = -1$.
 Its slab sequence \leanid[$\omega$PD]{ωPD} is Toeplitz (limit-periodic) and has pure point diffraction, yet fails hyperuniformity.
 
 \begin{theorem}[Critical period-doubling laminate \tagLean]\label{thm:pd}
-\emph{(\leanid{periodDoubling_not_hyperuniform}, \leanid{periodDoubling_variance_sharp}, \leanid{pd_variance_lower_seq}, \leanid{periodDoubling_variance_order}.)}
+{\small\emph{(\leanid{periodDoubling_not_hyperuniform}, \leanid{periodDoubling_variance_sharp}, \leanid{pd_variance_lower_seq}, \leanid{periodDoubling_variance_order}.)}}
 The packing $X_{\mathrm{PD}} := \leanid{Sigma7Packing}(\leanid[$\omega$PD]{ωPD})$ is not hyperuniform.
 More precisely, there exist constants $0 < c < C$ such that:
 \begin{itemize}[leftmargin=*,itemsep=2pt]
@@ -150,7 +150,7 @@ $|\lambda_2| < 1$ & Thue--Morse ($ab/ba$) & $0$ & Yes & $O(R^{3/2})$ & $\lambda_
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:2d-regimes} highlights a sharp dimensional contrast: according to the 1D scaling criterion $|\lambda_2| < \sqrt{\lambda_1}$ proposed by O\u{g}uz et al.~\cite{oguz2019}, both $abbbb/a$ ($1.562 < \sqrt{2.562} \approx 1.601$) and period doubling ($1 < \sqrt{2}$) lie in the hyperuniform regime as 1D point sets, yet both provably fail hyperuniformity as 2D strictly jammed laminates.
+Table~\ref{tab:2d-regimes} highlights a sharp dimensional contrast: according to the 1D scaling criterion $|\lambda_2| < \sqrt{\lambda_1}$ proposed by O\u{g}uz et al.~\cite{oguz2019}, both $abbbb/a$ ($|\lambda_2| \approx 1.5616 < \sqrt{\lambda_1} \approx 1.6005$) and period doubling ($1 < \sqrt{2}$) lie in the hyperuniform regime as 1D point sets, yet both provably fail hyperuniformity as 2D strictly jammed laminates.
 
 \subsection{Local indistinguishability and Torquato's refined conjecture}\label{sec:local}
 
@@ -159,7 +159,7 @@ We do \emph{not} claim to refute that refined conjecture; rather, our results pl
 Say that $\leanid{PatchesIn}(\rho, X, X')$ holds if every $\rho$-box patch of $X$ occurs as an exact translate in $X'$.
 
 \begin{theorem}[Local indistinguishability \tagLean]\label{thm:local}
-\emph{(\leanid{local_indistinguishability}.)}
+\emph{(\leanid{local_indistinguishability}, together with \leanid{sigma7_infinite}.)}
 For every radius $\rho \ge 0$, there exists a \emph{periodic} slab sequence $\omega_1 : \Z \to \mathrm{Bool}$ such that $X_1 = \leanid{Sigma7Packing}(\omega_1)$ and $X_{\mathrm{sub}} = \leanid{Sigma7Packing}(\leanid{omegaSub})$ satisfy:
 \begin{enumerate}[leftmargin=*,itemsep=2pt]
 \item Both $X_1$ and $X_{\mathrm{sub}}$ are infinite, non-overlapping, uniformly saturated, and strictly jammed;

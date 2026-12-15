@@ -1,11 +1,11 @@
-\section{The Planar $\Sigma 7$ Twin-Slab Packing Family and Core Disproof}\label{sec:sigma7}
+\section{The Planar \texorpdfstring{$\Sigma 7$}{Sigma-7} Twin-Slab Packing Family and Core Disproof}\label{sec:sigma7}
 
 We now construct the uncountable family \leanid{Sigma7Packing} of strictly jammed, uniformly saturated disk packings in $\R^2$ (\leanmod{TorquatoStillinger/Geometry.lean}--\leanmod{Main.lean}).
 The underlying physical mechanism is simple: join two triangular-lattice slab thicknesses across an exact $\Sigma 7$ coincidence-site-lattice (CSL) symmetric tilt boundary.
 Every grain boundary carries the same positive excess area per horizontal period, so thicker slabs have higher average number density than thinner slabs.
 Stacking two block types of unequal density in an order whose discrepancy fluctuates at scale $R$ violates hyperuniformity while preserving exact mechanical jamming everywhere.
 
-\subsection{Exact $\Sigma 7$ twin-slab geometry}
+\subsection{Exact \texorpdfstring{$\Sigma 7$}{Sigma-7} twin-slab geometry}
 
 Fix the horizontal CSL period $L := \sqrt{7}$ along the grain boundary, and set the triangular-lattice layer increments and inter-slab vertical gap to
 \begin{equation}\label{eq:s7-params}
@@ -44,7 +44,7 @@ Hence Block~A and Block~B stack seamlessly in \emph{any} sequence $\omega : \Z \
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{4pt}
 \caption{Geometric constants of the two $\Sigma 7$ twin-slab blocks \tagLean\ (\leanmod{Geometry.lean}). The common horizontal period is $L = \sqrt{7} \approx 2.6458$, and each slab contributes excess area $\sqrt{3}(\sqrt{2}-1)$ per period.}
 \label{tab:blocks}
 \begin{tabular}{@{}lcccc@{}}
@@ -207,12 +207,12 @@ Applying exact global bar rigidity (\leanid{sigma7_barRigid}) yields $\theta \in
 Evaluating $\Lambda$-periodicity of $u$ along both basis shifts $(M_0 L, 0)$ and $(0, H_q)$ forces $A = \theta J$ (skew-symmetric) and $u \equiv c$ on $X(\omega)$.
 
 For~(2), vertical decay and horizontal $M_0 L$-periodicity again make $u$ uniformly bounded on $X(\omega)$, so \leanid{sigma7_globallyStrictlyJammed} immediately forces $A + A^\top = 0$, killing the linear-strain contribution $\langle e, A e \rangle = 0$ on every contact.
-If any active contact $e_0$ had positive weighted stretch $\delta > 0$, pick $\varepsilon_0 = \delta / (4000 M_0)$ and vertical cut elevations $a < b$ outside the $\varepsilon_0^2$-decay zone of $u$, and apply the exact divergence identity \leanid{finset_work_boundary} on the wide slab $S_N = [a, b) \times [0, N M_0)$.
+If any active contact $e_0$ had positive weighted stretch $\delta > 0$, pick $\varepsilon_0 = \delta / (4000 M_0)$ and vertical block-index cuts $a < b$ whose boundary blocks lie inside the $\|u\|^2 \le \varepsilon_0^2$ decay zone, and apply the exact divergence identity \leanid{finset_work_boundary} on the wide slab $S_N = [a, b) \times [0, N M_0)$.
 The $N - 2$ interior horizontal translates of $e_0$ give lower bound $(N - 2)\delta$, while the top/bottom boundary cuts contribute at most $1080 N M_0 \varepsilon_0 \le \frac{1}{2} N \delta$ and the left/right vertical cuts contribute a constant $C_{\mathrm{lr}}(a,b)$ independent of $N$; sending $N \to \infty$ gives a contradiction.
 Hence every contact has zero stretch; \leanid{sigma7_barRigid} gives $u(p) = (\theta J - A)p + c$, horizontal periodicity forces $\theta = a_{21}$ (so $u \equiv c$), and vertical decay forces $c = 0$.
 \end{proof}
 
-\subsection{Auxiliary $\Omega(R^4)$ warmup and Bernoulli $\Omega(R^3)$ random constructions}
+\subsection{Auxiliary \texorpdfstring{$\Omega(R^4)$}{Omega(R\textasciicircum 4)} warmup and Bernoulli \texorpdfstring{$\Omega(R^3)$}{Omega(R\textasciicircum 3)} random constructions}
 
 Before turning to our primary linearly repetitive, uniformly dense counterexample $X_{\mathrm{sub}}$ in Section~\ref{sec:nonpisot} (which discharges the upgraded Palomar surface \leanmod{Challenge.lean}/\leanmod{Solution.lean}), we record two elementary non-hyperuniform constructions in the $\Sigma 7$ family: a deterministic slab sequence \leanid[$\omega$\_run]{ω_run} yielding giant $\Omega(R^4)$ fluctuations, and an i.i.d.\ Bernoulli random slab construction yielding $\Omega(R^3)$ fluctuations.
 
@@ -269,7 +269,7 @@ Because the truncation length $2 M_R$ in Theorem~\ref{thm:random} depends on $R$
 However, since $N(B(0, R))$ depends only on the finite slab window intersecting $[-R, R]$, the same flip-sensitivity and hypercube bound lift directly to a single, fixed, translation-invariant (stationary) bi-infinite Bernoulli point process, formalized via Palm inversion on the infinite product measure space in \leanmod{TorquatoStillinger/StationaryBernoulli.lean}.
 
 \begin{proposition}[Stationary bi-infinite i.i.d.\ Bernoulli slab point process \tagLean]\label{prop:stationary-bernoulli}
-\emph{(\leanid{statMeasure_isProbabilityMeasure}, \leanid{statPacking_universal}, \leanid{iidSeqMeasure_shift_measurePreserving}, \leanid{statMeasure_shift_measurePreserving}, \leanid{statPacking_shift}, \leanid{statMeasure_map_ballCount}, \leanid{statBallCount_mean}, \leanid{horizAvgBallCountAt_flip_ge}, \leanid{stationary_bernoulli_var_ge_cubic}, \leanid{stationary_bernoulli_var_eq_shift}, \leanid{stationary_bernoulli_not_hyperuniform}, \leanid{disproof_stationary_bernoulli}.)}
+{\raggedright\small\emph{(Formalized in \leanmod{StationaryBernoulli.lean}: \leanid{statMeasure_isProbabilityMeasure}, \leanid{statPacking_universal}, \leanid{iidSeqMeasure_shift_measurePreserving}, \leanid{statMeasure_shift_measurePreserving}, \leanid{statPacking_shift}, \leanid{statMeasure_map_ballCount}, \leanid{statBallCount_mean}, \leanid{horizAvgBallCountAt_flip_ge}, \leanid{stationary_bernoulli_var_ge_cubic}, \leanid{stationary_bernoulli_var_eq_shift}, \leanid{stationary_bernoulli_not_hyperuniform}, \leanid{disproof_stationary_bernoulli}.)}\par}\noindent
 Let $\omega = (\omega_n)_{n \in \Z}$ be a random bi-infinite sequence in which $\omega_0$ is chosen with length-biased probabilities $\mathbb{P}(\omega_0 = \mathrm{false}) = h_A/(h_A + h_B)$ and $\mathbb{P}(\omega_0 = \mathrm{true}) = h_B/(h_A + h_B)$, while $(\omega_n)_{n \ne 0}$ are i.i.d.\ $\mathrm{Bernoulli}(1/2)$ independent of $\omega_0$.
 Conditioned on $\omega_0$, draw $y_0 \sim \mathrm{Unif}[0, h(\omega_0))$ and $x_0 \sim \mathrm{Unif}[0, L)$ independently of each other and of $(\omega_n)_{n \ne 0}$, and define the random point configuration
 \[
